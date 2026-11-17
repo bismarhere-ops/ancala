@@ -7,7 +7,8 @@ import { ChromeGate } from "@/components/chrome-gate";
 import { DevPreviewSwitcher } from "@/components/dev-preview-switcher";
 import "./globals.css";
 
-const siteUrl = process.env.NEXT_PUBLIC_SITE_URL || "http://localhost:3001";
+// Netlify provides URL at build time; without it link previews would point at localhost.
+const siteUrl = process.env.NEXT_PUBLIC_SITE_URL || process.env.NETLIFY_SITE_URL || process.env.URL || "http://localhost:3001";
 
 export const metadata: Metadata = {
   metadataBase: new URL(siteUrl),
@@ -27,7 +28,9 @@ export const metadata: Metadata = {
     url: siteUrl,
     siteName: "Forest Guardian",
     type: "website",
+    images: [{ url: "/og-default.jpg", width: 1200, height: 630, alt: "Sunrise above the clouds from the Mahameru summit" }],
   },
+  twitter: { card: "summary_large_image" },
   manifest: "/manifest.webmanifest",
   icons: {
     icon: "/icon.svg",

@@ -32,6 +32,8 @@ export interface Advisory {
   source: string | null;
   effectiveFrom: string | null;
   effectiveUntil: string | null;
+  /** Day (YYYY-MM-DD) the advisory was last confirmed to still apply. */
+  checkedAt?: string | null;
   trail?: { slug: string };
 }
 

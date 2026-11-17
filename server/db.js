@@ -152,6 +152,8 @@ CREATE TABLE IF NOT EXISTS advisories (
   effective_from  TEXT,
   effective_until TEXT,
   source          TEXT,
+  -- Day a person or job last confirmed the advisory still applies.
+  checked_at      TEXT,
   updated_at      TEXT NOT NULL DEFAULT (datetime('now'))
 );
 CREATE INDEX IF NOT EXISTS idx_advisories_trail ON advisories(trail_id);
@@ -162,7 +164,7 @@ db.exec(SCHEMA);
 // --- Migrations -----------------------------------------------------------
 // SQLite cannot easily drop or alter columns, so migrations are additive and
 // keyed off user_version. Bump SCHEMA_VERSION and add a numbered step.
-const SCHEMA_VERSION = 2;
+const SCHEMA_VERSION = 3;
 
 const MIGRATIONS = [
   // 1 — the fictional demo trails predate the real mountains dataset. They were
@@ -181,6 +183,11 @@ const MIGRATIONS = [
   //     is a no-op placeholder so existing databases advance their version.
   //     CREATE TABLE IF NOT EXISTS already ran, so nothing more is needed.
   () => {},
+  // 3 — advisories gain a "last checked" date so stale closures can be flagged.
+  () => {
+    const cols = db.prepare('PRAGMA table_info(advisories)').all().map((c) => c.name);
+    if (!cols.includes('checked_at')) db.exec('ALTER TABLE advisories ADD COLUMN checked_at TEXT');
+  },
 ];
 
 function migrate() {

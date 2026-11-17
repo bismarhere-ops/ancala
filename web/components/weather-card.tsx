@@ -17,19 +17,52 @@ export function WeatherCard({
   compact = false,
   place,
 }: {
-  weather: WeatherResponse;
+  /** Null when the forecast could not be loaded: no numbers are shown. */
+  weather: WeatherResponse | null;
   compact?: boolean;
   /** Which mountain the forecast is for, shown in the title. */
   place?: string;
 }) {
-  const { current, daily, source } = weather.data;
+  const title = place ? `Weather · ${place}` : "Weather";
+  if (!weather) {
+    return (
+      <Card>
+        <CardHeader>
+          <CardTitle>{title}</CardTitle>
+        </CardHeader>
+        <CardContent>
+          <p className="font-medium">Forecast unavailable</p>
+          <p className="mt-1 text-sm text-muted-foreground">
+            We could not reach the weather service, so no numbers are shown. Check{" "}
+            <a href="https://www.bmkg.go.id/" target="_blank" rel="noopener noreferrer" className="underline">
+              BMKG
+            </a>{" "}
+            before you go.
+          </p>
+        </CardContent>
+      </Card>
+    );
+  }
+
+  const { current, daily, source, updatedAt } = weather.data;
   const CurrentIcon = iconFor(current.condition);
+  const sample = /mock/i.test(source);
+  const updated = updatedAt
+    ? new Date(updatedAt).toLocaleTimeString("en-GB", { hour: "2-digit", minute: "2-digit", timeZone: "Asia/Jakarta" })
+    : null;
 
   return (
     <Card className="overflow-hidden">
       <CardHeader className="flex-row items-center justify-between">
-        <CardTitle>{place ? `Weather · ${place}` : "Weather"}</CardTitle>
-        <span className="text-xs text-muted-foreground capitalize">{source}</span>
+        <CardTitle>{title}</CardTitle>
+        <span
+          className={cn(
+            "rounded-full px-2 py-0.5 text-[11px] font-semibold",
+            sample ? "bg-amber-100 text-amber-900" : "bg-secondary text-primary"
+          )}
+        >
+          {sample ? "Sample data" : "Live forecast"}
+        </span>
       </CardHeader>
       <CardContent>
         <div className="flex items-center gap-4">
@@ -69,6 +102,11 @@ export function WeatherCard({
             })}
           </div>
         )}
+        <p className="mt-4 border-t pt-3 text-xs text-muted-foreground">
+          {sample
+            ? "Sample values for development, not a real forecast."
+            : `Source: Open-Meteo${updated ? ` · updated ${updated} WIB` : ""}`}
+        </p>
       </CardContent>
     </Card>
   );

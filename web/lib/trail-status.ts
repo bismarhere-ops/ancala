@@ -28,3 +28,12 @@ export const STATUS_TONE: Record<TrailStatus, { fill: string; dot: string; badge
   check: { fill: "fill-sky-500", dot: "bg-sky-500", badge: "bg-sky-50 text-sky-800 ring-sky-200" },
   open: { fill: "fill-primary", dot: "bg-primary", badge: "bg-secondary text-primary ring-primary/20" },
 };
+
+export const STATUS_ORDER: TrailStatus[] = ["open", "check", "warning", "closed"];
+
+/** The one set of numbers every page shows: how many trails are in each status. */
+export function statusCounts(trails: Pick<Trail, "plannable" | "accessStatus" | "advisoryLevel">[]): Record<TrailStatus, number> {
+  const counts: Record<TrailStatus, number> = { open: 0, check: 0, warning: 0, closed: 0 };
+  for (const t of trails) counts[trailStatus(t)] += 1;
+  return counts;
+}

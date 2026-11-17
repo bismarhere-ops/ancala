@@ -28,7 +28,7 @@ function cacheSet(key, payload) {
   cache.set(key, { expires: Date.now() + TTL_MS, payload });
 }
 
-// Deterministic mock generator (used when no provider configured, or as fallback).
+// Deterministic mock generator. Only used when WEATHER_PROVIDER=mock (tests, offline dev).
 function mockForecast(lat, lng) {
   const seed = Math.abs(Math.floor((lat || 0) * 1000 + (lng || 0) * 1000));
   const rand = (n) => ((seed * (n + 13)) % 97) / 97;
@@ -66,7 +66,7 @@ async function fetchOpenMeteo(lat, lng) {
     `&current=temperature_2m,wind_speed_10m,relative_humidity_2m,weather_code` +
     `&daily=temperature_2m_max,temperature_2m_min,precipitation_sum,wind_speed_10m_max,weather_code` +
     `&timezone=auto&forecast_days=5`;
-  const res = await fetch(url, { headers: { accept: 'application/json' } });
+  const res = await fetch(url, { headers: { accept: 'application/json' }, signal: AbortSignal.timeout(6000) });
   if (!res.ok) throw new Error(`upstream ${res.status}`);
   const json = await res.json();
 
@@ -133,16 +133,17 @@ router.get('/', async (req, res, next) => {
     if (cached) return res.json({ data: cached, cached: true });
 
     let payload;
-    if (config.weather.provider === 'open-meteo') {
+    if (config.weather.provider === 'mock') {
+      payload = mockForecast(coords.lat, coords.lng);
+    } else {
       try {
         payload = await fetchOpenMeteo(coords.lat, coords.lng);
       } catch (err) {
+        // Never fall back to invented numbers: a hiker could act on them.
         // eslint-disable-next-line no-console
-        console.warn('[weather] upstream failed, using mock:', err.message);
-        payload = mockForecast(coords.lat, coords.lng);
+        console.warn('[weather] upstream failed:', err.message);
+        throw new HttpError(503, 'Forecast unavailable');
       }
-    } else {
-      payload = mockForecast(coords.lat, coords.lng);
     }
 
     cacheSet(cacheKey, payload);

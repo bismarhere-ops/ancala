@@ -35,7 +35,7 @@ function validate(a, index) {
   if (!a.headline || typeof a.headline !== 'string') bad('missing string "headline"');
   const status = a.status || 'active';
   if (!STATUSES.has(status)) bad(`status must be one of ${[...STATUSES].join(', ')}`);
-  for (const k of ['effectiveFrom', 'effectiveUntil']) {
+  for (const k of ['effectiveFrom', 'effectiveUntil', 'checkedAt']) {
     // Dates are compared as text against YYYY-MM-DD, so anything else (e.g.
     // "2026-9-1" or "Sep 1, 2026") would silently hide a closure. Reject it.
     if (a[k] != null && !isIsoDate(a[k])) bad(`${k} "${a[k]}" must be a real date written YYYY-MM-DD`);
@@ -112,10 +112,10 @@ function loadAdvisories(db, filePath) {
   const insert = db.prepare(`
     INSERT INTO advisories
       (id, trail_id, trail_slug, type, severity, headline, detail, status,
-       effective_from, effective_until, source, updated_at)
+       effective_from, effective_until, source, checked_at, updated_at)
     VALUES
       (@id, @trail_id, @trail_slug, @type, @severity, @headline, @detail, @status,
-       @effective_from, @effective_until, @source, datetime('now'))
+       @effective_from, @effective_until, @source, @checked_at, datetime('now'))
   `);
 
   const skipped = [];
@@ -139,6 +139,8 @@ function loadAdvisories(db, filePath) {
         effective_from: a.effectiveFrom ?? null,
         effective_until: a.effectiveUntil ?? null,
         source: a.source ?? null,
+        // Without an explicit check, the best we know is the day it started.
+        checked_at: a.checkedAt ?? a.effectiveFrom ?? null,
       });
     }
   });

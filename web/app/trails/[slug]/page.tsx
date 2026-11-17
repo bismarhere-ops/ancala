@@ -40,9 +40,20 @@ export async function generateMetadata({
 }): Promise<Metadata> {
   try {
     const trail = await getTrail(params.slug);
+    // Link previews are cached by chat apps for days, so they carry the photo
+    // and height but never the live status, which could go stale.
+    const title = trail.elevationM ? `${trail.name} · ${trail.elevationM.toLocaleString("en-US")} m` : trail.name;
+    const description = trail.story?.tagline ?? trail.summary;
     return {
       title: trail.name,
-      description: trail.summary,
+      description,
+      openGraph: {
+        title,
+        description,
+        type: "article",
+        images: [{ url: trail.coverImage ?? "/og-default.jpg", alt: trail.name }],
+      },
+      twitter: { card: "summary_large_image", title, description },
     };
   } catch {
     return { title: "Trail not found" };
@@ -271,19 +282,8 @@ export default async function TrailDetailPage({
           )}
         </div>
 
-        <aside className="space-y-6">
-          {weather ? (
-            <WeatherCard weather={weather} />
-          ) : (
-            <Card>
-              <CardHeader>
-                <CardTitle>Weather</CardTitle>
-              </CardHeader>
-              <CardContent>
-                <p className="text-sm text-muted-foreground">Forecast unavailable right now.</p>
-              </CardContent>
-            </Card>
-          )}
+        <aside className="space-y-6 lg:sticky lg:top-24 lg:self-start">
+          <WeatherCard weather={weather} />
           <Card>
             <CardHeader>
               <CardTitle>Before you go</CardTitle>

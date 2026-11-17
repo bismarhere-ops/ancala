@@ -10,9 +10,9 @@ const tmpDir = fs.mkdtempSync(path.join(os.tmpdir(), 'fg-wx-'));
 process.env.DB_PATH = path.join(tmpDir, 'test.db');
 process.env.NODE_ENV = 'test';
 process.env.RATE_LIMIT_MAX = '10000';
-// Leave WEATHER_PROVIDER unset so the route uses the deterministic mock and
-// never touches the network during tests.
-delete process.env.WEATHER_PROVIDER;
+// The deterministic mock keeps tests off the network. Production defaults to
+// the real provider and returns 503 rather than invented numbers.
+process.env.WEATHER_PROVIDER = 'mock';
 
 const request = require('./test-helper');
 

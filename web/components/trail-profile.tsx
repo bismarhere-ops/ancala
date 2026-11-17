@@ -1,5 +1,6 @@
 import {
   Backpack,
+  ChevronDown,
   Droplets,
   Leaf,
   Signal,
@@ -11,6 +12,7 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import type { MountainProfile } from "@/lib/types";
 import { isLowReliability } from "@/lib/access";
+import { cn } from "@/lib/utils";
 
 /**
  * A single label/value row. A null value means the source data recorded
@@ -48,36 +50,44 @@ function ListField({ label, values }: { label: string; values: string[] }) {
   );
 }
 
+/** Collapsible so the page stays short; hikers open only what they need. */
 function Section({
   title,
   icon: Icon,
   children,
   className,
+  open = false,
 }: {
   title: string;
   icon: React.ComponentType<{ className?: string }>;
   children: React.ReactNode;
   className?: string;
+  open?: boolean;
 }) {
   return (
-    <Card className={className}>
-      <CardHeader>
-        <CardTitle className="flex items-center gap-2 text-base">
-          <Icon className="size-4 text-primary" /> {title}
-        </CardTitle>
-      </CardHeader>
-      <CardContent>
+    <details open={open} className={cn("group rounded-xl border bg-card shadow-sm", className)}>
+      <summary className="flex min-h-14 cursor-pointer list-none items-center gap-2 px-6 py-4 font-display text-base font-semibold [&::-webkit-details-marker]:hidden">
+        <Icon className="size-4 text-primary" /> {title}
+        <ChevronDown className="ml-auto size-4 text-muted-foreground transition-transform group-open:rotate-180" />
+      </summary>
+      <div className="px-6 pb-5">
         <dl className="divide-y">{children}</dl>
-      </CardContent>
-    </Card>
+      </div>
+    </details>
   );
+}
+
+/** "27500 weekday / 42500 weekend" -> "Rp 27,500 weekday / Rp 42,500 weekend". */
+function formatFee(fee: string | number | null) {
+  if (fee == null) return null;
+  return String(fee).replace(/\b\d{4,}\b/g, (n) => `Rp ${Number(n).toLocaleString("en-US")}`);
 }
 
 export function TrailProfile({ profile }: { profile: MountainProfile }) {
   const { assessment, logistics, facilities, safety, conservation, experience } = profile;
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-3">
       {assessment.criticalPoints && (
         <Card className="border-red-200 bg-red-50/60">
           <CardHeader>
@@ -91,7 +101,7 @@ export function TrailProfile({ profile }: { profile: MountainProfile }) {
         </Card>
       )}
 
-      <Section title="Safety & preparation" icon={Backpack}>
+      <Section title="Safety & preparation" icon={Backpack} open>
         <ListField label="Minimum gear" values={safety.minimumGear} />
         <Field label="Water needed" value={safety.waterRequirementLiters ? `${safety.waterRequirementLiters} L` : null} />
         <Field label="Emergency contact" value={safety.emergencyContact} />
@@ -124,7 +134,7 @@ export function TrailProfile({ profile }: { profile: MountainProfile }) {
         <Field label="Transport" value={logistics.recommendedTransport} />
         <Field label="Registration" value={logistics.registrationMethod} />
         <Field label="Permit" value={logistics.permitRequired} />
-        <Field label="Entry fee" value={logistics.entryFeeIdr} />
+        <Field label="Entry fee" value={formatFee(logistics.entryFeeIdr)} />
       </Section>
 
       <Section title="When to go" icon={Sparkles}>

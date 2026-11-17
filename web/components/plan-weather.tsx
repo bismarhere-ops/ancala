@@ -9,15 +9,15 @@ import type { WeatherResponse } from "@/lib/types";
 export function PlanWeather() {
   const { trail } = usePlan();
   const slug = trail?.slug;
-  const [weather, setWeather] = React.useState<{ slug: string; data: WeatherResponse } | null>(null);
+  const [weather, setWeather] = React.useState<{ slug: string; data: WeatherResponse | null } | null>(null);
 
   React.useEffect(() => {
     if (!slug) return;
     let cancelled = false;
     fetch(`/api/weather?slug=${encodeURIComponent(slug)}`)
       .then((r) => (r.ok ? r.json() : null))
-      .then((data: WeatherResponse | null) => !cancelled && data && setWeather({ slug, data }))
-      .catch(() => {});
+      .then((data: WeatherResponse | null) => !cancelled && setWeather({ slug, data }))
+      .catch(() => !cancelled && setWeather({ slug, data: null }));
     return () => {
       cancelled = true;
     };

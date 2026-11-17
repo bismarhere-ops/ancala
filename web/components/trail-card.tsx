@@ -1,11 +1,10 @@
 import Image from "next/image";
 import Link from "next/link";
-import { Activity, ArrowUpRight, Clock, Mountain, Route } from "lucide-react";
+import { Clock, Mountain, Route } from "lucide-react";
 import { Card, CardContent, CardDescription, CardHeader } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import type { Trail } from "@/lib/types";
-import { AccessBadge } from "@/components/access-banner";
-import { AdvisoryBadge } from "@/components/advisory-banner";
+import { StatusBadge } from "@/components/status-badge";
 import { MountainArt } from "@/components/mountain-art";
 import { isLowReliability } from "@/lib/access";
 import { coverFor } from "@/lib/cover-photos";
@@ -48,7 +47,7 @@ export function TrailCard({
             {/* Keeps white text readable over bright photos. */}
             <div className="absolute inset-0 bg-gradient-to-t from-black/75 via-black/20 to-transparent" />
             {cover.credit && (
-              <span className="absolute bottom-1 right-2 max-w-[70%] truncate text-[9px] text-white/60">{cover.credit}</span>
+              <span className="absolute bottom-1 right-2 max-w-[70%] truncate text-[10px] text-white/70">{cover.credit}</span>
             )}
           </>
         ) : (
@@ -63,10 +62,7 @@ export function TrailCard({
             {trail.elevationM.toLocaleString("en-US")} m
           </span>
         )}
-        <span className="absolute left-4 top-3 flex flex-wrap gap-1.5">
-          <AdvisoryBadge level={trail.advisoryLevel} />
-          <AccessBadge status={trail.accessStatus} />
-        </span>
+        <StatusBadge trail={trail} className="absolute left-3 top-3 bg-white/95" />
       </div>
 
       <CardHeader className={compact ? "pb-2" : undefined}>
@@ -91,22 +87,9 @@ export function TrailCard({
           <Stat icon={Mountain} value={fmtGain(trail.elevationGainM)} label="Gain" />
           <Stat icon={Clock} value={fmtDuration(trail.estimatedMinutes)} label="Est. time" />
         </div>
-        {!compact && (
-          <div className="flex items-center justify-between border-t pt-3 text-sm">
-            <span className="inline-flex items-center gap-1 font-medium text-foreground/80">
-              Details <ArrowUpRight className="size-4 transition-transform group-hover:-translate-y-0.5 group-hover:translate-x-0.5" />
-            </span>
-            <Link
-              href={`/trails/${trail.slug}/telemetry`}
-              className="relative z-10 inline-flex items-center gap-1.5 rounded-md bg-secondary px-2.5 py-1 text-xs font-semibold text-primary hover:bg-secondary/70"
-            >
-              <Activity className="size-3.5" /> Open telemetry
-            </Link>
-          </div>
-        )}
       </CardContent>
 
-      {/* Whole-card link; the telemetry link above sits on top of it. */}
+      {/* The whole card opens the trail page. */}
       <Link href={`/trails/${trail.slug}`} className="absolute inset-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring">
         <span className="sr-only">View {trail.name}</span>
       </Link>

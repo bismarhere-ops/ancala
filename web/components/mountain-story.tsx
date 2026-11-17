@@ -1,4 +1,4 @@
-import Image from "next/image";
+import { Gallery } from "@/components/gallery";
 import { Backpack, BookOpen, Camera, ExternalLink, Gauge, Sparkles } from "lucide-react";
 import { Card, CardContent } from "@/components/ui/card";
 import type { MountainStory as Story } from "@/lib/types";
@@ -73,36 +73,7 @@ export function MountainStory({ story, name }: { story: Story; name: string }) {
       {gallery.length > 0 && (
         <section id="gallery" className="scroll-mt-24">
           <SectionTitle icon={Camera}>Gallery</SectionTitle>
-          <div className="grid grid-cols-2 gap-3 md:grid-cols-3">
-            {gallery.map((g, i) => (
-              <a
-                key={g.src}
-                href={g.src}
-                target="_blank"
-                rel="noopener noreferrer"
-                className={
-                  "group relative block overflow-hidden rounded-xl bg-forest-800 " +
-                  (i === 0 ? "col-span-2 row-span-2 aspect-square md:aspect-auto" : "aspect-[4/3]")
-                }
-              >
-                <Image
-                  src={g.src}
-                  alt={g.caption}
-                  fill
-                  sizes={i === 0 ? "(min-width: 768px) 66vw, 100vw" : "(min-width: 768px) 33vw, 50vw"}
-                  className="object-cover transition-transform duration-300 group-hover:scale-105"
-                />
-                <span className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/70 to-transparent p-3 text-xs font-semibold uppercase tracking-wide text-white">
-                  {g.caption}
-                  {g.credit && (
-                    <span className="mt-0.5 block truncate text-[10px] font-normal normal-case tracking-normal text-white/70">
-                      {g.credit}
-                    </span>
-                  )}
-                </span>
-              </a>
-            ))}
-          </div>
+          <Gallery photos={gallery} />
           {gallery.some((g) => g.sourceUrl) && (
             <details className="mt-3 text-xs text-muted-foreground">
               <summary className="cursor-pointer select-none">Photo credits and licences</summary>

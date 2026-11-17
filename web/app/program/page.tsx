@@ -117,32 +117,28 @@ export default async function ProgramPage() {
       <section className="bg-secondary/50">
         <div className="container py-16">
           <h2 className="font-display text-3xl font-semibold tracking-tight">Plant &amp; Protect tracker</h2>
-          <p className="mt-1 text-sm text-muted-foreground">Our public commitment — updated monthly.</p>
+          <p className="mt-1 text-sm text-muted-foreground">Targets are shown as targets. Results appear only once they are measured.</p>
           <div className="mt-6 grid gap-4 md:grid-cols-3">
             <Card>
               <CardContent className="p-6">
-                <h3 className="text-sm font-medium text-muted-foreground">2026 goal</h3>
+                <h3 className="text-sm font-medium text-muted-foreground">2026 target</h3>
                 <p className="mt-1 font-display text-3xl font-semibold">60,000 trees</p>
                 <Progress value={treesPct} className="mt-3" />
                 <p className="mt-2 text-xs text-muted-foreground">{treesPct}% complete</p>
               </CardContent>
             </Card>
-            <Card>
-              <CardContent className="p-6">
-                <h3 className="text-sm font-medium text-muted-foreground">Survival rate</h3>
-                <p className="mt-1 font-display text-3xl font-semibold">92%</p>
-                <Progress value={92} className="mt-3" />
-                <p className="mt-2 text-xs text-muted-foreground">Audited by independent partners</p>
-              </CardContent>
-            </Card>
-            <Card>
-              <CardContent className="p-6">
-                <h3 className="text-sm font-medium text-muted-foreground">Protected area</h3>
-                <p className="mt-1 font-display text-3xl font-semibold">1,840 ha</p>
-                <Progress value={46} className="mt-3" />
-                <p className="mt-2 text-xs text-muted-foreground">Four priority corridors</p>
-              </CardContent>
-            </Card>
+            {["Survival rate", "Protected area"].map((label) => (
+              <Card key={label}>
+                <CardContent className="p-6">
+                  <div className="flex items-center justify-between gap-3">
+                    <h3 className="text-sm font-medium text-muted-foreground">{label}</h3>
+                    <Badge variant="outline">No data yet</Badge>
+                  </div>
+                  <p className="mt-1 font-display text-2xl font-semibold">Not measured yet</p>
+                  <p className="mt-3 text-xs text-muted-foreground">Published after the first independent audit.</p>
+                </CardContent>
+              </Card>
+            ))}
           </div>
         </div>
       </section>

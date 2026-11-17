@@ -45,7 +45,8 @@ const config = {
   },
 
   weather: {
-    provider: process.env.WEATHER_PROVIDER || '',
+    // Real forecasts by default. "mock" is for tests and offline development only.
+    provider: process.env.WEATHER_PROVIDER || 'open-meteo',
     apiKey: process.env.WEATHER_API_KEY || '',
   },
 

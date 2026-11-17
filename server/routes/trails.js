@@ -32,6 +32,7 @@ function mapAdvisory(a) {
     source: a.source,
     effectiveFrom: a.effective_from,
     effectiveUntil: a.effective_until,
+    checkedAt: a.checked_at ?? null,
   };
 }
 

@@ -4,29 +4,24 @@ import * as React from "react";
 import Image from "next/image";
 import Link from "next/link";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
-import {
-  Activity,
-  AlertTriangle,
-  Compass,
-  Map as MapIcon,
-  MapPin,
-  Mountain,
-  Search,
-  WifiOff,
-  X,
-} from "lucide-react";
+import { Activity, ChevronDown, Map as MapIcon, Search, SlidersHorizontal, WifiOff, X } from "lucide-react";
 import { ArchipelagoMap } from "@/components/archipelago-map";
 import { OfflinePackPanel } from "@/components/offline-pack-panel";
 import { TrailCard } from "@/components/trail-card";
+import { TrailRow } from "@/components/trail-row";
 import { StatusBadge } from "@/components/status-badge";
-import { trailStatus } from "@/lib/trail-status";
+import { STATUS_LABEL, STATUS_ORDER, STATUS_TONE, statusCounts, trailStatus, type TrailStatus } from "@/lib/trail-status";
 import { Button } from "@/components/ui/button";
 import { ISLANDS, islandOf, provinceLabel, type IslandId } from "@/lib/regions";
 import { TRAIL_LIST_URL, fetchJsonCached, useOfflineSim } from "@/lib/offline";
 import type { Trail, TrailListResponse } from "@/lib/types";
-import { cn, formatMinutes, fmtKm, fmtDuration } from "@/lib/utils";
+import { cn, fmtKm, fmtDuration } from "@/lib/utils";
 
 type DifficultyFilter = "all" | "easy" | "moderate" | "hard";
+type StatusFilter = "all" | TrailStatus;
+
+/** Trails shown before "Show more": enough to browse, short enough to scan. */
+const PAGE = 12;
 
 const matchesDifficulty = (t: Trail, d: DifficultyFilter) =>
   d === "all" || (d === "hard" ? t.difficulty === "hard" || t.difficulty === "expert" : t.difficulty === d);
@@ -54,6 +49,7 @@ export function TrailDirectory({ initialTrails }: { initialTrails: Trail[] }) {
 
   const q = params.get("q") ?? "";
   const difficulty = (params.get("difficulty") as DifficultyFilter) || "all";
+  const status = (params.get("status") as StatusFilter) || "all";
   const island = (params.get("island") as IslandId) || "all";
   const region = params.get("region") ?? "";
   const mapView = params.get("view") === "map";
@@ -82,30 +78,21 @@ export function TrailDirectory({ initialTrails }: { initialTrails: Trail[] }) {
     return () => clearTimeout(id);
   }, [query, q, setParam]);
 
+  // Everything except the status filter, so the status chips can show counts.
   const inScope = React.useMemo(() => {
     const needle = q.toLowerCase();
     return trails.filter(
       (t) =>
         (island === "all" || islandOf(t.region) === island) &&
         (!region || provinceLabel(t.region) === region) &&
+        matchesDifficulty(t, difficulty) &&
         (!needle || `${t.name} ${t.region} ${t.tags.join(" ")}`.toLowerCase().includes(needle))
     );
-  }, [trails, island, region, q]);
-  const visible = inScope.filter((t) => matchesDifficulty(t, difficulty));
+  }, [trails, island, region, difficulty, q]);
+  const visible = status === "all" ? inScope : inScope.filter((t) => trailStatus(t) === status);
 
-  // --- Real KPIs --------------------------------------------------------------
-  const totalKm = trails.reduce((s, t) => s + (t.distanceKm || 0), 0);
-  // Closed = not plannable (access closed or a live danger advisory).
-  const danger = trails.filter((t) => trailStatus(t) === "closed").length;
-  const warning = trails.filter((t) => trailStatus(t) === "warning").length;
-  const pinned = trails.filter((t) => t.summitCoordinates).length;
-
-  const counts = {
-    all: inScope.length,
-    easy: inScope.filter((t) => matchesDifficulty(t, "easy")).length,
-    moderate: inScope.filter((t) => matchesDifficulty(t, "moderate")).length,
-    hard: inScope.filter((t) => matchesDifficulty(t, "hard")).length,
-  };
+  const total = statusCounts(trails);
+  const scoped = statusCounts(inScope);
   const provinces = React.useMemo(() => {
     const m = new Map<string, number>();
     trails
@@ -113,6 +100,16 @@ export function TrailDirectory({ initialTrails }: { initialTrails: Trail[] }) {
       .forEach((t) => m.set(provinceLabel(t.region), (m.get(provinceLabel(t.region)) ?? 0) + 1));
     return [...m.entries()].sort((a, b) => b[1] - a[1]);
   }, [trails, island]);
+
+  // Difficulty and region live behind one "Filters" button to keep the page calm.
+  const extraFilters = (difficulty !== "all" ? 1 : 0) + (island !== "all" ? 1 : 0) + (region ? 1 : 0);
+  const [filtersOpen, setFiltersOpen] = React.useState(extraFilters > 0);
+
+  // Short list first; "Show more" reveals the rest. Any filter change resets it.
+  const [limit, setLimit] = React.useState(PAGE);
+  const filterKey = `${q}|${difficulty}|${status}|${island}|${region}`;
+  React.useEffect(() => setLimit(PAGE), [filterKey]);
+  const shown = visible.slice(0, limit);
 
   // --- Map selection ------------------------------------------------------------
   const [selected, setSelected] = React.useState<string | null>(null);
@@ -124,16 +121,23 @@ export function TrailDirectory({ initialTrails }: { initialTrails: Trail[] }) {
   const selectPin = (slug: string) => {
     setSelected(slug);
     setFlash(slug);
-    document.getElementById(`trail-${slug}`)?.scrollIntoView({ behavior: "smooth", block: "nearest" });
+    // Make sure the picked trail is in the list before scrolling to it.
+    const index = visible.findIndex((t) => t.slug === slug);
+    if (index >= limit) setLimit(index + 1);
+    window.setTimeout(
+      () => document.getElementById(`trail-${slug}`)?.scrollIntoView({ behavior: "smooth", block: "nearest" }),
+      50
+    );
     window.setTimeout(() => setFlash((f) => (f === slug ? null : f)), 1800);
   };
 
   const unpinned = inScope.filter((t) => !t.summitCoordinates);
+  const clearAll = () => setParams({ q: null, difficulty: null, status: null, island: null, region: null });
 
   return (
     <>
-      {/* Hero + KPIs */}
-      <section className="relative isolate overflow-hidden border-b bg-forest-900">
+      {/* Header: one photo, one line of live numbers. */}
+      <section className="relative isolate overflow-hidden bg-forest-900">
         <Image
           src="/mountains/semeru/img-20180827-053517.jpg"
           alt=""
@@ -143,193 +147,196 @@ export function TrailDirectory({ initialTrails }: { initialTrails: Trail[] }) {
           className="-z-10 object-cover"
           style={{ objectPosition: "center 70%" }}
         />
-        <div className="absolute inset-0 -z-10 bg-gradient-to-b from-black/20 via-black/30 to-black/75" />
-        <span className="absolute right-3 top-2 text-[10px] text-white/55">Photo: Jejak Ancala · sunrise from Mahameru</span>
-        <div className="container py-12 md:py-20">
-          <div className="mb-3 inline-flex items-center gap-2 rounded-full border border-white/25 bg-white/10 px-3 py-1 text-[11px] font-semibold uppercase tracking-wider text-amber-200 backdrop-blur">
-            Forest Guardian CSR <span className="text-white/40">•</span> Trail Information System
-          </div>
-          <h1 className="font-display text-4xl font-semibold tracking-tight text-white drop-shadow md:text-6xl">
+        <div className="absolute inset-0 -z-10 bg-gradient-to-b from-black/25 via-black/35 to-black/70" />
+        <span className="absolute right-3 top-2 text-[10px] text-white/60">Photo: Jejak Ancala · sunrise from Mahameru</span>
+        <div className="container py-10 md:py-20">
+          <h1 className="font-display text-3xl font-semibold tracking-tight text-white drop-shadow md:text-6xl">
             Find the right trail, prepared.
           </h1>
-          <p className="mt-3 max-w-3xl text-white/85">
-            Distances, elevations, checkpoints, risk and live conditions in one field guide built for
-            low-signal mountains.
+          <p className="mt-3 text-white/90 md:text-lg">
+            {trails.length} mountains · {total.open} open · {total.closed} closed today
           </p>
-
-          <dl className="mt-8 grid grid-cols-2 gap-3 lg:grid-cols-4">
-            <Kpi icon={Mountain} label="Active peaks" value={`${trails.length}`} unit="summits" />
-            <Kpi icon={Compass} label="Total distance" value={totalKm.toFixed(1)} unit="km" />
-            <Kpi
-              icon={AlertTriangle}
-              label="Active alerts"
-              value={`${danger + warning}`}
-              unit={`${danger} closed · ${warning} warning`}
-              tone={danger ? "alert" : undefined}
-            />
-            <Kpi icon={MapPin} label="Summits on map" value={`${pinned}`} unit={`of ${trails.length} GPS-sourced`} />
-          </dl>
-
-          <OfflinePackPanel slugs={initialTrails.map((t) => t.slug)} className="mt-4" />
-          {sim && (
-            <div className="mt-3 flex items-center gap-2 rounded-lg bg-amber-50 px-3 py-2 text-sm text-amber-900 ring-1 ring-amber-200">
-              <WifiOff className="size-4" />
-              {simError
-                ? `Offline simulation: ${simError} Download the packs first.`
-                : "Offline simulation: showing only what is saved on this device."}
-            </div>
-          )}
         </div>
       </section>
 
-      {/* Filters */}
-      <section className="container pt-8">
-        <div className="flex flex-col gap-3 lg:flex-row lg:items-center">
-          <div className="relative flex-1">
-            <Search className="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-muted-foreground" />
-            <input
-              value={query}
-              onChange={(e) => setQuery(e.target.value)}
-              placeholder="Search volcano, island or peak"
-              aria-label="Search trails"
-              className="h-10 w-full rounded-lg border bg-card pl-9 pr-9 text-sm outline-none ring-ring focus-visible:ring-2"
-            />
-            {query && (
-              <button
-                aria-label="Clear search"
-                onClick={() => setQuery("")}
-                className="absolute right-2 top-1/2 -translate-y-1/2 rounded p-1 text-muted-foreground hover:bg-muted"
-              >
-                <X className="size-4" />
-              </button>
-            )}
-          </div>
-          <div className="flex flex-wrap gap-2">
-            {(
-              [
-                ["all", "All"],
-                ["easy", "Easy"],
-                ["moderate", "Moderate"],
-                ["hard", "Hard / High risk"],
-              ] as const
-            ).map(([key, label]) => (
-              <Chip key={key} active={difficulty === key} onClick={() => setParam("difficulty", key)}>
-                {label} <span className="opacity-60">({counts[key]})</span>
+      {/* Search and filters */}
+      <section className="container pt-6 md:pt-8">
+        <div className="relative">
+          <Search className="pointer-events-none absolute left-4 top-1/2 size-4 -translate-y-1/2 text-muted-foreground" />
+          <input
+            value={query}
+            onChange={(e) => setQuery(e.target.value)}
+            placeholder="Search mountain or island"
+            aria-label="Search trails"
+            className="h-12 w-full rounded-xl border bg-card pl-11 pr-11 text-base outline-none ring-ring focus-visible:ring-2"
+          />
+          {query && (
+            <button
+              aria-label="Clear search"
+              onClick={() => setQuery("")}
+              className="absolute right-2 top-1/2 flex size-9 -translate-y-1/2 items-center justify-center rounded-lg text-muted-foreground hover:bg-muted"
+            >
+              <X className="size-4" />
+            </button>
+          )}
+        </div>
+
+        <div className="mt-3 flex flex-col gap-2 lg:flex-row lg:items-center">
+          <div className="no-scrollbar -mx-4 flex min-w-0 gap-2 overflow-x-auto px-4 sm:mx-0 sm:flex-wrap sm:px-0 lg:flex-1" role="group" aria-label="Status">
+            <Chip active={status === "all"} onClick={() => setParam("status", null)}>
+              All <span className="opacity-70">{inScope.length}</span>
+            </Chip>
+            {STATUS_ORDER.filter((s) => total[s] > 0).map((s) => (
+              <Chip key={s} active={status === s} onClick={() => setParam("status", status === s ? null : s)}>
+                <span className={cn("size-2 rounded-full", STATUS_TONE[s].dot)} />
+                {STATUS_LABEL[s]} <span className="opacity-70">{scoped[s]}</span>
               </Chip>
             ))}
+          </div>
+          <div className="flex gap-2">
+            <Button
+              variant="outline"
+              className="h-11"
+              aria-expanded={filtersOpen}
+              onClick={() => setFiltersOpen((o) => !o)}
+            >
+              <SlidersHorizontal /> Filters
+              {extraFilters > 0 && (
+                <span className="rounded-full bg-primary px-1.5 text-[11px] font-semibold text-primary-foreground">{extraFilters}</span>
+              )}
+            </Button>
             <Button
               variant={mapView ? "default" : "outline"}
-              size="sm"
-              className="h-8"
+              className="h-11"
+              aria-pressed={mapView}
               onClick={() => setParam("view", mapView ? null : "map")}
             >
-              <MapIcon /> Map split
+              <MapIcon /> Map
             </Button>
           </div>
         </div>
-        <div className="mt-3 flex flex-wrap gap-1.5">
-          {provinces.map(([p, n]) => (
-            <button
-              key={p}
-              onClick={() => setParam("region", region === p ? null : p)}
-              className={cn(
-                "rounded-full px-3 py-1 text-xs font-medium ring-1 transition-colors",
-                region === p
-                  ? "bg-primary text-primary-foreground ring-primary"
-                  : "bg-card text-foreground/75 ring-border hover:bg-secondary"
-              )}
-            >
-              {p} <span className="opacity-60">{n}</span>
-            </button>
-          ))}
-        </div>
+
+        {filtersOpen && (
+          <div className="mt-3 space-y-4 rounded-2xl border bg-card p-4">
+            <FilterGroup label="Difficulty">
+              {(
+                [
+                  ["all", "Any"],
+                  ["easy", "Easy"],
+                  ["moderate", "Moderate"],
+                  ["hard", "Hard"],
+                ] as const
+              ).map(([key, label]) => (
+                <Chip key={key} active={difficulty === key} onClick={() => setParam("difficulty", key)}>
+                  {label}
+                </Chip>
+              ))}
+            </FilterGroup>
+            <FilterGroup label="Island">
+              {ISLANDS.map((i) => (
+                <Chip key={i.id} active={island === i.id} onClick={() => setParams({ island: i.id, region: null })}>
+                  {i.id === "all" ? "All islands" : i.label}
+                </Chip>
+              ))}
+            </FilterGroup>
+            <FilterGroup label="Province">
+              {provinces.map(([p, n]) => (
+                <Chip key={p} active={region === p} onClick={() => setParam("region", region === p ? null : p)}>
+                  {p} <span className="opacity-70">{n}</span>
+                </Chip>
+              ))}
+            </FilterGroup>
+          </div>
+        )}
+
+        {sim && (
+          <div className="mt-3 flex items-center gap-2 rounded-lg bg-amber-50 px-3 py-2 text-sm text-amber-900 ring-1 ring-amber-200">
+            <WifiOff className="size-4" />
+            {simError
+              ? `Offline simulation: ${simError} Download the packs first.`
+              : "Offline simulation: showing only what is saved on this device."}
+          </div>
+        )}
       </section>
 
-      {/* Map */}
-      <section className={cn("container pt-6", mapView && "lg:grid lg:grid-cols-5 lg:items-start lg:gap-6")}>
-        <div className={cn("space-y-3", mapView && "lg:sticky lg:top-20 lg:col-span-3")}>
-          <div className="flex flex-wrap gap-1.5" role="tablist" aria-label="Island">
-            {ISLANDS.map((i) => {
-              const n = i.id === "all" ? trails.length : trails.filter((t) => islandOf(t.region) === i.id).length;
-              return (
-                <button
-                  key={i.id}
-                  role="tab"
-                  aria-selected={island === i.id}
-                  onClick={() => setParams({ island: i.id, region: null })}
-                  className={cn(
-                    "rounded-md px-3 py-1.5 text-xs font-semibold transition-colors",
-                    island === i.id ? "bg-forest-900 text-white" : "bg-card text-foreground/70 ring-1 ring-border hover:bg-secondary"
-                  )}
-                >
-                  {i.id === "all" ? "Archipelago all" : i.label} <span className="opacity-60">({n})</span>
-                </button>
-              );
-            })}
+      <section className={cn("container pt-6", mapView && "lg:grid lg:grid-cols-5 lg:items-start lg:gap-8")}>
+        {mapView && (
+          <div className="space-y-3 lg:sticky lg:top-20 lg:col-span-3">
+            <div className="relative">
+              <ArchipelagoMap
+                trails={inScope}
+                island={island}
+                selected={selected}
+                onSelect={selectPin}
+                className="aspect-[1000/530]"
+              />
+              {selectedTrail && <Inspector trail={selectedTrail} />}
+            </div>
+            {unpinned.length > 0 && (
+              <p className="text-xs text-muted-foreground">
+                Not on the map (no sourced summit coordinate yet): {unpinned.map((t) => t.name).join(", ")}.
+              </p>
+            )}
           </div>
-          <div className="relative">
-            <ArchipelagoMap
-              trails={inScope}
-              island={island}
-              selected={selected}
-              onSelect={selectPin}
-              className="aspect-[1000/530]"
-            />
-            {selectedTrail && <Inspector trail={selectedTrail} />}
-          </div>
-          {unpinned.length > 0 && (
-            <p className="text-xs text-muted-foreground">
-              Not on the map (no sourced summit coordinate yet):{" "}
-              {unpinned.map((t) => t.name).join(", ")}.
-            </p>
-          )}
-        </div>
+        )}
 
         {/* Catalog */}
-        <div className={cn("pt-8", mapView && "lg:col-span-2 lg:pt-0")}>
-          <div className="mb-4 text-sm text-muted-foreground">
-            Showing <strong className="text-foreground">{visible.length}</strong> of {trails.length} routes
+        <div className={cn(mapView && "pt-6 lg:col-span-2 lg:pt-0")}>
+          <div className="mb-4 flex items-center justify-between gap-3 text-sm text-muted-foreground">
+            <span>
+              Showing <strong className="text-foreground">{shown.length}</strong> of {visible.length} · most popular first
+            </span>
+            {(extraFilters > 0 || status !== "all" || q) && (
+              <button onClick={clearAll} className="font-medium text-primary underline-offset-4 hover:underline">
+                Clear filters
+              </button>
+            )}
           </div>
           {visible.length === 0 ? (
-            <div className="rounded-xl border border-dashed p-12 text-center">
+            <div className="rounded-2xl border border-dashed p-12 text-center">
               <h3 className="font-display text-lg font-semibold">No trails match these filters.</h3>
               <p className="mt-1 text-sm text-muted-foreground">Clear a filter or pick another island.</p>
             </div>
           ) : (
-            <div className={cn("grid gap-5 md:grid-cols-2", mapView ? "lg:grid-cols-1 xl:grid-cols-2" : "lg:grid-cols-3")}>
-              {visible.map((t) => (
-                <TrailCard key={t.slug} trail={t} highlighted={t.slug === flash} />
-              ))}
-            </div>
+            <>
+              {/* Rows on phones and beside the map; photo cards on wide screens. */}
+              <div className={cn("grid grid-cols-[minmax(0,1fr)] gap-3", !mapView && "md:hidden")}>
+                {shown.map((t) => (
+                  <TrailRow key={t.slug} trail={t} highlighted={t.slug === flash} />
+                ))}
+              </div>
+              {!mapView && (
+                <div className="hidden gap-6 md:grid md:grid-cols-2 lg:grid-cols-3">
+                  {shown.map((t) => (
+                    <TrailCard key={t.slug} trail={t} highlighted={t.slug === flash} />
+                  ))}
+                </div>
+              )}
+              {visible.length > shown.length && (
+                <div className="mt-6 flex justify-center">
+                  <Button variant="outline" size="lg" className="w-full sm:w-auto" onClick={() => setLimit((l) => l + PAGE)}>
+                    Show {Math.min(PAGE, visible.length - shown.length)} more <ChevronDown />
+                  </Button>
+                </div>
+              )}
+            </>
           )}
         </div>
+      </section>
+
+      {/* Offline packs: useful, but not in the way of browsing. */}
+      <section className="container pt-12">
+        <OfflinePackPanel slugs={initialTrails.map((t) => t.slug)} />
       </section>
     </>
   );
 }
 
-function Kpi({
-  icon: Icon,
-  label,
-  value,
-  unit,
-  tone,
-}: {
-  icon: typeof Mountain;
-  label: string;
-  value: string;
-  unit: string;
-  tone?: "alert";
-}) {
+function FilterGroup({ label, children }: { label: string; children: React.ReactNode }) {
   return (
-    <div className={cn("rounded-xl border bg-card p-4", tone === "alert" && "border-red-200 bg-red-50")}>
-      <dt className={cn("flex items-center gap-1.5 text-xs font-medium text-muted-foreground", tone === "alert" && "text-red-700")}>
-        <Icon className="size-3.5" /> {label}
-      </dt>
-      <dd className="mt-1 flex items-baseline gap-1.5">
-        <span className={cn("font-mono text-2xl font-semibold tabular-nums", tone === "alert" && "text-red-700")}>{value}</span>
-        <span className="text-xs text-muted-foreground">{unit}</span>
-      </dd>
+    <div>
+      <div className="mb-2 text-xs font-semibold uppercase tracking-wider text-muted-foreground">{label}</div>
+      <div className="flex flex-wrap gap-2">{children}</div>
     </div>
   );
 }
@@ -338,9 +345,10 @@ function Chip({ active, onClick, children }: { active: boolean; onClick: () => v
   return (
     <button
       onClick={onClick}
+      aria-pressed={active}
       className={cn(
-        "h-8 rounded-md px-3 text-xs font-semibold ring-1 transition-colors",
-        active ? "bg-primary text-primary-foreground ring-primary" : "bg-card text-foreground/75 ring-border hover:bg-secondary"
+        "inline-flex h-11 shrink-0 items-center gap-1.5 whitespace-nowrap rounded-full px-4 text-sm font-medium ring-1 transition-colors",
+        active ? "bg-primary text-primary-foreground ring-primary" : "bg-card text-foreground/80 ring-border hover:bg-secondary"
       )}
     >
       {children}

@@ -1,9 +1,12 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { Activity, OctagonAlert } from "lucide-react";
+import Image from "next/image";
+import { OctagonAlert } from "lucide-react";
 import { listAllTrails } from "@/lib/api";
 import { fallback } from "@/lib/server-fallback";
-import { AdvisoryBadge } from "@/components/advisory-banner";
+import { StatusBadge } from "@/components/status-badge";
+import { coverFor } from "@/lib/cover-photos";
+import { STATUS_LABEL, STATUS_ORDER, statusCounts, trailStatus } from "@/lib/trail-status";
 
 export const metadata: Metadata = {
   title: "Telemetry",
@@ -14,52 +17,63 @@ export const revalidate = 60;
 
 export default async function TelemetryIndexPage() {
   const trails = await listAllTrails({ sort: "popular" }).catch(fallback([], "trails"));
-  const open = trails.filter((t) => t.plannable);
-  const closed = trails.filter((t) => !t.plannable);
+  const trackable = trails.filter((t) => trailStatus(t) !== "closed");
+  const closed = trails.filter((t) => trailStatus(t) === "closed");
+  const counts = statusCounts(trails);
 
   return (
-    <div className="container py-10">
-      <div className="mb-2 font-mono text-xs font-semibold uppercase tracking-widest text-primary">Topo telemetry</div>
+    <div className="container py-10 md:py-14">
+      <div className="mb-2 text-xs font-semibold uppercase tracking-[0.18em] text-primary">Topo telemetry</div>
       <h1 className="font-display text-3xl font-semibold tracking-tight md:text-4xl">Pick a trail to track.</h1>
       <p className="mt-2 max-w-2xl text-muted-foreground">
         Your phone&apos;s GPS on a topographic map, with altitude, climb progress and the next checkpoint. Use Demo to see
         how it looks without going outside.
       </p>
+      <p className="mt-4 text-sm text-muted-foreground">
+        {STATUS_ORDER.filter((s) => counts[s] > 0)
+          .map((s) => `${counts[s]} ${STATUS_LABEL[s].toLowerCase()}`)
+          .join(" · ")}
+      </p>
 
-      <h2 className="mt-8 text-sm font-semibold uppercase tracking-wider text-muted-foreground">Open ({open.length})</h2>
-      <ul className="mt-3 grid gap-2 sm:grid-cols-2 lg:grid-cols-3">
-        {open.map((t) => (
-          <li key={t.slug}>
-            <Link
-              href={`/trails/${t.slug}/telemetry`}
-              className="flex items-center justify-between gap-3 rounded-lg border bg-card px-4 py-3 hover:border-primary/40 hover:bg-secondary/40"
-            >
-              <span>
-                <span className="block font-semibold">{t.name}</span>
-                <span className="text-xs text-muted-foreground">
-                  {t.region}
-                  {t.elevationM ? ` · ${t.elevationM.toLocaleString("en-US")} m` : ""}
+      <ul className="mt-6 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+        {trackable.map((t) => {
+          const cover = coverFor(t.slug, t.coverImage, t.coverCredit ?? null);
+          return (
+            <li key={t.slug}>
+              <Link
+                href={`/trails/${t.slug}/telemetry`}
+                className="flex items-center gap-3 rounded-2xl border bg-card p-2.5 transition-shadow hover:shadow-md"
+              >
+                <span className="relative size-16 shrink-0 overflow-hidden rounded-xl bg-forest-700">
+                  {cover && <Image src={cover.src} alt="" fill sizes="64px" className="object-cover" />}
                 </span>
-              </span>
-              <span className="flex items-center gap-2">
-                <AdvisoryBadge level={t.advisoryLevel} />
-                <Activity className="size-4 text-primary" />
-              </span>
-            </Link>
-          </li>
-        ))}
+                <span className="min-w-0 flex-1">
+                  <span className="block truncate font-display text-lg font-semibold leading-tight">{t.name}</span>
+                  <span className="block truncate text-[13px] text-muted-foreground">
+                    {t.region}
+                    {t.elevationM ? ` · ${t.elevationM.toLocaleString("en-US")} m` : ""}
+                  </span>
+                </span>
+                <StatusBadge trail={t} className="shrink-0" />
+              </Link>
+            </li>
+          );
+        })}
       </ul>
 
       {closed.length > 0 && (
         <>
-          <h2 className="mt-8 flex items-center gap-1.5 text-sm font-semibold uppercase tracking-wider text-red-700">
+          <h2 className="mt-12 flex items-center gap-1.5 text-sm font-semibold uppercase tracking-wider text-red-700">
             <OctagonAlert className="size-4" /> Closed now ({closed.length})
           </h2>
           <p className="mt-1 text-sm text-muted-foreground">Viewable, but tracking is disabled until they reopen.</p>
           <ul className="mt-3 flex flex-wrap gap-2">
             {closed.map((t) => (
               <li key={t.slug}>
-                <Link href={`/trails/${t.slug}/telemetry`} className="rounded-full border px-3 py-1 text-sm text-muted-foreground hover:bg-muted">
+                <Link
+                  href={`/trails/${t.slug}/telemetry`}
+                  className="inline-flex h-10 items-center rounded-full border px-4 text-sm text-muted-foreground hover:bg-muted"
+                >
                   {t.name}
                 </Link>
               </li>

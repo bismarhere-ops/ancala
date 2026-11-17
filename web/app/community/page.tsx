@@ -1,7 +1,9 @@
 import type { Metadata } from "next";
+import Image from "next/image";
 import Link from "next/link";
 import { Flag, UserRoundPlus } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
+import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Separator } from "@/components/ui/separator";
 import { ReportForm } from "@/components/report-form";
@@ -66,11 +68,6 @@ export default async function CommunityPage() {
                 </li>
               ))}
             </ul>
-            <CaptionedPhoto
-              src="/mountains/semeru/img-20180825-162556.jpg"
-              caption="Our hikers collecting litter on the Semeru trail"
-              className="mt-8 hidden aspect-[4/5] max-w-md md:block"
-            />
           </div>
           <Card>
             <CardContent className="p-6">
@@ -95,8 +92,28 @@ export default async function CommunityPage() {
             </Link>
           </div>
           {reportsRes.data.length === 0 ? (
-            <div className="rounded-xl border border-dashed p-10 text-center text-sm text-muted-foreground">
-              No reports yet. Be the first eyes on the ground.
+            <div className="overflow-hidden rounded-2xl border bg-card md:flex">
+              <div className="relative h-48 md:h-auto md:w-72 md:shrink-0">
+                <Image
+                  src="/mountains/semeru/img-20180825-162556.jpg"
+                  alt="Hikers collecting litter on the Semeru trail"
+                  fill
+                  sizes="(min-width: 768px) 288px, 100vw"
+                  className="object-cover"
+                />
+              </div>
+              <div className="flex flex-col justify-center gap-3 p-6 md:p-8">
+                <h3 className="font-display text-2xl font-semibold">No reports yet. Be the first.</h3>
+                <p className="max-w-xl text-muted-foreground">
+                  Seen a fallen tree, litter or a damaged sign? Tell us. It takes about a minute, works offline, and
+                  you can stay anonymous.
+                </p>
+                <div>
+                  <Button asChild>
+                    <Link href="#report">Report a condition</Link>
+                  </Button>
+                </div>
+              </div>
             </div>
           ) : (
             <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">

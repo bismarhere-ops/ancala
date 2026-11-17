@@ -19,6 +19,7 @@ import { Badge } from "@/components/ui/badge";
 import { TrailCard } from "@/components/trail-card";
 import { ImpactStats } from "@/components/impact-stats";
 import { HomeMap } from "@/components/home-map";
+import { MountainStrip } from "@/components/mountain-strip";
 import { StatusBadge } from "@/components/status-badge";
 import { getImpact, getTrail, listAllTrails } from "@/lib/api";
 import { fallback } from "@/lib/server-fallback";
@@ -104,7 +105,7 @@ export default async function HomePage() {
             <dl className="mt-10 grid max-w-lg grid-cols-3 gap-6">
               {[
                 { n: mountains, l: "Mountains mapped" },
-                { n: hasTrails ? counts.open + counts.check : null, l: "Open today" },
+                { n: hasTrails ? counts.open : null, l: "Open today" },
                 { n: hasTrails ? counts.closed : null, l: "Closed now", alert: true },
               ].map((s) => (
                 <div key={s.l}>
@@ -257,51 +258,13 @@ export default async function HomePage() {
 
       {/* Mountain photo strip */}
       {stripTrails.length > 0 && (
-        <section className="mt-16 md:mt-20">
-          <div className="container flex items-end justify-between gap-4">
-            <div>
-              <div className="text-xs font-semibold uppercase tracking-[0.18em] text-primary">From Sumatra to Sulawesi</div>
-              <h2 className="mt-1 font-display text-3xl font-semibold tracking-tight md:text-4xl">
-                {stripTrails.length} mountains, one archipelago.
-              </h2>
-              <p className="mt-1 text-sm text-muted-foreground">Highest first. Scroll sideways, tap one to open its field guide.</p>
-            </div>
-            <Link href="/trails" className="hidden shrink-0 items-center gap-1 text-sm font-medium text-primary hover:underline sm:inline-flex">
-              All trails <ArrowRight className="size-4" />
-            </Link>
-          </div>
-          <ul className="no-scrollbar mt-6 flex snap-x snap-mandatory gap-4 overflow-x-auto px-4 pb-4 md:px-[max(1rem,calc((100vw-1400px)/2+2rem))]">
-            {stripTrails.map((t) => {
-              return (
-                <li key={t.slug} className="w-[220px] shrink-0 snap-start md:w-[260px]">
-                  <Link
-                    href={`/trails/${t.slug}`}
-                    className="group relative block aspect-[3/4] overflow-hidden rounded-2xl bg-forest-800 shadow-sm"
-                  >
-                    <Image
-                      src={t.coverImage!}
-                      alt={`${t.name}, ${t.region}`}
-                      fill
-                      sizes="260px"
-                      className="object-cover transition-transform duration-500 group-hover:scale-110"
-                    />
-                    <div className="absolute inset-0 bg-gradient-to-t from-black/85 via-black/10 to-transparent" />
-                    <span className="absolute left-3 top-3">
-                      <StatusBadge trail={t} className="bg-white/90" />
-                    </span>
-                    <div className="absolute inset-x-0 bottom-0 p-4 text-white">
-                      <div className="text-[11px] uppercase tracking-wider text-white/70">{t.region}</div>
-                      <div className="font-display text-xl font-semibold leading-tight">{t.name}</div>
-                      {t.elevationM != null && (
-                        <div className="mt-1 font-mono text-sm text-amber-200">{t.elevationM.toLocaleString("en-US")} m</div>
-                      )}
-                    </div>
-                  </Link>
-                </li>
-              );
-            })}
-          </ul>
-        </section>
+        <MountainStrip trails={stripTrails}>
+          <div className="text-xs font-semibold uppercase tracking-[0.18em] text-primary">From Sumatra to Sulawesi</div>
+          <h2 className="mt-1 font-display text-3xl font-semibold tracking-tight md:text-4xl">
+            {stripTrails.length} mountains, one archipelago.
+          </h2>
+          <p className="mt-1 text-sm text-muted-foreground">Highest first. Tap one to open its field guide.</p>
+        </MountainStrip>
       )}
 
       {/* Quick actions */}
@@ -383,37 +346,6 @@ export default async function HomePage() {
           </Button>
         </div>
       </section>
-
-      {/* Featured trails */}
-      {featured.length > 0 && (
-        <section className="container mt-20">
-          <div className="mb-6 flex items-end justify-between gap-4">
-            <div>
-              <h2 className="font-display text-2xl font-semibold md:text-3xl">Featured trails</h2>
-              <p className="text-sm text-muted-foreground">The most popular routes in our data.</p>
-            </div>
-            <Button asChild variant="ghost">
-              <Link href="/trails">See all <ArrowRight /></Link>
-            </Button>
-          </div>
-          <div className="grid gap-5 md:grid-cols-3">
-            {featured.map((t) => (
-              <TrailCard key={t.slug} trail={t} />
-            ))}
-          </div>
-        </section>
-      )}
-
-      {/* Impact */}
-      {impact && (
-        <section className="container mt-24">
-          <div className="mb-6 flex items-center gap-3">
-            <LineChart className="size-5 text-primary" />
-            <h2 className="font-display text-2xl font-semibold md:text-3xl">Impact, in numbers.</h2>
-          </div>
-          <ImpactStats impact={impact} />
-        </section>
-      )}
 
       {/* CTA */}
       <section className="container mt-24">
