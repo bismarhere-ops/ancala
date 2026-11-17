@@ -197,11 +197,11 @@ export default async function HomePage() {
         </div>
 
         {hasTrails ? (
-          <div className="grid gap-6 lg:grid-cols-5">
-            <div className="lg:col-span-3">
+          <div className="grid grid-cols-[minmax(0,1fr)] gap-6 lg:grid-cols-5">
+            <div className="min-w-0 lg:col-span-3">
               <HomeMap trails={trails} />
             </div>
-            <div className="space-y-4 lg:col-span-2">
+            <div className="min-w-0 space-y-4 lg:col-span-2">
               <dl className="grid grid-cols-2 gap-3">
                 {(["open", "check", "warning", "closed"] as TrailStatus[]).map((k) => (
                   <div key={k} className="rounded-xl border bg-card p-3">
