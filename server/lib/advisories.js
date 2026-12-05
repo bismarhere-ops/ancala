@@ -40,6 +40,7 @@ function validate(a, index) {
     // "2026-9-1" or "Sep 1, 2026") would silently hide a closure. Reject it.
     if (a[k] != null && !isIsoDate(a[k])) bad(`${k} "${a[k]}" must be a real date written YYYY-MM-DD`);
   }
+  if (a.pvmbgLevel != null && ![1, 2, 3, 4].includes(a.pvmbgLevel)) bad('pvmbgLevel must be 1, 2, 3 or 4');
   if (a.effectiveFrom && a.effectiveUntil && a.effectiveUntil < a.effectiveFrom) {
     bad(`effectiveUntil ${a.effectiveUntil} is before effectiveFrom ${a.effectiveFrom}`);
   }

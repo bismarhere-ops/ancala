@@ -4,8 +4,8 @@ name: Sync advisories
 # change. One workflow (not two) owns advisories.json so runs never race.
 #   - volcano: PVMBG alert levels  -> server/data/volcano-levels.json
 #   - wildfire: satellite hotspots -> server/data/wildfire-hotspots.json
-# Currently a no-op until those files carry real data (or their fetch steps are
-# wired); the machinery runs daily so a change takes effect within a day.
+# Volcano levels are fetched daily from MAGMA Indonesia (--fetch). Wildfire
+# hotspots stay a no-op until a NASA FIRMS key and fetch are wired.
 
 on:
   schedule:
@@ -31,17 +31,17 @@ jobs:
 
       # Both generators use only Node built-ins and repo files — no install.
       - name: Regenerate volcano advisories
-        run: node server/jobs/sync-volcano-advisories.js
+        run: node server/jobs/sync-volcano-advisories.js --fetch
 
       - name: Regenerate wildfire advisories
         run: node server/jobs/sync-wildfire-advisories.js
 
       - name: Commit if changed
         run: |
-          if [[ -n "$(git status --porcelain server/data/advisories.json)" ]]; then
+          if [[ -n "$(git status --porcelain server/data/advisories.json server/data/volcano-levels.json)" ]]; then
             git config user.name  "forest-guardian-bot"
             git config user.email "bot@users.noreply.github.com"
-            git add server/data/advisories.json
+            git add server/data/advisories.json server/data/volcano-levels.json
             git commit -m "chore: sync advisories from live sources"
             # Another push may have landed during the run; rebase, don't fail.
             git pull --rebase origin "${GITHUB_REF_NAME}"

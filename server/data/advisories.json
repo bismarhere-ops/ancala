@@ -261,7 +261,8 @@
     "status": "active",
     "effectiveFrom": "2026-07-01",
     "source": "https://radarjogja.jawapos.com/sleman/2611170009/merapi-masih-siaga-6-guguran-lava-meluncur-sejauh-2-kilometer-ke-tiga-sungai",
-    "checkedAt": "2026-11-17"
+    "checkedAt": "2026-12-06",
+    "pvmbgLevel": 3
   },
   {
     "id": "2026-09-sinabung",
@@ -273,7 +274,8 @@
     "status": "active",
     "effectiveFrom": "2026-10-17",
     "source": "https://medan.kompas.com/read/2026/10/17/201810778/aktivitas-menurun-badan-geologi-ubah-status-gunung-sinabung-dari-siaga-ke",
-    "checkedAt": "2026-11-15"
+    "checkedAt": "2026-12-06",
+    "pvmbgLevel": 2
   },
   {
     "id": "2026-09-slamet",
@@ -285,7 +287,8 @@
     "status": "active",
     "effectiveFrom": "2026-06-10",
     "source": "https://travel.kompas.com/read/2026/06/09/060027127/pendakian-gunung-slamet-dibuka-batas-aman-hanya-sampai-pelawangan",
-    "checkedAt": "2026-09-26"
+    "checkedAt": "2026-12-06",
+    "pvmbgLevel": 2
   },
   {
     "id": "2026-09-sibayak",
@@ -370,7 +373,8 @@
     "status": "active",
     "effectiveFrom": "2026-11-05",
     "source": "https://foto.bisnis.com/view/20261116/2021588/gunung-bromo-berstatus-waspada-wisatawan-dilarang-mendekati-kawah-dalam-radius-1-km",
-    "checkedAt": "2026-11-16"
+    "checkedAt": "2026-12-06",
+    "pvmbgLevel": 2
   },
   {
     "id": "2026-11-agung",
@@ -444,5 +448,83 @@
     "effectiveFrom": "2026-10-29",
     "source": "https://travel.kompas.com/read/2026/10/31/210100827/jalur-aspal-tutup-pendakian-gunung-telomoyo-tetap-buka",
     "checkedAt": "2026-10-31"
+  },
+  {
+    "id": "auto-pvmbg-dempo",
+    "trail": "dempo",
+    "type": "volcanic",
+    "severity": "warning",
+    "headline": "PVMBG alert level II (Waspada) — heightened activity",
+    "detail": "Authorities report heightened volcanic activity. The summit and crater zone may be off-limits; check the current exclusion radius before you travel.",
+    "status": "active",
+    "effectiveFrom": null,
+    "effectiveUntil": null,
+    "source": "https://magma.esdm.go.id/v1/gunung-api/tingkat-aktivitas",
+    "checkedAt": "2026-12-06"
+  },
+  {
+    "id": "auto-pvmbg-kerinci",
+    "trail": "kerinci",
+    "type": "volcanic",
+    "severity": "warning",
+    "headline": "PVMBG alert level II (Waspada) — heightened activity",
+    "detail": "Authorities report heightened volcanic activity. The summit and crater zone may be off-limits; check the current exclusion radius before you travel.",
+    "status": "active",
+    "effectiveFrom": null,
+    "effectiveUntil": null,
+    "source": "https://magma.esdm.go.id/v1/gunung-api/tingkat-aktivitas",
+    "checkedAt": "2026-12-06"
+  },
+  {
+    "id": "auto-pvmbg-raung",
+    "trail": "raung",
+    "type": "volcanic",
+    "severity": "warning",
+    "headline": "PVMBG alert level II (Waspada) — heightened activity",
+    "detail": "Authorities report heightened volcanic activity. The summit and crater zone may be off-limits; check the current exclusion radius before you travel.",
+    "status": "active",
+    "effectiveFrom": null,
+    "effectiveUntil": null,
+    "source": "https://magma.esdm.go.id/v1/gunung-api/tingkat-aktivitas",
+    "checkedAt": "2026-12-06"
+  },
+  {
+    "id": "auto-pvmbg-rinjani",
+    "trail": "rinjani",
+    "type": "volcanic",
+    "severity": "warning",
+    "headline": "PVMBG alert level II (Waspada) — heightened activity",
+    "detail": "Authorities report heightened volcanic activity. The summit and crater zone may be off-limits; check the current exclusion radius before you travel.",
+    "status": "active",
+    "effectiveFrom": null,
+    "effectiveUntil": null,
+    "source": "https://magma.esdm.go.id/v1/gunung-api/tingkat-aktivitas",
+    "checkedAt": "2026-12-06"
+  },
+  {
+    "id": "auto-pvmbg-semeru",
+    "trail": "semeru",
+    "type": "volcanic",
+    "severity": "danger",
+    "headline": "PVMBG alert level III (Siaga) — climbing restricted",
+    "detail": "Access is typically restricted at Siaga. Do not approach the summit until the level is lowered.",
+    "status": "active",
+    "effectiveFrom": null,
+    "effectiveUntil": null,
+    "source": "https://magma.esdm.go.id/v1/gunung-api/tingkat-aktivitas",
+    "checkedAt": "2026-12-06"
+  },
+  {
+    "id": "auto-pvmbg-tambora",
+    "trail": "tambora",
+    "type": "volcanic",
+    "severity": "warning",
+    "headline": "PVMBG alert level II (Waspada) — heightened activity",
+    "detail": "Authorities report heightened volcanic activity. The summit and crater zone may be off-limits; check the current exclusion radius before you travel.",
+    "status": "active",
+    "effectiveFrom": null,
+    "effectiveUntil": null,
+    "source": "https://magma.esdm.go.id/v1/gunung-api/tingkat-aktivitas",
+    "checkedAt": "2026-12-06"
   }
 ]
