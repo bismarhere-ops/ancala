@@ -24,7 +24,8 @@
   # server's __dirname-relative data paths keep working and the native
   # better-sqlite3 binary ships as-is.
   node_bundler = "zisi"
-  included_files = ["../server/data/**"]
+  # PGlite loads its Postgres build (.wasm/.data) from disk at run time.
+  included_files = ["../server/data/**", "../node_modules/@electric-sql/pglite/dist/**"]
 
 # Send API and upload traffic to the function. `force` makes these win over
 # the Next.js handler. The original path is kept after the function prefix;

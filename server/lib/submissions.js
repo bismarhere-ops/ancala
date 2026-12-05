@@ -62,12 +62,13 @@ function connect() {
     let query;
     let kind;
     if (url) {
-      const { neon } = await import('@neondatabase/serverless');
+      // Plain require (not import()) so Netlify's bundler sees and ships the package.
+      const { neon } = require('@neondatabase/serverless');
       const sql = neon(url);
       query = (text, params = []) => sql.query(text, params);
       kind = 'neon';
     } else {
-      const { PGlite } = await import('@electric-sql/pglite');
+      const { PGlite } = require('@electric-sql/pglite');
       const pg = config.submissions.dir ? new PGlite(config.submissions.dir) : new PGlite();
       query = async (text, params = []) => (await pg.query(text, params)).rows;
       kind = 'pglite';
