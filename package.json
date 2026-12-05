@@ -19,6 +19,8 @@
     "node": ">=18.0.0"
   },
   "dependencies": {
+    "@electric-sql/pglite": "0.5.16",
+    "@neondatabase/serverless": "1.2.1",
     "better-sqlite3": "^12.11.1",
     "cors": "^2.8.5",
     "dotenv": "^16.4.5",

@@ -49,35 +49,8 @@ CREATE TABLE IF NOT EXISTS checkpoints (
 );
 CREATE INDEX IF NOT EXISTS idx_checkpoints_trail ON checkpoints(trail_id, position);
 
-CREATE TABLE IF NOT EXISTS reports (
-  id            TEXT PRIMARY KEY,
-  trail_id      INTEGER REFERENCES trails(id) ON DELETE SET NULL,
-  type          TEXT NOT NULL,
-  description   TEXT,
-  severity      TEXT CHECK (severity IN ('low','medium','high')) DEFAULT 'medium',
-  status        TEXT CHECK (status IN ('new','ack','resolved')) DEFAULT 'new',
-  lat           REAL,
-  lng           REAL,
-  reporter_name TEXT,
-  reporter_email TEXT,
-  anonymous     INTEGER NOT NULL DEFAULT 0,
-  photos        TEXT,              -- JSON array of URLs
-  created_at    TEXT NOT NULL DEFAULT (datetime('now'))
-);
-CREATE INDEX IF NOT EXISTS idx_reports_created ON reports(created_at DESC);
-CREATE INDEX IF NOT EXISTS idx_reports_trail   ON reports(trail_id);
-
-CREATE TABLE IF NOT EXISTS volunteers (
-  id          TEXT PRIMARY KEY,
-  name        TEXT NOT NULL,
-  email       TEXT NOT NULL,
-  phone       TEXT,
-  region      TEXT,
-  interests   TEXT,                -- JSON array
-  status      TEXT CHECK (status IN ('pending','confirmed','active','paused')) DEFAULT 'pending',
-  created_at  TEXT NOT NULL DEFAULT (datetime('now'))
-);
-CREATE UNIQUE INDEX IF NOT EXISTS idx_volunteers_email ON volunteers(email);
+-- Reports and volunteer sign-ups are not stored here: they live in Neon
+-- Postgres (server/lib/submissions.js) so they survive restarts.
 
 -- Extended profile for trails sourced from the mountains dataset. Holds the
 -- fields that don't fit the generic trails shape: logistics, conservation,

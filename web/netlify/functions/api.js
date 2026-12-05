@@ -4,9 +4,10 @@
  * Netlify Function that serves the Express API (server/) on Netlify.
  *
  * Netlify has no long-running server and a read-only filesystem apart from
- * /tmp, so the SQLite database and uploads live in /tmp. The database rebuilds
- * itself from server/data/mountains.csv on each cold start. That means reports
- * and volunteer sign-ups only last as long as the function instance does.
+ * /tmp. Mountain data lives in a SQLite file in /tmp that rebuilds itself from
+ * server/data/ on each cold start. Reports and volunteer sign-ups go to Neon
+ * Postgres when NETLIFY_DATABASE_URL or DATABASE_URL is set; without it they
+ * fall back to an embedded Postgres in /tmp and are lost on restart.
  *
  * netlify.toml sends /api/* and /uploads/* here with their original paths
  * under /.netlify/functions/api. The prefix is removed before Express sees
@@ -17,6 +18,7 @@
 // once at load time.
 process.env.DB_PATH = process.env.DB_PATH || '/tmp/forest-guardian.db';
 process.env.UPLOAD_DIR = process.env.UPLOAD_DIR || '/tmp/uploads';
+process.env.SUBMISSIONS_DIR = process.env.SUBMISSIONS_DIR || '/tmp/submissions';
 process.env.NODE_ENV = process.env.NODE_ENV || 'production';
 
 const express = require('express');

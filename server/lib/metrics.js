@@ -36,37 +36,32 @@ const MEASURED_METRICS = [
     target: 2000,
     label: 'Registered guardians',
     unit: 'people',
-    sql: `SELECT COUNT(*) AS n FROM volunteers WHERE status IN (${ACTIVE_VOLUNTEER_STATUSES.map((s) => `'${s}'`).join(',')})`,
+    count: (store) => store.countVolunteers(ACTIVE_VOLUNTEER_STATUSES),
   },
   {
     key: 'field_reports',
     target: 500,
     label: 'Field reports filed',
     unit: 'reports',
-    sql: 'SELECT COUNT(*) AS n FROM reports',
+    count: (store) => store.countReports(),
   },
 ];
 
 /**
- * Builds a metrics reader bound to a database handle. Statements are compiled
- * once here rather than per request.
+ * Builds a metrics reader. Mountain counts come from SQLite (rebuilt from the
+ * repository); people and reports from the submissions store (Neon in production).
  */
-function createMetricsReader(db) {
-  const measured = MEASURED_METRICS.map(({ sql, ...meta }) => ({
+function createMetricsReader(db, store) {
+  const measured = MEASURED_METRICS.map(({ sql, count, ...meta }) => ({
     meta,
-    stmt: db.prepare(sql),
+    read: sql ? (() => { const stmt = db.prepare(sql); return async () => stmt.get().n; })() : () => count(store),
   }));
 
-  return function readMetrics() {
+  return async function readMetrics() {
     const updatedAt = new Date().toISOString();
-
+    const values = await Promise.all(measured.map(({ read }) => read()));
     return [
-      ...measured.map(({ meta, stmt }) => ({
-        ...meta,
-        value: stmt.get().n,
-        kind: 'measured',
-        updatedAt,
-      })),
+      ...measured.map(({ meta }, i) => ({ ...meta, value: values[i], kind: 'measured', updatedAt })),
       ...REPORTED_METRICS.map((m) => ({ ...m, value: 0, kind: 'reported', updatedAt })),
     ];
   };

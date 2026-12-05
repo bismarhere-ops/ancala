@@ -3,7 +3,7 @@
 const express = require('express');
 const { z } = require('zod');
 const { nanoid } = require('nanoid');
-const { db } = require('../db');
+const store = require('../lib/submissions');
 const { HttpError } = require('../middleware/error');
 
 const router = express.Router();
@@ -20,50 +20,51 @@ const registerSchema = z.object({
 });
 
 // POST /api/volunteers — register as a guardian
-router.post('/', (req, res) => {
-  // Accept JSON body, or urlencoded multi-value `interests`.
-  const payload = {
-    ...req.body,
-    interests: Array.isArray(req.body.interests)
-      ? req.body.interests
-      : req.body.interests
-        ? [req.body.interests]
-        : [],
-  };
-  const data = registerSchema.parse(payload);
+router.post('/', async (req, res, next) => {
+  try {
+    // Accept JSON body, or urlencoded multi-value `interests`.
+    const payload = {
+      ...req.body,
+      interests: Array.isArray(req.body.interests)
+        ? req.body.interests
+        : req.body.interests
+          ? [req.body.interests]
+          : [],
+    };
+    const data = registerSchema.parse(payload);
 
-  const existing = db.prepare('SELECT id FROM volunteers WHERE email = ?').get(data.email);
-  if (existing) {
-    throw new HttpError(409, 'This email is already registered as a guardian.');
-  }
-
-  const id = `vol_${nanoid(10)}`;
-  db.prepare(`
-    INSERT INTO volunteers (id, name, email, phone, region, interests)
-    VALUES (@id, @name, @email, @phone, @region, @interests)
-  `).run({
-    id,
-    name: data.name,
-    email: data.email,
-    phone: data.phone || null,
-    region: data.region || null,
-    interests: JSON.stringify(data.interests),
-  });
-
-  res.status(201).json({
-    data: {
+    const id = `vol_${nanoid(10)}`;
+    const added = await store.addVolunteer({
       id,
-      status: 'pending',
-      message: 'Welcome, Guardian. Our team will reach out within 48 hours.',
-    },
-  });
+      name: data.name,
+      email: data.email,
+      phone: data.phone || null,
+      region: data.region || null,
+      interests: data.interests,
+    });
+    if (!added) throw new HttpError(409, 'This email is already registered as a guardian.');
+
+    res.status(201).json({
+      data: {
+        id,
+        status: 'pending',
+        message: 'Welcome, Guardian. Our team will reach out within 48 hours.',
+      },
+    });
+  } catch (err) {
+    next(err);
+  }
 });
 
 // GET /api/volunteers/stats — aggregate counts for the landing page
-router.get('/stats', (_req, res) => {
-  const total = db.prepare('SELECT COUNT(*) AS n FROM volunteers').get().n;
-  const active = db.prepare("SELECT COUNT(*) AS n FROM volunteers WHERE status IN ('active','confirmed')").get().n;
-  res.json({ data: { total, active } });
+router.get('/stats', async (_req, res, next) => {
+  try {
+    const total = await store.countVolunteers(['pending', 'confirmed', 'active', 'paused']);
+    const active = await store.countVolunteers(['active', 'confirmed']);
+    res.json({ data: { total, active } });
+  } catch (err) {
+    next(err);
+  }
 });
 
 module.exports = router;

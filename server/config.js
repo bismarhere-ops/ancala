@@ -15,6 +15,15 @@ const config = {
     path: path.resolve(ROOT, process.env.DB_PATH || './data/forest-guardian.db'),
   },
 
+  // Reports and volunteer sign-ups. With NETLIFY_DATABASE_URL / DATABASE_URL
+  // set they go to Neon; otherwise to an embedded Postgres in this folder
+  // (in memory under tests).
+  submissions: {
+    dir:
+      process.env.SUBMISSIONS_DIR ||
+      (process.env.NODE_ENV === 'test' ? null : path.resolve(ROOT, './data/submissions')),
+  },
+
   // Live trail advisories (fire, flood, closures). File is the source of truth
   // so entries survive redeploys on ephemeral hosting.
   advisories: {
