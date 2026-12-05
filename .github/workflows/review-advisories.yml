@@ -1,15 +1,16 @@
 name: Advisory review agent
 
-# A weekly Claude run that checks for real-world conditions (fire, flood,
+# A twice-weekly Claude run that checks for real-world conditions (fire, flood,
 # landslide, closures) affecting the trails and OPENS A PULL REQUEST proposing
 # advisory changes. It never publishes directly — a human merges the PR. This is
 # the deliberate design for a safety dataset: an agent proposes, a person decides.
 #
 # ONE-TIME SETUP (only the repo owner can do this):
-#   1. Install the Claude GitHub App: https://github.com/apps/claude  (add the
-#      ancala repo).
-#   2. Add a repository secret ANTHROPIC_API_KEY (Settings -> Secrets and
+#   1. Add a repository secret ANTHROPIC_API_KEY (Settings -> Secrets and
 #      variables -> Actions), from https://platform.claude.com.
+#   2. Settings -> Actions -> General -> Workflow permissions: tick "Allow
+#      GitHub Actions to create and approve pull requests", so the last step
+#      can open the PR.
 # Until the secret exists the workflow runs but the Claude step fails clearly.
 #
 # Safety: the agent reads untrusted web content, so its tools are limited to
@@ -22,13 +23,14 @@ name: Advisory review agent
 
 on:
   schedule:
-    - cron: '0 22 * * 0' # Sunday 22:00 UTC = 05:00 WIB (UTC+7) every Monday
+    # Sunday and Wednesday 22:00 UTC = 05:00 WIB (UTC+7) Monday and Thursday,
+    # after the daily volcano sync (04:00 WIB).
+    - cron: '0 22 * * 0,3'
   workflow_dispatch:
 
 permissions:
   contents: write        # commit the advisories.json change on a branch
   pull-requests: write   # open the PR
-  id-token: write        # authenticate as the Claude GitHub App
   issues: read
 
 concurrency:
@@ -46,12 +48,19 @@ jobs:
           # web pages, so changes must go through the PR, never a direct push.
           persist-credentials: false
 
+      - name: Today's date (Jakarta)
+        id: date
+        run: echo "today=$(TZ=Asia/Jakarta date +%F)" >> "$GITHUB_OUTPUT"
+
       - uses: anthropics/claude-code-action@v1
         with:
           anthropic_api_key: ${{ secrets.ANTHROPIC_API_KEY }}
+          # The agent needs no GitHub tools (a later step opens the PR), so
+          # the workflow's own token is enough: no Claude GitHub App needed.
+          github_token: ${{ github.token }}
           claude_args: |
-            --max-turns 20
-            --allowedTools "WebSearch,WebFetch,Read,Edit(server/data/advisories.json),Write(server/data/advisories.json),Bash(npm ci),Bash(npm install),Bash(npm test),Bash(git status),Bash(git diff:*),mcp__github__create_pull_request,mcp__github__search_code,mcp__github__list_commits"
+            --max-turns 120
+            --allowedTools "WebSearch,WebFetch,Read,Edit(server/data/advisories.json),Write(server/data/advisories.json),Write(.advisory-review.md),Bash(npm ci),Bash(npm install),Bash(npm test),Bash(git status),Bash(git diff:*)"
           prompt: |
             You maintain live trail advisories for the Forest Guardian hiking
             platform. Read server/data/ADVISORIES.md for the advisory format and
@@ -59,33 +68,68 @@ jobs:
             The trails and their slugs are in server/data/mountains.csv (50
             Indonesian mountains).
 
-            TASK: check for CURRENT, CREDIBLE real-world conditions affecting any
-            of these mountains — wildfire, flood, landslide, eruption, or an
-            official trail/park closure — using web search of authoritative
-            sources (national park offices e.g. TNBTS, PVMBG / MAGMA Indonesia,
-            BNPB, and reputable news). Then propose changes to
-            server/data/advisories.json.
+            Today is ${{ steps.date.outputs.today }} (Jakarta).
+
+            TASK: re-check every ACTIVE hand-written
+            advisory, then look for NEW conditions. Use web search of
+            authoritative sources: national park offices (TNBTS, TNGGP, TNGR,
+            TNGC, TN Merbabu, BBKSDA, Perhutani, Tahura R. Soerjo), BNPB, and
+            reputable news (Antara, Kompas, Detik, Tempo, RRI). Search in
+            Indonesian, e.g. "pendakian gunung semeru dibuka", "jalur pendakian
+            lawu ditutup". Volcano ALERT LEVELS are handled by a separate daily
+            feed from MAGMA: do not add or change advisories just for an alert
+            level, and never change a "pvmbgLevel" value.
+
+            For each active hand-written advisory decide one of:
+            - Still in force: a source dated within the last 14 days (or a
+              current official status page) confirms it. Set "checkedAt" to
+              today's date (YYYY-MM-DD) and update "source" to that page.
+            - Over: a credible source says the mountain or route reopened.
+              Set "status" to "resolved" (do not delete). If reopening came
+              with limits (quota, some routes still shut, no camping), add a
+              new "warning" or "info" advisory describing the limits.
+            - Changed: still restricted but different (other routes, new end
+              date). Update headline/detail/severity/dates and "checkedAt".
+            - Not verifiable: you found nothing newer. Leave it unchanged,
+              including "checkedAt" (the site then warns hikers it is old).
+            Then add advisories for new closures, fires, floods, landslides or
+            fatal incidents on any of the 50 mountains.
 
             SAFETY RULES — this data decides whether people hike into danger:
-            - Only add a condition you can back with a specific, citable source.
-              Put the source in the advisory's "source" field. If you are not
-              sure, DO NOT invent it — leave it out.
-            - Default to severity "warning". Use "danger" (which closes the trail
-              to planning) ONLY when an official authority has explicitly closed
-              the mountain or declared its highest alert. Cite that authority.
+            - Only use a source you actually opened, or a search result that
+              states the fact unambiguously with a date. Put its URL in
+              "source". Never invent URLs or facts. Keep uncertainty explicit
+              in the text ("reported", "unconfirmed").
+            - Use "danger" (which closes the trail to planning) only when an
+              authority has closed the mountain or all its routes. Partial
+              closures and limits are "warning"; reopened-with-notes is "info".
             - NEVER edit or remove advisories whose id begins with "auto-pvmbg-"
               or "auto-fire-" — those are owned by automated feeds.
-            - If a source shows a previously-reported condition is over, set that
-              advisory's "status" to "resolved" (do not delete it).
-            - Give each new advisory a unique id like "<slug>-<type>-<yyyy-mm>".
+            - Give each new advisory a unique id like "<yyyy-mm>-<slug>-<type>"
+              and set "checkedAt" to today. Headlines stay under 70 characters.
 
             VALIDATE before finishing: run `npm install` then `npm test` and make
             sure it passes; the advisory tests will reject a malformed file.
 
-            OUTPUT: if you made any change, open a pull request titled
-            "Advisory review: <today's date>" whose description lists each
-            advisory you added, changed, or resolved, with the source URL and a
-            one-line reason for the severity you chose, so a human can verify
-            before merging. Do NOT push to the default branch directly.
+            OUTPUT: if you changed advisories.json, write the pull request
+            description to .advisory-review.md: start with a short summary (how
+            many confirmed, reopened, changed, new, not verifiable), then list
+            each advisory you touched with its source URL and a one-line
+            reason, so a person can check it in a minute and merge. Name the
+            ones you could not verify. A later step opens the pull request;
+            do not try to commit or push.
             If you found nothing credible to change, make no changes, say so in
             the run log, and exit without opening a PR.
+
+      # Opens the PR from whatever the agent changed in advisories.json.
+      # Nothing is published until a person merges it.
+      - name: Open a pull request with the proposed changes
+        if: hashFiles('.advisory-review.md') != ''
+        uses: peter-evans/create-pull-request@v7
+        with:
+          branch: advisory-review/${{ steps.date.outputs.today }}
+          title: "Advisory review: ${{ steps.date.outputs.today }}"
+          body-path: .advisory-review.md
+          add-paths: server/data/advisories.json
+          commit-message: "Advisory review ${{ steps.date.outputs.today }}"
+          delete-branch: true

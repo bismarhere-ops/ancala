@@ -31,7 +31,8 @@ pushes; the live site updates in a few minutes.
   "status": "active",
   "effectiveFrom": "2026-08-20",
   "effectiveUntil": null,
-  "source": "TNBTS"
+  "source": "https://…",
+  "checkedAt": "2026-12-06"
 }
 ```
 
@@ -45,7 +46,9 @@ pushes; the live site updates in a few minutes.
 | `detail` | Optional paragraph. |
 | `status` | `active` or `resolved`. Set to `resolved` instead of deleting — it keeps a record. |
 | `effectiveFrom` / `effectiveUntil` | Optional `YYYY-MM-DD` (any other format stops the load with an error). Dates are local Indonesian dates: a closure starts when its date begins anywhere in Indonesia (WIT) and ends when its last day is over everywhere (WIB). Outside this window the advisory is hidden automatically, so a flood warning can expire on its own. `null` means no bound. |
-| `source` | Who reported it — a park office, ranger, news. Shown to build trust. |
+| `source` | Who reported it — ideally the URL of the announcement. Shown as a link. |
+| `checkedAt` | `YYYY-MM-DD` the notice was last confirmed to still apply. Update it every time you re-check, even when nothing else changes. Older than 14 days and the site tells hikers to confirm with the basecamp. |
+| `pvmbgLevel` | Optional, volcanic notices only: the PVMBG level (1–4) the notice describes. The daily feed then refreshes `checkedAt` while MAGMA still shows that level, instead of adding a duplicate. |
 
 ## What each severity does
 
@@ -76,10 +79,15 @@ level into the right advisory automatically:
   "check PVMBG" access notice keeps doing the job)
 
 These auto entries have ids starting `auto-pvmbg-` and are rebuilt on every run,
-so lowering a level removes its advisory by itself. Hand-written advisories are
-never touched. Levels ship as `null` because a current level cannot be
-fabricated — set the real number (or wire the MAGMA fetch, see the job file) to
-activate one.
+so lowering a level removes its advisory by itself.
+
+The daily GitHub Action fetches the levels from MAGMA Indonesia's official list
+(`node server/jobs/sync-volcano-advisories.js --fetch`). If the page cannot be
+read or does not look like the full list, nothing changes and the previous
+levels stay. Hand-written volcanic notices are never rewritten; the feed only
+refreshes the `checkedAt` of one whose `pvmbgLevel` matches MAGMA, adds an
+automatic notice when MAGMA shows a higher level, and logs a warning when it
+shows a lower one.
 
 ## Wildfires: the satellite feed
 
