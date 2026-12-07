@@ -261,7 +261,7 @@
     "status": "active",
     "effectiveFrom": "2026-07-01",
     "source": "https://radarjogja.jawapos.com/sleman/2611170009/merapi-masih-siaga-6-guguran-lava-meluncur-sejauh-2-kilometer-ke-tiga-sungai",
-    "checkedAt": "2026-12-06",
+    "checkedAt": "2026-12-07",
     "pvmbgLevel": 3
   },
   {
@@ -274,7 +274,7 @@
     "status": "active",
     "effectiveFrom": "2026-10-17",
     "source": "https://medan.kompas.com/read/2026/10/17/201810778/aktivitas-menurun-badan-geologi-ubah-status-gunung-sinabung-dari-siaga-ke",
-    "checkedAt": "2026-12-06",
+    "checkedAt": "2026-12-07",
     "pvmbgLevel": 2
   },
   {
@@ -287,7 +287,7 @@
     "status": "active",
     "effectiveFrom": "2026-06-10",
     "source": "https://travel.kompas.com/read/2026/06/09/060027127/pendakian-gunung-slamet-dibuka-batas-aman-hanya-sampai-pelawangan",
-    "checkedAt": "2026-12-06",
+    "checkedAt": "2026-12-07",
     "pvmbgLevel": 2
   },
   {
@@ -373,7 +373,7 @@
     "status": "active",
     "effectiveFrom": "2026-11-05",
     "source": "https://foto.bisnis.com/view/20261116/2021588/gunung-bromo-berstatus-waspada-wisatawan-dilarang-mendekati-kawah-dalam-radius-1-km",
-    "checkedAt": "2026-12-06",
+    "checkedAt": "2026-12-07",
     "pvmbgLevel": 2
   },
   {
@@ -460,7 +460,7 @@
     "effectiveFrom": null,
     "effectiveUntil": null,
     "source": "https://magma.esdm.go.id/v1/gunung-api/tingkat-aktivitas",
-    "checkedAt": "2026-12-06"
+    "checkedAt": "2026-12-07"
   },
   {
     "id": "auto-pvmbg-kerinci",
@@ -473,7 +473,7 @@
     "effectiveFrom": null,
     "effectiveUntil": null,
     "source": "https://magma.esdm.go.id/v1/gunung-api/tingkat-aktivitas",
-    "checkedAt": "2026-12-06"
+    "checkedAt": "2026-12-07"
   },
   {
     "id": "auto-pvmbg-raung",
@@ -486,7 +486,7 @@
     "effectiveFrom": null,
     "effectiveUntil": null,
     "source": "https://magma.esdm.go.id/v1/gunung-api/tingkat-aktivitas",
-    "checkedAt": "2026-12-06"
+    "checkedAt": "2026-12-07"
   },
   {
     "id": "auto-pvmbg-rinjani",
@@ -499,7 +499,7 @@
     "effectiveFrom": null,
     "effectiveUntil": null,
     "source": "https://magma.esdm.go.id/v1/gunung-api/tingkat-aktivitas",
-    "checkedAt": "2026-12-06"
+    "checkedAt": "2026-12-07"
   },
   {
     "id": "auto-pvmbg-semeru",
@@ -512,7 +512,7 @@
     "effectiveFrom": null,
     "effectiveUntil": null,
     "source": "https://magma.esdm.go.id/v1/gunung-api/tingkat-aktivitas",
-    "checkedAt": "2026-12-06"
+    "checkedAt": "2026-12-07"
   },
   {
     "id": "auto-pvmbg-tambora",
@@ -525,6 +525,6 @@
     "effectiveFrom": null,
     "effectiveUntil": null,
     "source": "https://magma.esdm.go.id/v1/gunung-api/tingkat-aktivitas",
-    "checkedAt": "2026-12-06"
+    "checkedAt": "2026-12-07"
   }
 ]
