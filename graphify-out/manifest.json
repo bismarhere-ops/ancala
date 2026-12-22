@@ -768,9 +768,9 @@
     "semantic_hash": ""
   },
   "DEPLOY.md": {
-    "mtime": 1796489712.8593426,
-    "seen": 1797934708.6718423,
-    "ast_hash": "e30da141009b85385b640e227fa6715d",
+    "mtime": 1797937750.96287,
+    "seen": 1797937765.783588,
+    "ast_hash": "e132d7f85c41333addc5271e04970c07",
     "semantic_hash": ""
   },
   "README.md": {
@@ -786,9 +786,27 @@
     "semantic_hash": ""
   },
   "REVIEW-FINDINGS.md": {
-    "mtime": 1796489712.8593426,
-    "seen": 1797934708.6718664,
-    "ast_hash": "10c8726e11c4e943f3ab6d60c53cafee",
+    "mtime": 1797937750.9637547,
+    "seen": 1797937765.7835925,
+    "ast_hash": "7d0d6fcc1d6daab5024e04d2c1d04902",
+    "semantic_hash": ""
+  },
+  ".claude/settings.json": {
+    "mtime": 1797934796.617407,
+    "seen": 1797937765.7833953,
+    "ast_hash": "fbf47d223f03a07a7741f098e95a1939",
+    "semantic_hash": ""
+  },
+  ".claude/CLAUDE.md": {
+    "mtime": 1797934796.617407,
+    "seen": 1797937765.783583,
+    "ast_hash": "9b31786b637be3c13978bec4c2330752",
+    "semantic_hash": ""
+  },
+  "CLAUDE.md": {
+    "mtime": 1797934796.6228747,
+    "seen": 1797937765.7835863,
+    "ast_hash": "83002ea5db332b40a385c8bc35c52169",
     "semantic_hash": ""
   }
 }

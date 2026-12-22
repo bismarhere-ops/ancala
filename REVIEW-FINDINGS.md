@@ -216,7 +216,7 @@ Status column: blank = open.
 - **Failure:** A Blueprint deploy's server fetches and /api rewrites all fail.
 - **Fix:** Set API_BASE_URL to the public onrender.com URL explicitly.
 
-### R35. Netlify ignore command exits 0 when CACHED_COMMIT_REF is empty or equals COMMIT_REF, cancelling cacheless and same-commit builds
+### R35. Netlify ignore command exits 0 when CACHED_COMMIT_REF is empty or equals COMMIT_REF, cancelling cacheless and same-commit builds  — **Fixed (ignore command guards both cases)**
 - **Where:** `netlify.toml:16`, `DEPLOY.md:18-21`  ·  verified 2/3
 - **What:** git diff --quiet between identical refs exits 0 ('cancel build'), and so does an empty unquoted variable.
 - **Failure:** 'Trigger deploy', 'Clear cache and deploy' and build-hook rebuilds of the current commit are all cancelled, including DEPLOY.md step 4.

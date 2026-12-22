@@ -24,10 +24,12 @@ How it works: `/api/*` and `/uploads/*` are routed to `web/netlify/functions/api
 which wraps the Express app with `serverless-http`. The SQLite database lives
 in `/tmp` and rebuilds from `server/data/mountains.csv` on every cold start, so
 the trail catalogue and advisories are always present. **Reports, photos and
-volunteer sign-ups are not durable on Netlify**: they last only as long as a
-function instance and are not shared between instances. Durable writes would
-need an external database. The Render setup below keeps them until the next
-redeploy.
+volunteer sign-ups are durable only when `DATABASE_URL` is set**: with a Neon
+Postgres connection string (pooled) in Netlify's environment variables they are
+stored in Neon, and the tables are created on first use. Without it they last
+only as long as a function instance. Report photos are still stored on the
+function's disk, so they do not survive a restart. The Render setup below keeps
+everything until the next redeploy.
 
 ## Render
 

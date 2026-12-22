@@ -13,7 +13,11 @@
   # The API function is built from ../server, so data-only commits (stories,
   # advisories from the sync agents, mountains.csv) must deploy too. Exit 1 =
   # build, exit 0 = skip. Paths are relative to web/.
-  ignore = "git diff --quiet $CACHED_COMMIT_REF $COMMIT_REF -- . ../server ../netlify.toml ../package.json ../package-lock.json"
+  # Always build when there is no previous build to compare with (empty
+  # CACHED_COMMIT_REF) or it is this same commit ("Trigger deploy"): a bare
+  # diff says "no changes" there and would cancel every build forever, since
+  # a cancelled build never records a new CACHED_COMMIT_REF.
+  ignore = 'if [ -z "$CACHED_COMMIT_REF" ] || [ "$CACHED_COMMIT_REF" = "$COMMIT_REF" ]; then exit 1; fi; git diff --quiet "$CACHED_COMMIT_REF" "$COMMIT_REF" -- . ../server ../netlify.toml ../package.json ../package-lock.json'
 
 [build.environment]
   NODE_VERSION = "22"
