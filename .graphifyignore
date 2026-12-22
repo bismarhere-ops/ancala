@@ -1,0 +1,13 @@
+# Keep the knowledge graph to our own code and docs.
+node_modules/
+web/node_modules/
+web/.next/
+web/public/
+data/
+server/uploads/
+graphify-out/
+*.jpg
+*.png
+*.webp
+*.heic
+package-lock.json

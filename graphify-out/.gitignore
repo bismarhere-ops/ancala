@@ -1,0 +1,5 @@
+# Rebuildable caches and automatic backups; the graph itself is committed.
+cache/
+2*/
+.graphify_partition_cache.json
+.graphify_labels.pending.json
