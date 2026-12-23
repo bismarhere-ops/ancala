@@ -15,7 +15,7 @@ export const ACCESS_COPY: Record<
   closed: {
     badge: "Closed",
     title: "Closed to hikers",
-    body: "This mountain is inside an enforced exclusion zone. Do not attempt to climb it. It is listed here for conservation and awareness only.",
+    body: "Do not attempt to climb it while it is closed. The notice on this page says why and when it was last checked. Confirm with the park office or basecamp before you travel.",
   },
   conditional: {
     badge: "Check alert level",

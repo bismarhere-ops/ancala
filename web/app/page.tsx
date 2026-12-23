@@ -261,7 +261,7 @@ export default async function HomePage() {
         <MountainStrip trails={stripTrails}>
           <div className="text-xs font-semibold uppercase tracking-[0.18em] text-primary">From Sumatra to Sulawesi</div>
           <h2 className="mt-1 font-display text-3xl font-semibold tracking-tight md:text-4xl">
-            {stripTrails.length} mountains, one archipelago.
+            {trails.length} mountains, one archipelago.
           </h2>
           <p className="mt-1 text-sm text-muted-foreground">Highest first. Tap one to open its field guide.</p>
         </MountainStrip>

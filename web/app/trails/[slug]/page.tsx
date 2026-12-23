@@ -76,7 +76,9 @@ export default async function TrailDetailPage({
   }
   if (!trail) notFound();
 
-  const weather = await getWeather({ slug: trail.slug }).catch(() => null);
+  // A forecast needs a position; some mountains have no sourced one yet.
+  const hasPosition = Boolean(trail.coordinates ?? trail.summitCoordinates);
+  const weather = hasPosition ? await getWeather({ slug: trail.slug }).catch(() => null) : null;
   const cover = coverFor(trail.slug, trail.coverImage, trail.coverCredit ?? null);
   const photoCount = trail.story?.gallery.length ?? 0;
 
@@ -153,8 +155,8 @@ export default async function TrailDetailPage({
                   <Download /> Offline guide
                 </a>
               </Button>
-              {/* Planning is withheld for closed mountains — Sinabung sits in an
-                  enforced exclusion zone, so offering a planner would be wrong. */}
+              {/* Planning is withheld for closed mountains (fire, accident or a
+                  volcanic exclusion zone): offering a planner would be wrong. */}
               {!trail.plannable ? (
                 <span className="inline-flex items-center gap-2 rounded-md border border-red-300/40 bg-red-500/15 px-3 py-2 text-sm text-red-100">
                   <OctagonAlert className="size-4" /> Closed — planning disabled
@@ -176,24 +178,30 @@ export default async function TrailDetailPage({
                 {trail.elevationM != null ? `${trail.elevationM.toLocaleString("en-US")} m` : "—"}
               </dd>
             </div>
-            <div>
-              <dt className="inline-flex items-center gap-1.5 text-xs uppercase tracking-wider text-forest-100">
-                <Route className="size-3.5" /> Distance
-              </dt>
-              <dd className="font-display text-2xl font-semibold">{fmtKm(trail.distanceKm)}</dd>
-            </div>
-            <div>
-              <dt className="inline-flex items-center gap-1.5 text-xs uppercase tracking-wider text-forest-100">
-                <Mountain className="size-3.5" /> Elevation
-              </dt>
-              <dd className="font-display text-2xl font-semibold">{fmtGain(trail.elevationGainM)}</dd>
-            </div>
-            <div>
-              <dt className="inline-flex items-center gap-1.5 text-xs uppercase tracking-wider text-forest-100">
-                <Clock className="size-3.5" /> Est. time
-              </dt>
-              <dd className="font-display text-2xl font-semibold">{fmtDuration(trail.estimatedMinutes)}</dd>
-            </div>
+            {trail.distanceKm != null && (
+              <div>
+                <dt className="inline-flex items-center gap-1.5 text-xs uppercase tracking-wider text-forest-100">
+                  <Route className="size-3.5" /> Distance
+                </dt>
+                <dd className="font-display text-2xl font-semibold">{fmtKm(trail.distanceKm)}</dd>
+              </div>
+            )}
+            {trail.elevationGainM != null && (
+              <div>
+                <dt className="inline-flex items-center gap-1.5 text-xs uppercase tracking-wider text-forest-100">
+                  <Mountain className="size-3.5" /> Elevation gain
+                </dt>
+                <dd className="font-display text-2xl font-semibold">{fmtGain(trail.elevationGainM)}</dd>
+              </div>
+            )}
+            {trail.estimatedMinutes != null && (
+              <div>
+                <dt className="inline-flex items-center gap-1.5 text-xs uppercase tracking-wider text-forest-100">
+                  <Clock className="size-3.5" /> Est. time
+                </dt>
+                <dd className="font-display text-2xl font-semibold">{fmtDuration(trail.estimatedMinutes)}</dd>
+              </div>
+            )}
           </dl>
           {photoCount > 1 && (
             <a
@@ -227,6 +235,12 @@ export default async function TrailDetailPage({
               </CardTitle>
             </CardHeader>
             <CardContent>
+              {trail.checkpoints.length === 0 && (
+                <p className="text-sm text-muted-foreground">
+                  No checkpoint list has been published for this route yet. Ask at the basecamp
+                  for the current posts and water points.
+                </p>
+              )}
               <ol className="space-y-0">
                 {trail.checkpoints.map((cp, i) => (
                   <li key={i} className="relative flex gap-4 pb-6 last:pb-0">
@@ -283,7 +297,7 @@ export default async function TrailDetailPage({
         </div>
 
         <aside className="space-y-6 lg:sticky lg:top-24 lg:self-start">
-          <WeatherCard weather={weather} />
+          <WeatherCard weather={weather} noPosition={!hasPosition} />
           <Card>
             <CardHeader>
               <CardTitle>Before you go</CardTitle>

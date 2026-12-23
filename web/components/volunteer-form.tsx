@@ -19,7 +19,15 @@ const INTERESTS = [
   { id: "mentor", label: "Mentor new hikers" },
 ];
 
-const REGIONS = ["Pine Ridge", "Hawk Valley", "Silverwood", "Mossy Creek", "Other / will travel"];
+const REGIONS = [
+  "West Java",
+  "Central Java & Yogyakarta",
+  "East Java",
+  "Bali & Nusa Tenggara",
+  "Sumatra",
+  "Sulawesi",
+  "Other / will travel",
+];
 
 const schema = z.object({
   name: z.string().min(2, "Tell us your name"),

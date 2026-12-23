@@ -16,12 +16,15 @@ export function WeatherCard({
   weather,
   compact = false,
   place,
+  noPosition = false,
 }: {
   /** Null when the forecast could not be loaded: no numbers are shown. */
   weather: WeatherResponse | null;
   compact?: boolean;
   /** Which mountain the forecast is for, shown in the title. */
   place?: string;
+  /** True when the mountain has no sourced GPS position to forecast for. */
+  noPosition?: boolean;
 }) {
   const title = place ? `Weather · ${place}` : "Weather";
   if (!weather) {
@@ -31,9 +34,11 @@ export function WeatherCard({
           <CardTitle>{title}</CardTitle>
         </CardHeader>
         <CardContent>
-          <p className="font-medium">Forecast unavailable</p>
+          <p className="font-medium">{noPosition ? "No forecast for this mountain yet" : "Forecast unavailable"}</p>
           <p className="mt-1 text-sm text-muted-foreground">
-            We could not reach the weather service, so no numbers are shown. Check{" "}
+            {noPosition
+              ? "We don't have a confirmed GPS position for it yet, so we can't fetch a forecast. Check "
+              : "We could not reach the weather service, so no numbers are shown. Check "}
             <a href="https://www.bmkg.go.id/" target="_blank" rel="noopener noreferrer" className="underline">
               BMKG
             </a>{" "}

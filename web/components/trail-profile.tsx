@@ -104,7 +104,7 @@ export function TrailProfile({ profile }: { profile: MountainProfile }) {
       <Section title="Safety & preparation" icon={Backpack} open>
         <ListField label="Minimum gear" values={safety.minimumGear} />
         <Field label="Water needed" value={safety.waterRequirementLiters ? `${safety.waterRequirementLiters} L` : null} />
-        <Field label="Emergency contact" value={safety.emergencyContact} />
+        <Field label="Emergency contact" value={safety.emergencyContact || "Not listed for this mountain. In an emergency call 112."} />
         <ListField label="Common accidents" values={safety.commonAccidentTypes} />
       </Section>
 

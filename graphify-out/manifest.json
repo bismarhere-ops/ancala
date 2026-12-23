@@ -264,9 +264,9 @@
     "semantic_hash": ""
   },
   "web/app/page.tsx": {
-    "mtime": 1796489712.8634977,
-    "seen": 1797934708.6716201,
-    "ast_hash": "ad7c7e1d40ac69ec460379452ba498f3",
+    "mtime": 1797995023.9795322,
+    "seen": 1797995079.974668,
+    "ast_hash": "fcdab5cbf838b056fc7101e93db3dfc2",
     "semantic_hash": ""
   },
   "web/app/program/page.tsx": {
@@ -282,9 +282,9 @@
     "semantic_hash": ""
   },
   "web/app/trails/[slug]/page.tsx": {
-    "mtime": 1796489712.863976,
-    "seen": 1797934708.6716332,
-    "ast_hash": "fde1f253b2cf7504d09d01922ee86744",
+    "mtime": 1797995023.9783478,
+    "seen": 1797995079.9746718,
+    "ast_hash": "f8245863a607e15b25b0ae7667ed062b",
     "semantic_hash": ""
   },
   "web/app/trails/[slug]/telemetry/page.tsx": {
@@ -504,9 +504,9 @@
     "semantic_hash": ""
   },
   "web/components/trail-profile.tsx": {
-    "mtime": 1796489712.8649657,
-    "seen": 1797934708.6717427,
-    "ast_hash": "261cd8c0c1319052954a4eca0de67bc9",
+    "mtime": 1797995023.9786067,
+    "seen": 1797995079.974712,
+    "ast_hash": "a736f19e1d8386e7359e288385f37617",
     "semantic_hash": ""
   },
   "web/components/trail-row.tsx": {
@@ -600,15 +600,15 @@
     "semantic_hash": ""
   },
   "web/components/volunteer-form.tsx": {
-    "mtime": 1796489712.8653913,
-    "seen": 1797934708.6717694,
-    "ast_hash": "d50c5a9638a13ad7253ad51acba011cf",
+    "mtime": 1797995023.978915,
+    "seen": 1797995079.974731,
+    "ast_hash": "543772f1dfb58ccdabfe9c8718da4219",
     "semantic_hash": ""
   },
   "web/components/weather-card.tsx": {
-    "mtime": 1796489712.8653913,
-    "seen": 1797934708.6717706,
-    "ast_hash": "79e157a21da443d50c90628408f5f97d",
+    "mtime": 1797995023.9771388,
+    "seen": 1797995079.9747324,
+    "ast_hash": "6d49a50244bb85392919fb4743715da9",
     "semantic_hash": ""
   },
   "web/content/instagram-posts.json": {
@@ -618,9 +618,9 @@
     "semantic_hash": ""
   },
   "web/lib/access.ts": {
-    "mtime": 1796489712.8653913,
-    "seen": 1797934708.6717734,
-    "ast_hash": "e9bbdfa4d74d2fb46846d99a3d890434",
+    "mtime": 1797995023.9749115,
+    "seen": 1797995079.9747345,
+    "ast_hash": "522e62f8e95712cd5399a6f37487449a",
     "semantic_hash": ""
   },
   "web/lib/api.ts": {
