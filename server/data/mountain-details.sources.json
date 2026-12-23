@@ -1,0 +1,319 @@
+{
+ "_about": "Where each value added to mountains.csv after Dec 2026 comes from. Values were read from search-result summaries of the cited pages.",
+ "fields": {
+  "lompobattang": {
+   "distance_one_way_km": {
+    "source": "https://triplembahlohe.com/jalur-pendakian-gunung-lompobattang-via-lembang-bune/",
+    "added": "2026-12-23"
+   },
+   "distance_round_trip_km": {
+    "source": "https://triplembahlohe.com/jalur-pendakian-gunung-lompobattang-via-lembang-bune/",
+    "added": "2026-12-23"
+   },
+   "ascent_time_hours": {
+    "source": "https://gunung.id/gunung-lompobattang/",
+    "added": "2026-12-23"
+   },
+   "descent_time_hours": {
+    "source": "https://www.gunungbagging.com/moncong-lompobatang/",
+    "added": "2026-12-23"
+   },
+   "num_pos": {
+    "source": "https://superlive.id/superadventure/artikel/place-gears/menjajal-trek-gunung-lompobattang-cocok-buat-uji-adrenalin-pendaki-pemula",
+    "added": "2026-12-23"
+   },
+   "pos_breakdown": {
+    "source": "https://www.sekeluargahealing.com/2025/08/jalur-pendakian-gunung-lompobattang-via.html",
+    "added": "2026-12-23"
+   },
+   "elevation_gain_segments": {
+    "source": "https://www.gunungbagging.com/moncong-lompobatang/",
+    "added": "2026-12-23"
+   },
+   "permit_required": {
+    "source": "https://www.gunungbagging.com/moncong-lompobatang/",
+    "added": "2026-12-23"
+   },
+   "entry_fee_idr": {
+    "source": "https://www.gunungbagging.com/moncong-lompobatang/",
+    "added": "2026-12-23"
+   },
+   "water_sources": {
+    "source": "https://www.sekeluargahealing.com/2025/08/jalur-pendakian-gunung-lompobattang-via.html",
+    "added": "2026-12-23"
+   },
+   "camping_area": {
+    "source": "https://www.gunungbagging.com/moncong-lompobatang/",
+    "added": "2026-12-23"
+   },
+   "signal_coverage": {
+    "source": "https://www.sekeluargahealing.com/2025/08/jalur-pendakian-gunung-lompobattang-via.html",
+    "added": "2026-12-23"
+   },
+   "critical_points": {
+    "source": "https://www.gunungbagging.com/moncong-lompobatang/",
+    "added": "2026-12-23"
+   }
+  },
+  "inerie": {
+   "permit_required": {
+    "source": "https://tourisminfo.nttprov.go.id/2025/08/07/puncak-gunung-inerie/",
+    "added": "2026-12-23"
+   }
+  },
+  "wilis": {
+   "entry_fee_idr": {
+    "source": "https://www.detik.com/jatim/wisata/d-7699741/pesona-gunung-wilis-destinasi-alam-tersembunyi-di-jawa-timur",
+    "added": "2026-12-23"
+   }
+  },
+  "pundak": {
+   "elevation_gain_segments": {
+    "source": "https://www.heydayat.com/review-pendakian-gunung-pundak-htm-estimasi-lokasi/",
+    "added": "2026-12-23"
+   }
+  },
+  "argopuro": {
+   "entry_fee_idr": {
+    "source": "https://mounture.com/informasi/cara-pesan-tiket-pendakian-gunung-argopuro-lewat-ayo-ke-taman-nasional-simak-panduan-lengkapnya/",
+    "added": "2026-12-23"
+   }
+  },
+  "tambora": {
+   "entry_fee_idr": {
+    "source": "https://travel.detik.com/travel-news/d-7749735/terbangkan-drone-di-tn-tambora-biayanya-rp-2-juta",
+    "added": "2026-12-23"
+   }
+  },
+  "ranti": {
+   "distance_one_way_km": {
+    "source": "https://beritajatim.com/?p=1221811",
+    "added": "2026-12-23"
+   },
+   "distance_round_trip_km": {
+    "source": "https://beritajatim.com/?p=1221811",
+    "added": "2026-12-23"
+   },
+   "entry_fee_idr": {
+    "source": "https://salsawisata.com/gunung-ranti/",
+    "added": "2026-12-23"
+   },
+   "water_sources": {
+    "source": "https://sobathiking.com/mendaki-gunung-rante/",
+    "added": "2026-12-23"
+   },
+   "camping_area": {
+    "source": "https://mojok.co/terminal/gunung-ranti-banyuwangi-alternatif-menikmati-negeri-di-atas-awan/",
+    "added": "2026-12-23"
+   },
+   "critical_points": {
+    "source": "https://beritajatim.com/?p=1221811",
+    "added": "2026-12-23"
+   }
+  },
+  "liman": {
+   "elevation_gain_segments": {
+    "source": "https://www.gunungbagging.com/liman/",
+    "added": "2026-12-23"
+   },
+   "entry_fee_idr": {
+    "source": "https://www.detik.com/jatim/wisata/d-7699741/pesona-gunung-wilis-destinasi-alam-tersembunyi-di-jawa-timur",
+    "added": "2026-12-23"
+   },
+   "water_sources": {
+    "source": "https://www.gunungbagging.com/liman/",
+    "added": "2026-12-23"
+   },
+   "camping_area": {
+    "source": "https://www.gunungbagging.com/liman/",
+    "added": "2026-12-23"
+   },
+   "critical_points": {
+    "source": "https://www.gunungbagging.com/liman/",
+    "added": "2026-12-23"
+   }
+  },
+  "cikuray": {
+   "num_pos": {
+    "source": "https://kumparan.com/elisabet-hana-kartika-lana/mendaki-gunung-cikuray-21hezDU4R6O",
+    "added": "2026-12-23"
+   },
+   "pos_breakdown": {
+    "source": "https://kumparan.com/elisabet-hana-kartika-lana/mendaki-gunung-cikuray-21hezDU4R6O",
+    "added": "2026-12-23"
+   },
+   "elevation_gain_segments": {
+    "source": "https://www.gunungbagging.com/cikuray/",
+    "added": "2026-12-23"
+   },
+   "entry_fee_idr": {
+    "source": "https://www.detik.com/jabar/wisata/d-6801752/gunung-cikuray-lokasi-tarif-dan-rekomendasi-jalur-pendakian",
+    "added": "2026-12-23"
+   }
+  },
+  "kelud": {
+   "entry_fee_idr": {
+    "source": "https://beritajatim.com/?p=1460188",
+    "added": "2026-12-23"
+   }
+  },
+  "telomoyo": {
+   "pos_breakdown": {
+    "source": "https://www.gunungbagging.com/telomoyo/",
+    "added": "2026-12-23"
+   },
+   "elevation_gain_segments": {
+    "source": "https://www.gunungbagging.com/telomoyo/",
+    "added": "2026-12-23"
+   }
+  },
+  "butak": {
+   "entry_fee_idr": {
+    "source": "https://travel.kompas.com/read/2026/11/19/180600227/pendakian-gunung-buthak-via-panderman-dibuka-kuota-200-orang",
+    "added": "2026-12-23"
+   }
+  },
+  "guntur": {
+   "pos_breakdown": {
+    "source": "https://backpackerjakarta.com/gunung-guntur-via-curug-citiis-garut/",
+    "added": "2026-12-23"
+   },
+   "elevation_gain_segments": {
+    "source": "https://www.gunungbagging.com/guntur",
+    "added": "2026-12-23"
+   },
+   "entry_fee_idr": {
+    "source": "https://www.detik.com/jabar/wisata/d-6224542/lokasi-jalur-pendakian-dan-tiket-masuk-gunung-guntur",
+    "added": "2026-12-23"
+   },
+   "camping_area": {
+    "source": "https://www.gunungbagging.com/guntur",
+    "added": "2026-12-23"
+   }
+  },
+  "bawakaraeng": {
+   "num_pos": {
+    "source": "https://www.berakhirpekan.com/2024/09/jalur-pendakian-gunung-bawakaraeng-2830.html",
+    "added": "2026-12-23"
+   },
+   "pos_breakdown": {
+    "source": "https://www.berakhirpekan.com/2024/09/jalur-pendakian-gunung-bawakaraeng-2830.html",
+    "added": "2026-12-23"
+   },
+   "elevation_gain_segments": {
+    "source": "https://www.sekeluargahealing.com/2024/10/peta-dan-rute-pendakian-gunung.html",
+    "added": "2026-12-23"
+   },
+   "permit_required": {
+    "source": "https://www.berakhirpekan.com/2024/09/jalur-pendakian-gunung-bawakaraeng-2830.html",
+    "added": "2026-12-23"
+   },
+   "entry_fee_idr": {
+    "source": "https://www.idntimes.com/travel/destination/gunung-bawakaraeng-1-00-cqkqh-45kh9f",
+    "added": "2026-12-23"
+   }
+  },
+  "burangrang": {
+   "pos_breakdown": {
+    "source": "http://infopendaki.com/pendakian-gunung-burangrang-via-legokhaji-ciasarua/",
+    "added": "2026-12-23"
+   },
+   "elevation_gain_segments": {
+    "source": "https://www.gunungbagging.com/wp-content/maps/peta-jalur-pendakian-gunung-burangrang.pdf",
+    "added": "2026-12-23"
+   },
+   "entry_fee_idr": {
+    "source": "https://mounture.com/catatan-perjalanan/pendakian-gunung-burangrang-via-legok-haji-ini-informasi-lengkapnya/",
+    "added": "2026-12-23"
+   }
+  },
+  "salak": {
+   "elevation_gain_segments": {
+    "source": "https://www.gunungbagging.com/salak",
+    "added": "2026-12-23"
+   },
+   "entry_fee_idr": {
+    "source": "https://tnhalimunsalak.ksdae.kehutanan.go.id/",
+    "added": "2026-12-23"
+   }
+  },
+  "slamet": {
+   "entry_fee_idr": {
+    "source": "https://travel.kompas.com/read/2022/08/13/204008927/syarat-terbaru-pendakian-gunung-slamet-via-bambangan-siapkan-surat-dokter",
+    "added": "2026-12-23"
+   }
+  },
+  "lemongan": {
+   "num_pos": {
+    "source": "https://www.visitlumajang.com/gunung-lemongan-jadi-pilihan-pendakian-pemula-di-kabupaten-lumajang/5334/1",
+    "added": "2026-12-23"
+   },
+   "pos_breakdown": {
+    "source": "https://www.gunungbagging.com/lamongan/",
+    "added": "2026-12-23"
+   },
+   "elevation_gain_segments": {
+    "source": "https://www.gunungbagging.com/lamongan/",
+    "added": "2026-12-23"
+   },
+   "registration_method": {
+    "source": "https://sobathiking.com/tips-mendaki-gunung-lemongan/",
+    "added": "2026-12-23"
+   },
+   "permit_required": {
+    "source": "https://sobathiking.com/tips-mendaki-gunung-lemongan/",
+    "added": "2026-12-23"
+   },
+   "entry_fee_idr": {
+    "source": "https://sobathiking.com/tips-mendaki-gunung-lemongan/",
+    "added": "2026-12-23"
+   },
+   "camping_area": {
+    "source": "https://www.visitlumajang.com/gak-kuat-ke-semeru-kamu-bisa-muncak-manjah-ke-gunung-lemongan/1920/1",
+    "added": "2026-12-23"
+   },
+   "critical_points": {
+    "source": "https://www.gunungbagging.com/lamongan/",
+    "added": "2026-12-23"
+   }
+  },
+  "kawi": {
+   "entry_fee_idr": {
+    "source": "https://sobathiking.com/panduan-mendaki-gunung-kawi/",
+    "added": "2026-12-23"
+   }
+  },
+  "dempo": {
+   "elevation_gain_segments": {
+    "source": "https://www.gunungbagging.com/?p=526",
+    "added": "2026-12-23"
+   },
+   "permit_required": {
+    "source": "https://koran-jakarta.com/2025-05-14/pendakian-gunung-dempo-dibuka-1-mei-ada-syarat-untuk-menggapai-puncaknya",
+    "added": "2026-12-23"
+   },
+   "entry_fee_idr": {
+    "source": "https://www.detik.com/sumbagsel/berita/d-7109630/gunung-dempo-atap-sumatera-selatan-lokasi-rute-dan-jalur-pendakian",
+    "added": "2026-12-23"
+   }
+  },
+  "welirang": {
+   "entry_fee_idr": {
+    "source": "https://www.suarasurabaya.net/kelanakota/2026/jalur-pendakian-gunung-arjuno-dan-welirang-dibuka-kembali-7-mei-2026/",
+    "added": "2026-12-23"
+   }
+  },
+  "raung": {
+   "entry_fee_idr": {
+    "source": "https://travel.kompas.com/read/2026/08/25/170500627/cara-mendaki-gunung-raung-via-kalibaru-jalur-ekstrem-yang-wajib-pakai-pemandu",
+    "added": "2026-12-23"
+   }
+  },
+  "kerinci": {
+   "entry_fee_idr": {
+    "source": "https://rri.co.id/sungaipenuh/berita-lain/2469035/pesona-kerinci-tak-pernah-padam-ratusan-pendaki-serbu-atap-sumatera-sepanjang-mei",
+    "added": "2026-12-23"
+   }
+  }
+ }
+}

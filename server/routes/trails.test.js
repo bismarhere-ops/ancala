@@ -133,7 +133,7 @@ test('GET /api/trails/:slug builds a cumulative checkpoint timeline', async () =
 });
 
 test('GET /api/trails/:slug renders Unknown source data as null', async () => {
-  const { body } = await request('/api/trails/kawi');
+  const { body } = await request('/api/trails/anjasmoro');
   const p = body.data.profile;
   assert.strictEqual(p.basecamp.coordinates, null);
   assert.strictEqual(p.logistics.entryFeeIdr, null);
@@ -225,7 +225,7 @@ test('list items carry summit coordinates and elevation for the map', async () =
 });
 
 test('unknown distance/time/gain are null (never a fake 0) and sort last', async () => {
-  const { body } = await request('/api/trails/lompobattang');
+  const { body } = await request('/api/trails/merapi-ungup');
   assert.strictEqual(body.data.distanceKm, null);
   assert.strictEqual(body.data.estimatedMinutes, null);
   const list = (await request('/api/trails?sort=distance&limit=100')).body.data;

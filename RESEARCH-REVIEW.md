@@ -100,3 +100,13 @@ Open from the Dec 2026 coordinate search:
   Kawi's summit; gunungbagging.com gives Butak at -7.9553, 112.4651. Check before relying on it.
 - Anjasmoro: the signed 2,282 m summit may not be the range's high point
   (gunungbagging.com: an unnamed 2,372 m top). The page calls 2,282 m the highest point.
+
+Open from the Dec 2026 detail fill (sources in `server/data/mountain-details.sources.json`):
+- Anjasmoro: the documented route (Wonosalam/Carangwulung) ends at Puncak Cemorosewu,
+  given as 1,866 m, not the 2,282 m summit; hiking is officially closed. Route data not added.
+- Wilis: no source found for the 2,182 m summit height in mountains.csv.
+- Pundak: sources disagree on 2 or 3 posts; num_pos (2) and pos_breakdown left as they were.
+- Ranti: most sources give 2,601 m, not 2,626 m.
+- Cikuray and Bawakaraeng: num_pos corrected to 7 and 10 (every source agrees).
+- Merapi (Ijen) and Sinabung: left empty on purpose (permit-only reserve / volcanic exclusion zone).
+- Several entry fees are only known from 2020-2024; the year is written next to each.

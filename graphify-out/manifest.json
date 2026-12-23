@@ -48,9 +48,9 @@
     "semantic_hash": ""
   },
   "server/import-mountains.test.js": {
-    "mtime": 1796489712.8609438,
-    "seen": 1797934708.6715295,
-    "ast_hash": "1f703a725f0da19588217d29061c4416",
+    "mtime": 1798017657.2634132,
+    "seen": 1798017735.343318,
+    "ast_hash": "8b9ec0f1c19923bb5372a869bc4e986c",
     "semantic_hash": ""
   },
   "server/jobs/sync-volcano-advisories.js": {
@@ -186,9 +186,9 @@
     "semantic_hash": ""
   },
   "server/routes/trails.test.js": {
-    "mtime": 1796489712.8630257,
-    "seen": 1797934708.6715865,
-    "ast_hash": "d65d7f142e204849f26a7ef59875f354",
+    "mtime": 1798017657.2640393,
+    "seen": 1798017735.3433444,
+    "ast_hash": "26730c2894c2c54de68858fd0f06b6c1",
     "semantic_hash": ""
   },
   "server/routes/volunteers.js": {
@@ -282,9 +282,9 @@
     "semantic_hash": ""
   },
   "web/app/trails/[slug]/page.tsx": {
-    "mtime": 1797995023.9783478,
-    "seen": 1797995079.9746718,
-    "ast_hash": "f8245863a607e15b25b0ae7667ed062b",
+    "mtime": 1798017657.2628982,
+    "seen": 1798017735.3433619,
+    "ast_hash": "66fc1e05e4bbfa484decb57526c27283",
     "semantic_hash": ""
   },
   "web/app/trails/[slug]/telemetry/page.tsx": {
@@ -780,9 +780,9 @@
     "semantic_hash": ""
   },
   "RESEARCH-REVIEW.md": {
-    "mtime": 1798010414.0034912,
-    "seen": 1798010460.5752325,
-    "ast_hash": "c72d36c614c03c4ece9ea6da77429179",
+    "mtime": 1798017732.9075844,
+    "seen": 1798017735.343454,
+    "ast_hash": "fe8b459b2577fdaff8bba24d84b487c8",
     "semantic_hash": ""
   },
   "REVIEW-FINDINGS.md": {

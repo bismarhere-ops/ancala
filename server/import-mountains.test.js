@@ -235,6 +235,10 @@ test('dataset: every pos_breakdown segment parses', () => {
     const raw = row.pos_breakdown || '';
     if (clean(raw) === null) continue;
     const chunks = raw.split(';').filter((c) => c.includes('>'));
+    // A breakdown with walking times but no distances anywhere is allowed: it
+    // builds no checkpoints and is shown as text. Mixing the two is not, since
+    // a dropped segment would make the cumulative distances wrong.
+    if (!chunks.some((c) => /\d\s*km/i.test(c))) continue;
     const parsed = parseSegments(raw);
     assert.strictEqual(
       parsed.length,

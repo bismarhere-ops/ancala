@@ -81,6 +81,12 @@ export default async function TrailDetailPage({
   const weather = hasPosition ? await getWeather({ slug: trail.slug }).catch(() => null) : null;
   const cover = coverFor(trail.slug, trail.coverImage, trail.coverCredit ?? null);
   const photoCount = trail.story?.gallery.length ?? 0;
+  // Some routes publish walking times between posts but no distances, so no
+  // checkpoint list can be built; show the reported steps as text instead.
+  const routeSteps =
+    trail.checkpoints.length === 0
+      ? (trail.profile?.route.posBreakdown ?? "").split(";").map((s) => s.trim()).filter(Boolean)
+      : [];
 
   return (
     <>
@@ -235,7 +241,23 @@ export default async function TrailDetailPage({
               </CardTitle>
             </CardHeader>
             <CardContent>
-              {trail.checkpoints.length === 0 && (
+              {trail.checkpoints.length === 0 && routeSteps.length > 0 && (
+                <>
+                  <p className="mb-3 text-sm text-muted-foreground">
+                    Distances between posts aren&apos;t published for this route. Walking times as
+                    reported by hikers:
+                  </p>
+                  <ul className="space-y-1.5 text-sm">
+                    {routeSteps.map((step, i) => (
+                      <li key={i} className="flex gap-2">
+                        <span className="text-primary">•</span>
+                        {step}
+                      </li>
+                    ))}
+                  </ul>
+                </>
+              )}
+              {trail.checkpoints.length === 0 && routeSteps.length === 0 && (
                 <p className="text-sm text-muted-foreground">
                   No checkpoint list has been published for this route yet. Ask at the basecamp
                   for the current posts and water points.

@@ -1,7 +1,7 @@
 # Graph Report - ancala  (2026-12-23)
 
 ## Corpus Check
-- 135 files · ~67,089 words
+- 135 files · ~67,421 words
 - Verdict: corpus is large enough that graph structure adds value.
 - Unclassified: 6 file(s) not represented in the graph (top: (none) 3, .example 2, .toml 1)
 
@@ -11,7 +11,7 @@
 - Token cost: 0 input · 0 output
 
 ## Graph Freshness
-- Built from commit: `d21532f0`
+- Built from commit: `957ee79f`
 - Run `git rev-parse HEAD` and compare to check if the graph is stale.
 - Run `graphify update .` after code changes (no API cost).
 
@@ -104,8 +104,8 @@
   web/components/ui/select.tsx → web/lib/utils.ts
 - `SelectSeparator` --calls--> `cn()`  [EXTRACTED]
   web/components/ui/select.tsx → web/lib/utils.ts
-- `HomePage()` --calls--> `MountainStrip()`  [EXTRACTED]
-  web/app/page.tsx → web/components/mountain-strip.tsx
+- `generateMetadata()` --calls--> `getTrail()`  [EXTRACTED]
+  web/app/trails/[slug]/page.tsx → web/lib/api.ts
 
 ## Import Cycles
 - 2-file cycle: `server/db.js -> server/import-mountains.js -> server/db.js`
@@ -341,16 +341,16 @@ Nodes (8): Gallery(), GalleryPhoto, Viewer(), MountainStory(), SECTION_LABEL, Se
 _Questions this graph is uniquely positioned to answer:_
 
 - **Why does `react` connect `react` to `Trail directory & filters`, `report-form.tsx`, `Offline packs & SOS`, `GPS telemetry view`, `cn`, `Trip planner & access`, `Site header & layout`, `Web dev tooling`, `Web UI libraries`, `Card`, `mountain-story.tsx`, `Web API client`, `community/page.tsx`, `program/page.tsx`, `Button`, `topo-map.tsx`, `Trails & dashboard pages`, `mountain-strip.tsx`?**
-  _High betweenness centrality (0.104) - this node is a cross-community bridge._
+  _High betweenness centrality (0.094) - this node is a cross-community bridge._
 - **What connects `RFC-4180`, `next/core-web-vitals` to the rest of the system?**
   _2 weakly-connected nodes found - possible documentation gaps or missing edges._
 - **Should `report-form.tsx` be split into smaller, more focused modules?**
   _Cohesion score 0.11740890688259109 - nodes in this community are weakly interconnected._
 - **Why does `cn()` connect `cn` to `Trail directory & filters`, `GPS telemetry view`, `utils.ts`, `Trail status & telemetry picker`, `Offline packs & SOS`, `report-form.tsx`, `Site header & layout`, `Card`, `community/page.tsx`, `react`, `program/page.tsx`, `Button`, `topo-map.tsx`, `mountain-story.tsx`?**
-  _High betweenness centrality (0.051) - this node is a cross-community bridge._
+  _High betweenness centrality (0.057) - this node is a cross-community bridge._
 - **Should `GPS telemetry view` be split into smaller, more focused modules?**
   _Cohesion score 0.07142857142857142 - nodes in this community are weakly interconnected._
 - **Why does `lucide-react` connect `react` to `report-form.tsx`, `Advisory banner`, `utils.ts`, `Trail status & telemetry picker`, `Offline packs & SOS`, `Trail directory & filters`, `cn`, `Trip planner & access`, `Site header & layout`, `Web dev tooling`, `Web UI libraries`, `Card`, `community/page.tsx`, `program/page.tsx`, `Button`, `topo-map.tsx`, `mountain-story.tsx`, `mountain-strip.tsx`?**
-  _High betweenness centrality (0.045) - this node is a cross-community bridge._
+  _High betweenness centrality (0.047) - this node is a cross-community bridge._
 - **Should `Offline packs & SOS` be split into smaller, more focused modules?**
   _Cohesion score 0.1166429587482219 - nodes in this community are weakly interconnected._
