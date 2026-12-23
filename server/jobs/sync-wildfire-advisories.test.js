@@ -100,7 +100,7 @@ test('a fire clearing removes its auto-fire advisory', () => {
 test('trailCoords includes only trails that have GPS', () => {
   const map = trailCoords();
   assert.ok(map.has('semeru') && map.has('bromo') && map.has('ijen'));
-  assert.ok(!map.has('kawi'), 'a trail without coordinates cannot be matched');
+  assert.ok(!map.has('wilis'), 'a trail without coordinates cannot be matched');
 });
 
 // --- generate() over real files ------------------------------------------

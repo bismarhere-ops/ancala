@@ -38,8 +38,8 @@ test('GET /api/weather 404s for an unknown slug', async () => {
 });
 
 test('GET /api/weather 400s for a trail that has no coordinates', async () => {
-  // Kawi's GPS is Unknown in the dataset, so no coords can be resolved.
-  const { status, body } = await request('/api/weather?slug=kawi');
+  // Wilis's GPS is Unknown in the dataset, so no coords can be resolved.
+  const { status, body } = await request('/api/weather?slug=wilis');
   assert.strictEqual(status, 400);
   assert.match(body.message, /slug|lat/i);
 });

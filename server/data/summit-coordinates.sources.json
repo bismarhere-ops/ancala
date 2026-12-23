@@ -1,7 +1,7 @@
 {
  "_about": "Where each summit_gps coordinate in mountains.csv comes from (Sept 2026). Values were read from search-result summaries of the cited pages; some are only to the nearest arc-minute (~1.8 km).",
  "excluded": {
-  "pangrango": "Cited coordinate lands on Gede, not Pangrango."
+  "wilis": "Sources found give Puncak Liman (2,563 m), which is the separate \"liman\" entry; no cited coordinate for the lower Wilis top (2,182 m)."
  },
  "coordinates": {
   "semeru": {
@@ -255,6 +255,48 @@
    "lng": 119.94,
    "source": "https://www.wikidata.org/wiki/Q3067438",
    "note": "Wikidata 5°19′12″S 119°56′24″E. English Wikipedia has no infobox coordinate. This lies about 3 km N of Lompobattang, which is consistent with the massif."
+  },
+  "anjasmoro": {
+   "lat": -7.7535,
+   "lng": 112.5078,
+   "source": "https://mapcarta.com/15648420",
+   "note": "OpenStreetMap peak node \"Gunung Anjasmoro\" (signed 2,282 m summit); NGA GEOnet, Peakery and HiiKER give the same point. gunungbagging.com says an unnamed 2,372 m top 3.5 km WSW (-7.7676, 112.4790) is the true high point of the range. Added Dec 2026 from search-result summaries."
+  },
+  "ranti": {
+   "lat": -8.0992,
+   "lng": 114.214,
+   "source": "https://peakvisor.com/peak/gunung-ranti.html",
+   "note": "PeakVisor -8.099179, 114.213998 (2,603 m); single source, consistent with the described position south of Paltuding. Added Dec 2026 from search-result summaries."
+  },
+  "kawi": {
+   "lat": -7.9182,
+   "lng": 112.4518,
+   "source": "https://peakvisor.com/peak/gunung-kawi-puncak-redi-kawi.html",
+   "note": "PeakVisor \"Puncak Redi Kawi\"; a Wikiloc Kawinajang track and Wikipedia (rounded 7°55'S 112°27'E) agree within 0.003°. Summit-specific sources give 2,651 m, not the 2,551 m in mountains.csv. Added Dec 2026 from search-result summaries."
+  },
+  "pundak": {
+   "lat": -7.6946,
+   "lng": 112.5704,
+   "source": "https://mapcarta.com/26018586",
+   "note": "OpenStreetMap peak node; PeakVisor within 0.0005° (may derive from OSM). Indonesian Wikipedia gives a point ~2 km further west without a citation. Added Dec 2026 from search-result summaries."
+  },
+  "welirang": {
+   "lat": -7.7311,
+   "lng": 112.5747,
+   "source": "https://volcano.si.edu/volcano.cfm?vn=263290",
+   "note": "Global Volcanism Program feature table, Welirang 7°43'52\"S 112°34'29\"E; AroundUs and PeakVisor agree within 0.002°. Added Dec 2026 from search-result summaries."
+  },
+  "panderman": {
+   "lat": -7.9026,
+   "lng": 112.4977,
+   "source": "https://mapcarta.com/26002414",
+   "note": "OpenStreetMap peak node (Puncak Basundara); PeakVisor and AroundUs agree within 0.002°. Added Dec 2026 from search-result summaries."
+  },
+  "pangrango": {
+   "lat": -6.7707,
+   "lng": 106.9649,
+   "source": "https://peakvisor.com/peak/gunung-pangrango.html",
+   "note": "PeakVisor; gunungbagging.com and AroundUs agree within 0.001°. Replaces the excluded value that landed on Gede (Wikipedia's point is ~1.9 km east, toward Gede). Added Dec 2026 from search-result summaries."
   }
  }
 }

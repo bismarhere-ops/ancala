@@ -90,6 +90,13 @@ figure (TN/BKSDA, PVMBG or a survey) before the CSV is edited.
 | panderman | 2,045 m | 2,037 m (PeakVisor) | |
 | merapi-ungup | 2,800 m | 2,769 m (Wikipedia) | |
 
-Summit coordinates: 42 of 50 are sourced (`server/data/summit-coordinates.sources.json`).
-Missing: Welirang, Panderman, Kawi, Anjasmoro, Wilis, Pundak, Ranti (no
-cited coordinate for that specific peak) and Pangrango (the cited value lands on Gede).
+Summit coordinates: 49 of 50 are sourced (`server/data/summit-coordinates.sources.json`).
+The 7 missing ones (Welirang, Panderman, Kawi, Anjasmoro, Pundak, Ranti, Pangrango)
+were added in Dec 2026. Still missing: Wilis (sources only give Liman, a separate entry).
+
+Open from the Dec 2026 coordinate search:
+- Kawi elevation: summit-specific sources say 2,651 m; mountains.csv has 2,551 m.
+- Butak: mountains.csv puts its summit at -7.9226, 112.4517, about 0.5 km from
+  Kawi's summit; gunungbagging.com gives Butak at -7.9553, 112.4651. Check before relying on it.
+- Anjasmoro: the signed 2,282 m summit may not be the range's high point
+  (gunungbagging.com: an unnamed 2,372 m top). The page calls 2,282 m the highest point.

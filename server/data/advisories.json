@@ -6,10 +6,10 @@
     "severity": "danger",
     "headline": "Closed: forest fire and national fire-season closure",
     "detail": "TNBTS closed the Semeru route on 26 Aug 2026 after a fire in the Ranu Kembang block (170 hikers evacuated). Semeru is also on the Ministry of Forestry list of 9 national parks closed from 1 Sep 2026. No reopening date.",
-    "status": "active",
+    "status": "resolved",
     "effectiveFrom": "2026-08-26",
     "source": "https://www.liputan6.com/regional/read/8335884/dua-pendaki-masih-hilang-jalur-semeru-tetap-ditutup-total",
-    "checkedAt": "2026-11-16"
+    "checkedAt": "2026-12-23"
   },
   {
     "id": "2026-09-tambora",
@@ -40,24 +40,24 @@
     "trail": "gede",
     "type": "fire",
     "severity": "danger",
-    "headline": "Closed: fires and national fire-season closure",
-    "detail": "Gede Pangrango closed indefinitely from 1 Sep 2026 after fires at Surya Kencana and Kawah Wadon; it is on the national list of 9 closed parks. Covered by the West Java governor’s circular No. 116 (30 Aug 2026), which bans all mountain hiking in West Java during the dry season. On 16 Nov 2026 the park booking page still listed all three gates as closed.",
+    "headline": "Closed: the national park has not reopened",
+    "detail": "Gede Pangrango has been closed since 1 Sep 2026 under the park’s circular SE.21/2026, after fires at Surya Kencana and Kawah Wadon. It was still closed on 22 Dec 2026: a hiker climbing illegally died after a fall near Pos 4 on the Gunung Putri route on 21 Dec. The park says a reopening is still being discussed, with no date. West Java’s dry-season hiking ban was lifted on 17 Nov, but that does not reopen this park.",
     "status": "active",
     "effectiveFrom": "2026-09-01",
-    "source": "https://bandung.kompas.com/read/2026/09/01/071553078/pendakian-gunung-gede-pangrango-ditutup-hingga-waktu-tak-ditentukan-ini",
-    "checkedAt": "2026-11-16"
+    "source": "https://www.detik.com/jabar/berita/d-8809395/pendaki-ilegal-tewas-usai-terpeleset-saat-naik-gunung-gede-pangrango",
+    "checkedAt": "2026-12-22"
   },
   {
     "id": "2026-09-pangrango",
     "trail": "pangrango",
     "type": "fire",
     "severity": "danger",
-    "headline": "Closed: fires and national fire-season closure",
-    "detail": "Gede Pangrango closed indefinitely from 1 Sep 2026 after fires at Surya Kencana and Kawah Wadon; it is on the national list of 9 closed parks. Covered by the West Java governor’s circular No. 116 (30 Aug 2026), which bans all mountain hiking in West Java during the dry season. On 16 Nov 2026 the park booking page still listed all three gates as closed.",
+    "headline": "Closed: the national park has not reopened",
+    "detail": "Gede Pangrango has been closed since 1 Sep 2026 under the park’s circular SE.21/2026, after fires at Surya Kencana and Kawah Wadon. It was still closed on 22 Dec 2026: a hiker climbing illegally died after a fall near Pos 4 on the Gunung Putri route on 21 Dec. The park says a reopening is still being discussed, with no date. West Java’s dry-season hiking ban was lifted on 17 Nov, but that does not reopen this park.",
     "status": "active",
     "effectiveFrom": "2026-09-01",
-    "source": "https://bandung.kompas.com/read/2026/09/01/071553078/pendakian-gunung-gede-pangrango-ditutup-hingga-waktu-tak-ditentukan-ini",
-    "checkedAt": "2026-11-16"
+    "source": "https://www.detik.com/jabar/berita/d-8809395/pendaki-ilegal-tewas-usai-terpeleset-saat-naik-gunung-gede-pangrango",
+    "checkedAt": "2026-12-22"
   },
   {
     "id": "2026-09-ciremai",
@@ -66,10 +66,10 @@
     "severity": "danger",
     "headline": "Closed: fire-season closure",
     "detail": "All Ciremai routes closed from 6 Sep 2026 (online booking stopped 1 Sep); on the national list of 9 closed parks. Covered by the West Java governor’s circular No. 116 (30 Aug 2026), which bans all mountain hiking in West Java during the dry season.",
-    "status": "active",
+    "status": "resolved",
     "effectiveFrom": "2026-09-01",
-    "source": "https://travel.kompas.com/read/2026/10/22/110800627/kebakaran-gunung-ciremai-jalur-pendakian-buka-atau-tutup",
-    "checkedAt": "2026-10-22"
+    "source": "https://www.radardepok.com/nasional/94617979825/jalur-pendakian-gunung-ciremai-kembali-dibuka-mulai-1-desember-2026",
+    "checkedAt": "2026-12-01"
   },
   {
     "id": "2026-09-salak",
@@ -78,34 +78,34 @@
     "severity": "danger",
     "headline": "Closed until further notice",
     "detail": "Salak climbing and Kawah Ratu trekking closed from 2 Sep 2026, 06:00 WIB (Cidahu, Pasir Reungit, Cimalati, Ajisaka). Covered by the West Java governor’s circular No. 116 (30 Aug 2026), which bans all mountain hiking in West Java during the dry season.",
-    "status": "active",
+    "status": "resolved",
     "effectiveFrom": "2026-09-02",
-    "source": "https://travel.kompas.com/read/2026/09/04/193450127/pendakian-gunung-salak-ditutup-sementara-per-2-september",
-    "checkedAt": "2026-09-26"
+    "source": "https://travel.kompas.com/read/2026/12/05/180600827/ditutup-3-bulan-jalur-pendakian-gunung-salak-dan-kawah-ratu-buka-lagi",
+    "checkedAt": "2026-12-19"
   },
   {
     "id": "2026-09-cikuray",
     "trail": "cikuray",
     "type": "closure",
-    "severity": "warning",
-    "headline": "Reported reopened 2 Oct; confirm with basecamp",
-    "detail": "The Cintanagara route was reported reopened on 2 Oct 2026 and the Pemancar route around 4 Oct. This comes from one hiking-news outlet; no official statement was found, so confirm with the basecamp first.",
+    "severity": "info",
+    "headline": "Provincial ban lifted 17 Nov; confirm your route with the basecamp",
+    "detail": "West Java lifted its dry-season hiking ban on 17 Nov 2026. The Cintanagara and Pemancar routes were reported reopened in early October. No Cikuray-specific notice has been found since, so confirm with the basecamp first.",
     "status": "active",
     "effectiveFrom": "2026-10-02",
-    "source": "https://mounture.com/berita/gunung-cikuray-via-cintanagara-resmi-dibuka-ini-jam-tektok-dan-camping/",
-    "checkedAt": "2026-10-02"
+    "source": "https://travel.kompas.com/read/2026/11/19/125100327/dedi-mulyadi-cabut-larangan-pendakian-gunung-di-jawa-barat",
+    "checkedAt": "2026-11-18"
   },
   {
     "id": "2026-09-burangrang",
     "trail": "burangrang",
     "type": "closure",
     "severity": "warning",
-    "headline": "Legok Haji route reported open; others unconfirmed",
-    "detail": "The Legok Haji route was reported reopened on 28 Sep 2026 by its route manager. Other routes are not confirmed open. Confirm with the basecamp first.",
+    "headline": "Provincial ban lifted 17 Nov; confirm your route with the basecamp",
+    "detail": "West Java lifted its dry-season hiking ban on 17 Nov 2026. The Legok Haji route reopened in late September; no reopening notice was found for the other routes. The Komando route also needs military permission.",
     "status": "active",
     "effectiveFrom": "2026-09-28",
-    "source": "https://mounture.com/berita/gunung-burangrang-dibuka-lagi-via-legok-haji-jangan-lupa-bawa-turun-sampah/",
-    "checkedAt": "2026-09-28"
+    "source": "https://travel.kompas.com/read/2026/11/19/125100327/dedi-mulyadi-cabut-larangan-pendakian-gunung-di-jawa-barat",
+    "checkedAt": "2026-11-18"
   },
   {
     "id": "2026-09-guntur",
@@ -113,23 +113,23 @@
     "type": "closure",
     "severity": "danger",
     "headline": "Closed: nature reserve, tourism banned",
-    "detail": "BBKSDA Jabar circular SE-666 (27 Feb 2026) bans nature tourism in Cagar Alam Gunung Guntur; volcanic tremor rose in March 2026. Covered by the West Java governor’s circular No. 116 (30 Aug 2026), which bans all mountain hiking in West Java during the dry season.",
+    "detail": "Cagar Alam Gunung Guntur has been closed indefinitely since early March 2026 under BBKSDA Jabar circular SE-666, which bans nature tourism in the reserve; volcanic tremor also rose in March. West Java lifted its separate dry-season hiking ban on 17 Nov, but no report says the reserve has reopened.",
     "status": "active",
     "effectiveFrom": "2026-02-27",
-    "source": "https://radargarut.id/2026/03/30/bbksda-jabar-tutup-sementara-pendakian-gunung-guntur-pendaki-luar-kota-tetap-nekat-naik/",
-    "checkedAt": "2026-09-26"
+    "source": "https://mounture.com/berita/gunung-guntur-ditutup-sampai-waktu-tak-ditentukan-ini-alasan-resminya/",
+    "checkedAt": "2026-11-18"
   },
   {
     "id": "2026-09-papandayan",
     "trail": "papandayan",
     "type": "closure",
-    "severity": "warning",
-    "headline": "Reopened; no camping at Pondok Saladah",
-    "detail": "BBKSDA West Java confirmed on 11 Oct 2026 that the hiking route reopened after the crater blue fire disappeared. Camping at Pondok Saladah is not allowed (fire prevention) and visitors should not linger in the crater area.",
+    "severity": "info",
+    "headline": "Open; camping reported reopened at Pondok Saladah",
+    "detail": "The hiking route reopened on 11 Oct 2026. In early December, camping at Pondok Saladah and Ghoeberhoet was reported reopened (one unofficial source). Confirm with TWA Papandayan before you camp, and do not linger in the crater area.",
     "status": "active",
     "effectiveFrom": "2026-10-11",
-    "source": "https://bandung.kompas.com/read/2026/10/12/070000878/sempat-ditutup-karena-blue-fire-wisata-gunung-papandayan-kembali-normal",
-    "checkedAt": "2026-10-12"
+    "source": "https://mounture.com/berita/camping-di-gunung-papandayan-kembali-dibuka-ini-yang-perlu-diperhatikan-pendaki/",
+    "checkedAt": "2026-11-18"
   },
   {
     "id": "2026-09-lawu",
@@ -138,10 +138,10 @@
     "severity": "warning",
     "headline": "Partly reopened 14 Nov; Cemoro Kandang still closed",
     "detail": "Cemoro Sewu and Candi Cetho reopened on 14 Nov 2026 with 500 hikers a day each. Cemoro Kandang was still closed on 16 Nov because of fire damage above Pos 2.",
-    "status": "active",
+    "status": "resolved",
     "effectiveFrom": "2026-11-14",
-    "source": "https://travel.kompas.com/read/2026/11/14/181100727/pendakian-gunung-lawu-via-cetho-dibuka-kembali-hari-ini-kuota-500-pengunjung",
-    "checkedAt": "2026-11-16"
+    "source": "https://regional.kompas.com/read/2026/11/30/134745478/jalur-pendakian-gunung-lawu-via-cemoro-kandang-dibuka-kembali-dibatasi-200",
+    "checkedAt": "2026-12-01"
   },
   {
     "id": "2026-09-butak",
@@ -150,10 +150,10 @@
     "severity": "danger",
     "headline": "Closed: forest fire",
     "detail": "Butak, Panderman and Bokong routes fully closed from 1 Sep 2026. The fire on the Kawi-Butak massif has reached about 1,534 ha. Still closed for recovery around 13 Nov 2026; a December reopening has been reported as the target.",
-    "status": "active",
+    "status": "resolved",
     "effectiveFrom": "2026-09-01",
-    "source": "https://surabaya.kompas.com/read/2026/09/01/190410778/gunung-buthak-panderman-dan-bokong-ditutup-sementara-pendaki-bisa-ajukan",
-    "checkedAt": "2026-11-13"
+    "source": "https://travel.kompas.com/read/2026/11/19/180600227/pendakian-gunung-buthak-via-panderman-dibuka-kuota-200-orang",
+    "checkedAt": "2026-12-06"
   },
   {
     "id": "2026-09-panderman",
@@ -161,7 +161,7 @@
     "type": "closure",
     "severity": "warning",
     "headline": "Reopened 16 Oct: day hikes only, no camping",
-    "detail": "Perhutani reopened Panderman on 16 Oct 2026 for day hikes only. No camping or overnight stays, no fire-starting items, and everyone must be down by 20:00. The Butak summit beyond it stays closed.",
+    "detail": "Perhutani reopened Panderman on 16 Oct 2026 for day hikes only. No camping or overnight stays, no fire-starting items, and everyone must be down by 20:00. Since 19 Nov the Butak summit can also be reached on a day hike from Panderman (200 a day, no camping).",
     "status": "active",
     "effectiveFrom": "2026-10-16",
     "source": "https://malang.disway.id/malang-melintang/read/25493/cuaca-semeru-hingga-kawi-30-oktober-waspadai-hujan-semeru-dan-arjuno-ditutup-kawi-dan-panderman-dibuka",
@@ -198,10 +198,10 @@
     "severity": "info",
     "headline": "Reopened 28 Sep; online tickets only, closed 4 Dec",
     "detail": "Kawah Ijen reopened on 28 Sep 2026. Tickets are sold online only. Bring a torch, mask and warm clothing. The park closes for its routine clean-up day on 4 Dec.",
-    "status": "active",
+    "status": "resolved",
     "effectiveFrom": "2026-09-28",
-    "source": "https://www.jawapos.com/travelling/2609280198/twa-kawah-ijen-kembali-dibuka-hari-ini-pasca-kebakaran",
-    "checkedAt": "2026-09-28"
+    "source": "https://ayoketamannasional.kehutanan.go.id/en/taman-wisata-alam/kawah-ijen",
+    "checkedAt": "2026-11-21"
   },
   {
     "id": "2026-09-ranti",
@@ -246,10 +246,10 @@
     "severity": "danger",
     "headline": "Bukit Cendono closed again since 14 Oct (fire)",
     "detail": "Bukit Cendono reopened in July but was closed again from 14 Oct 2026 after the Puthuk Kencur fire in the Anjasmoro range. It was still closed around 13 Nov pending a safety assessment.",
-    "status": "active",
+    "status": "resolved",
     "effectiveFrom": "2026-10-14",
-    "source": "https://malang.disway.id/malang-melintang/read/26363/gunung-malang-raya-hujan-jalur-utama-arjuno-welirang-dibuka-besok",
-    "checkedAt": "2026-11-13"
+    "source": "https://radarmojokerto.jawapos.com/peristiwa/2612150005/cuaca-ekstrem-pendakian-bukit-cendono-ditutup-sementara",
+    "checkedAt": "2026-12-15"
   },
   {
     "id": "2026-09-merapi",
@@ -297,10 +297,10 @@
     "severity": "danger",
     "headline": "Trail closed until 5 Dec for restoration works",
     "detail": "The forest park office closed the Sibayak trail from 15 Oct 2026 for ecosystem recovery and trail works. A circular dated 10 Nov extends the closure to 5 Dec 2026.",
-    "status": "active",
+    "status": "resolved",
     "effectiveFrom": "2026-10-15",
-    "source": "https://mounture.com/berita/jalur-pendakian-gunung-sibayak-ditutup-hingga-5-desember-2026/",
-    "checkedAt": "2026-11-10",
+    "source": "https://www.detik.com/sumut/berita/d-8765492/jalur-pendakian-gunung-sibayak-kembali-dibuka-untuk-umum",
+    "checkedAt": "2026-11-20",
     "effectiveUntil": "2026-12-05"
   },
   {
@@ -309,11 +309,11 @@
     "type": "fire",
     "severity": "warning",
     "headline": "Torean route still closed; Senaru and 4 others open",
-    "detail": "The national park said on 28 Oct 2026 that fires are out and five routes are open (Sembalun, Senaru, Timbanuh, Tetebatu, Aik Berik). Torean stays closed for trail repair.",
+    "detail": "The national park said on 28 Oct 2026 that fires are out and five routes are open (Sembalun, Senaru, Timbanuh, Tetebatu, Aik Berik). A trekking-operator update on 4 Nov said Torean is still closed until the park evaluates fire damage at Bukit Setampol.",
     "status": "active",
     "effectiveFrom": "2026-10-28",
-    "source": "https://koran-jakarta.com/2026-10-29/5-jalur-pendakian-gunung-rinjani-kembali-dibuka-pasca-kebakaran",
-    "checkedAt": "2026-10-29"
+    "source": "https://rinjanitrekkingcenter.com/blog/mount-rinjani-trekking-status-partially-open-with-temporary-closure-of-torean-route",
+    "checkedAt": "2026-11-04"
   },
   {
     "id": "2026-09-merbabu",
@@ -321,11 +321,11 @@
     "type": "closure",
     "severity": "info",
     "headline": "Open on 5 routes; quota cut to 75% from November",
-    "detail": "The national park keeps hiking open but caps the quota at 75% of normal from November 2026 on all five routes, to reduce fire risk. Book early.",
+    "detail": "The national park keeps hiking open on all five routes but caps the quota at 75% of normal from November 2026, to reduce fire risk. Book early.",
     "status": "active",
     "effectiveFrom": "2026-11-01",
-    "source": "https://radarsolo.jawapos.com/boyolali/2610300032/balai-taman-nasional-gunung-merbabu-batasi-kuota-pendakian-hanya-75-persen",
-    "checkedAt": "2026-10-30"
+    "source": "https://mounture.com/berita/kuota-pendakian-gunung-merbabu-dibatasi-november-2026/",
+    "checkedAt": "2026-11-24"
   },
   {
     "id": "2026-10-arjuno",
@@ -334,10 +334,10 @@
     "severity": "info",
     "headline": "Reopened 14 Nov after fire closure; quota 550/day",
     "detail": "The forest park office reopened Arjuno-Welirang from 14 Nov 2026 with a quota of 550 hikers a day and online booking (SiPENERANG). One outlet reported the Lawang and Sumber Brantas gates still closed pending checks, so confirm your gate.",
-    "status": "active",
+    "status": "resolved",
     "effectiveFrom": "2026-11-14",
-    "source": "https://jatim.antaranews.com/berita/1118359/tahura-raden-soerjo-buka-pendakian-arjuno-welirang-14-november-2026",
-    "checkedAt": "2026-11-12"
+    "source": "https://jatimtimes.com/baca/3331355421/20261216/173000/antisipasi-cuaca-ekstrem-dan-pemulihan-ekosistem-upt-tahura-raden-soerjo-tutup-sementara-6-jalur-pendakian",
+    "checkedAt": "2026-12-16"
   },
   {
     "id": "2026-10-welirang",
@@ -346,22 +346,22 @@
     "severity": "info",
     "headline": "Reopened 14 Nov after fire closure; quota 550/day",
     "detail": "The forest park office reopened Arjuno-Welirang from 14 Nov 2026 with a quota of 550 hikers a day and online booking (SiPENERANG). One outlet reported the Lawang and Sumber Brantas gates still closed pending checks, so confirm your gate.",
-    "status": "active",
+    "status": "resolved",
     "effectiveFrom": "2026-11-14",
-    "source": "https://jatim.antaranews.com/berita/1118359/tahura-raden-soerjo-buka-pendakian-arjuno-welirang-14-november-2026",
-    "checkedAt": "2026-11-12"
+    "source": "https://jatimtimes.com/baca/3331355421/20261216/173000/antisipasi-cuaca-ekstrem-dan-pemulihan-ekosistem-upt-tahura-raden-soerjo-tutup-sementara-6-jalur-pendakian",
+    "checkedAt": "2026-12-16"
   },
   {
     "id": "2026-10-sumbing",
     "trail": "sumbing",
     "type": "fire",
     "severity": "warning",
-    "headline": "Partly reopened 6 Nov; Wonosobo and Banaran routes unconfirmed",
-    "detail": "After the 20 Oct 2026 fire closure, the Dukuh Seman (Bimawari) route reopened on 6 Nov with 200 hikers a day, and Batursari was reported reopened the same day. No reopening report was found for the Wonosobo routes (Garung, Lamuk, Bowongso) or Banaran, so treat them as closed.",
+    "headline": "Garung and Dukuh Seman open; Lamuk, Bowongso and Banaran unconfirmed",
+    "detail": "After the 20 Oct 2026 fire closure, Dukuh Seman (Bimawari) reopened on 6 Nov with 200 hikers a day and Garung (Wonosobo) on 16 Nov. No reopening report was found for Lamuk, Bowongso or Banaran. Perhutani warned on 17 Dec that basecamps may close routes in bad weather over the holidays.",
     "status": "active",
     "effectiveFrom": "2026-10-20",
-    "source": "https://regional.kompas.com/read/2026/11/05/131757178/sempat-ditutup-karena-karhutla-pendakian-gunung-sumbing-via-temanggung",
-    "checkedAt": "2026-11-05"
+    "source": "https://regional.espos.id/waspadai-pendaki-fomo-saat-nataru-perhutani-jateng-siapkan-tenda-darurat-2276505",
+    "checkedAt": "2026-12-17"
   },
   {
     "id": "2026-11-bromo",
@@ -383,23 +383,23 @@
     "severity": "danger",
     "headline": "Summit routes closed for a temple ceremony until 18 Nov",
     "detail": "All summit routes were closed from 21 Oct 2026 for a temple ceremony. A notice dated 3 Nov extended the closure to 18 Nov 2026.",
-    "status": "active",
+    "status": "resolved",
     "effectiveFrom": "2026-10-21",
     "effectiveUntil": "2026-11-18",
-    "source": "https://www.idntimes.com/travel/destination/penutupan-pendakian-gunung-agung-bali-diperpanjang-00-mk1yf-yxj0bx",
-    "checkedAt": "2026-11-03"
+    "source": "https://travel.kompas.com/read/2026/11/04/083046327/pendakian-gunung-agung-bali-ditutup-hingga-18-november-2026-ini-alasannya",
+    "checkedAt": "2026-11-19"
   },
   {
     "id": "2026-11-penanggungan",
     "trail": "penanggungan",
     "type": "closure",
-    "severity": "danger",
-    "headline": "All routes closed after a fatal accident on 15 Nov",
-    "detail": "A hiker died on the Sumber Lumpang route on 15 Nov 2026 and all six routes were closed. Reports differ on the reopening date, so check with the basecamp before you go.",
+    "severity": "warning",
+    "headline": "3 of 6 routes reopened 24 Nov; Sumber Lumpang still closed",
+    "detail": "A hiker died on the Sumber Lumpang route on 15 Nov 2026 and all six routes closed. By 24 Nov, Jolotundo, Kedungudi and Tamiajeng had reopened with tighter checks on hikers. Kunjorowesi, Genting and Sumber Lumpang were still closed.",
     "status": "active",
     "effectiveFrom": "2026-11-16",
-    "source": "https://www.cnnindonesia.com/nasional/20261116174909-20-1427824/pendakian-gunung-penanggungan-ditutup-total-usai-remaja-tewas",
-    "checkedAt": "2026-11-16"
+    "source": "https://surabaya.kompas.com/read/2026/11/24/162456378/pendakian-gunung-penanggungan-mojokerto-dibuka-pasca-pendaki-meninggal-tapi",
+    "checkedAt": "2026-11-24"
   },
   {
     "id": "2026-11-latimojong",
@@ -418,24 +418,24 @@
     "trail": "sindoro",
     "type": "closure",
     "severity": "warning",
-    "headline": "Province asked for all routes to close (21 Oct); status unconfirmed",
-    "detail": "On 21 Oct 2026 the Central Java forestry office asked for all hiking routes in the province to be closed for fire risk, and this mountain was named as receiving a closure letter. No reopening report was found. Confirm with the basecamp before you go.",
+    "headline": "Province allows limited reopening (5 Nov); routes unconfirmed",
+    "detail": "Central Java replaced its 21 Oct request to close all routes with a letter on 5 Nov 2026 (S/500.4/963/2026) that lets each route manager reopen on a limited basis. No report confirms that a route on this mountain has reopened. Confirm with the basecamp before you go.",
     "status": "active",
     "effectiveFrom": "2026-10-21",
-    "source": "https://www.detik.com/jateng/berita/d-8728400/antisipasi-karhutla-seluruh-jalur-pendakian-gunung-di-jateng-ditutup",
-    "checkedAt": "2026-10-21"
+    "source": "https://beritajateng.tv/dlhk-ungkap-5-jalur-pendakian-gunung-di-jawa-tengah-kembali-dibuka-gunung-andong-hingga-lawu/",
+    "checkedAt": "2026-11-05"
   },
   {
     "id": "2026-11-ungaran",
     "trail": "ungaran",
     "type": "closure",
     "severity": "warning",
-    "headline": "Province asked for all routes to close (21 Oct); status unconfirmed",
-    "detail": "On 21 Oct 2026 the Central Java forestry office asked for all hiking routes in the province to be closed for fire risk, and this mountain was named as receiving a closure letter. No reopening report was found. Confirm with the basecamp before you go.",
+    "headline": "Province allows limited reopening (5 Nov); routes unconfirmed",
+    "detail": "Central Java replaced its 21 Oct request to close all routes with a letter on 5 Nov 2026 (S/500.4/963/2026) that lets each route manager reopen on a limited basis. The Mawar route has been closed indefinitely since 27 Oct, and Perhutani closed the trails it manages. No report confirms that a route on this mountain has reopened. Confirm with the basecamp before you go.",
     "status": "active",
     "effectiveFrom": "2026-10-21",
-    "source": "https://www.detik.com/jateng/berita/d-8728400/antisipasi-karhutla-seluruh-jalur-pendakian-gunung-di-jateng-ditutup",
-    "checkedAt": "2026-10-21"
+    "source": "https://beritajateng.tv/dlhk-ungkap-5-jalur-pendakian-gunung-di-jawa-tengah-kembali-dibuka-gunung-andong-hingga-lawu/",
+    "checkedAt": "2026-11-05"
   },
   {
     "id": "2026-11-telomoyo",
@@ -444,10 +444,166 @@
     "severity": "info",
     "headline": "Paved road closed since 29 Oct; hiking via Arsal open",
     "detail": "The paved tourist road was closed from 29 Oct 2026 for fire risk. Hiking via Arsal was reported still open on 31 Oct.",
-    "status": "active",
+    "status": "resolved",
     "effectiveFrom": "2026-10-29",
-    "source": "https://travel.kompas.com/read/2026/10/31/210100827/jalur-aspal-tutup-pendakian-gunung-telomoyo-tetap-buka",
-    "checkedAt": "2026-10-31"
+    "source": "https://travel.kompas.com/read/2026/11/05/150757427/sempat-ditutup-karena-ancaman-karhutla-jalur-pendakian-gunung-telomoyo-dibuka",
+    "checkedAt": "2026-12-10"
+  },
+  {
+    "id": "2026-12-semeru-ranu-kumbolo",
+    "trail": "semeru",
+    "type": "closure",
+    "severity": "warning",
+    "headline": "Open to Ranu Kumbolo only, until 30 Dec; summit closed",
+    "detail": "The national park reopened the route on 26 Nov 2026 as far as Ranu Kumbolo only. The summit is off-limits. 250 hikers a day, 2 days 1 night, a licensed guide is required, and booking is through the Ayo ke Taman Nasional app.",
+    "status": "active",
+    "effectiveFrom": "2026-11-26",
+    "effectiveUntil": "2026-12-30",
+    "source": "https://radarbojonegoro.jawapos.com/wisata/2612230006/ranu-kumbolo-dibuka-sampai-30-desember-pembatasan-kuota-250-orang-per-hari",
+    "checkedAt": "2026-12-23"
+  },
+  {
+    "id": "2026-12-semeru-closure",
+    "trail": "semeru",
+    "type": "closure",
+    "severity": "danger",
+    "headline": "Closed again from 31 Dec until a new park announcement",
+    "detail": "Under the park’s 2026 schedule the Ranu Kumbolo route closes again from 31 Dec 2026. No reopening date has been given.",
+    "status": "active",
+    "effectiveFrom": "2026-12-31",
+    "effectiveUntil": null,
+    "source": "https://radarbojonegoro.jawapos.com/wisata/2612230006/ranu-kumbolo-dibuka-sampai-30-desember-pembatasan-kuota-250-orang-per-hari",
+    "checkedAt": "2026-12-23"
+  },
+  {
+    "id": "2026-12-ciremai-open",
+    "trail": "ciremai",
+    "type": "closure",
+    "severity": "info",
+    "headline": "Reopened 1 Dec on all five routes; book online",
+    "detail": "The national park reopened Palutungan, Linggajati, Linggasana, Apuy and Trisakti Sadarehe on 1 Dec 2026 (circular S.1049/T.33/TU/KSA.02.02/B/12/2026). Online booking is required. One outlet gives 8 Dec as the date.",
+    "status": "active",
+    "effectiveFrom": "2026-12-01",
+    "effectiveUntil": null,
+    "source": "https://www.radardepok.com/nasional/94617979825/jalur-pendakian-gunung-ciremai-kembali-dibuka-mulai-1-desember-2026",
+    "checkedAt": "2026-12-01"
+  },
+  {
+    "id": "2026-12-salak-open",
+    "trail": "salak",
+    "type": "closure",
+    "severity": "info",
+    "headline": "Reopened 4 Dec: 300 hikers a day, book online",
+    "detail": "The national park reopened the Salak summit climb and Kawah Ratu trek on 4 Dec 2026 (Cidahu, Pasir Reungit, Cimalati, Ajisaka), with a combined quota of 300 a day, online booking and cashless payment. Get the Simaksi permit at the gate.",
+    "status": "active",
+    "effectiveFrom": "2026-12-04",
+    "effectiveUntil": null,
+    "source": "https://travel.kompas.com/read/2026/12/05/180600827/ditutup-3-bulan-jalur-pendakian-gunung-salak-dan-kawah-ratu-buka-lagi",
+    "checkedAt": "2026-12-19"
+  },
+  {
+    "id": "2026-11-lawu-open",
+    "trail": "lawu",
+    "type": "closure",
+    "severity": "info",
+    "headline": "All routes open; Cemoro Kandang capped at 200 a day",
+    "detail": "Cemoro Sewu and Candi Cetho reopened on 14 Nov 2026 and Cemoro Kandang on 28 Nov. On Cemoro Kandang: 200 hikers a day, last start 12:00 WIB, with extra ropes and signs between Pos III and the shadow post.",
+    "status": "active",
+    "effectiveFrom": "2026-11-28",
+    "effectiveUntil": null,
+    "source": "https://regional.kompas.com/read/2026/11/30/134745478/jalur-pendakian-gunung-lawu-via-cemoro-kandang-dibuka-kembali-dibatasi-200",
+    "checkedAt": "2026-12-01"
+  },
+  {
+    "id": "2026-12-merbabu-christmas",
+    "trail": "merbabu",
+    "type": "closure",
+    "severity": "warning",
+    "headline": "Thekelan closed 23–25 Dec, Suwanting 23–24 Dec",
+    "detail": "A park notice of 24 Nov 2026 closes the Thekelan route on 23–25 Dec (Christmas) and Suwanting on 23–24 Dec (Merti Dusun). The other routes stay open.",
+    "status": "active",
+    "effectiveFrom": "2026-12-23",
+    "effectiveUntil": "2026-12-25",
+    "source": "https://mounture.com/berita/pendakian-gunung-merbabu-jelang-natal-2026-jalur-thekelan-dan-suwanting-ditutup-sementara/",
+    "checkedAt": "2026-11-24"
+  },
+  {
+    "id": "2026-12-arjuno-weather",
+    "trail": "arjuno",
+    "type": "weather",
+    "severity": "danger",
+    "headline": "Closed since 15 Dec: extreme weather; no reopening date",
+    "detail": "The forest park office (UPT Tahura Raden Soerjo) closed its hiking routes from 15 Dec 2026 for extreme weather and ecosystem recovery, after lightning killed a hiker at Bukit Cendono on 13 Dec. The closure covers Arjuno-Welirang, Pundak, Lincing, Bukit Cendono, Bukit Semar and Watujengger. No reopening date: it reopens when the weather is judged safe. Bookings can be rescheduled.",
+    "status": "active",
+    "effectiveFrom": "2026-12-15",
+    "effectiveUntil": null,
+    "source": "https://jatimtimes.com/baca/3331355421/20261216/173000/antisipasi-cuaca-ekstrem-dan-pemulihan-ekosistem-upt-tahura-raden-soerjo-tutup-sementara-6-jalur-pendakian",
+    "checkedAt": "2026-12-16"
+  },
+  {
+    "id": "2026-12-welirang-weather",
+    "trail": "welirang",
+    "type": "weather",
+    "severity": "danger",
+    "headline": "Closed since 15 Dec: extreme weather; no reopening date",
+    "detail": "The forest park office (UPT Tahura Raden Soerjo) closed its hiking routes from 15 Dec 2026 for extreme weather and ecosystem recovery, after lightning killed a hiker at Bukit Cendono on 13 Dec. The closure covers Arjuno-Welirang, Pundak, Lincing, Bukit Cendono, Bukit Semar and Watujengger. No reopening date: it reopens when the weather is judged safe. Bookings can be rescheduled.",
+    "status": "active",
+    "effectiveFrom": "2026-12-15",
+    "effectiveUntil": null,
+    "source": "https://jatimtimes.com/baca/3331355421/20261216/173000/antisipasi-cuaca-ekstrem-dan-pemulihan-ekosistem-upt-tahura-raden-soerjo-tutup-sementara-6-jalur-pendakian",
+    "checkedAt": "2026-12-16"
+  },
+  {
+    "id": "2026-12-pundak-weather",
+    "trail": "pundak",
+    "type": "weather",
+    "severity": "danger",
+    "headline": "Closed since 15 Dec: extreme weather; no reopening date",
+    "detail": "The forest park office (UPT Tahura Raden Soerjo) closed its hiking routes from 15 Dec 2026 for extreme weather and ecosystem recovery, after lightning killed a hiker at Bukit Cendono on 13 Dec. The closure covers Arjuno-Welirang, Pundak, Lincing, Bukit Cendono, Bukit Semar and Watujengger. No reopening date: it reopens when the weather is judged safe. Bookings can be rescheduled.",
+    "status": "active",
+    "effectiveFrom": "2026-12-15",
+    "effectiveUntil": null,
+    "source": "https://jatimtimes.com/baca/3331355421/20261216/173000/antisipasi-cuaca-ekstrem-dan-pemulihan-ekosistem-upt-tahura-raden-soerjo-tutup-sementara-6-jalur-pendakian",
+    "checkedAt": "2026-12-16"
+  },
+  {
+    "id": "2026-12-anjasmoro-weather",
+    "trail": "anjasmoro",
+    "type": "weather",
+    "severity": "danger",
+    "headline": "Bukit Cendono closed since 13 Dec after a fatal lightning strike",
+    "detail": "The October fire closure had ended, but lightning struck four hikers at the Bukit Cendono summit on 13 Dec 2026, killing one. The route closed that afternoon, and from 15 Dec the forest park office closed its routes for extreme weather. No reopening date.",
+    "status": "active",
+    "effectiveFrom": "2026-12-13",
+    "effectiveUntil": null,
+    "source": "https://radarmojokerto.jawapos.com/peristiwa/2612150005/cuaca-ekstrem-pendakian-bukit-cendono-ditutup-sementara",
+    "checkedAt": "2026-12-15"
+  },
+  {
+    "id": "2026-11-butak-open",
+    "trail": "butak",
+    "type": "closure",
+    "severity": "warning",
+    "headline": "Reopened 19 Nov for day hikes only: 200 a day, no camping",
+    "detail": "The Butak route via Panderman reopened on 19 Nov 2026 as a trial: day hikes only (no camping), 200 hikers a day, Rp 25,000 tickets booked online, and no crossing to Kawi, Panderman or Bokong. The route via Kucur was also reported reopened on 6 Dec.",
+    "status": "active",
+    "effectiveFrom": "2026-11-19",
+    "effectiveUntil": null,
+    "source": "https://travel.kompas.com/read/2026/11/19/180600227/pendakian-gunung-buthak-via-panderman-dibuka-kuota-200-orang",
+    "checkedAt": "2026-12-06"
+  },
+  {
+    "id": "2026-11-sibayak-open",
+    "trail": "sibayak",
+    "type": "closure",
+    "severity": "info",
+    "headline": "Reopened 23 Nov: use the trail behind Pos Retribusi II",
+    "detail": "The forest park office reopened Sibayak on 23 Nov 2026. Hike via the trail behind Pos Retribusi II; the illegally cleared evacuation track is closed and being replanted.",
+    "status": "active",
+    "effectiveFrom": "2026-11-23",
+    "effectiveUntil": null,
+    "source": "https://www.detik.com/sumut/berita/d-8765492/jalur-pendakian-gunung-sibayak-kembali-dibuka-untuk-umum",
+    "checkedAt": "2026-11-20"
   },
   {
     "id": "auto-pvmbg-dempo",
