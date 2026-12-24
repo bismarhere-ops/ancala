@@ -10,8 +10,6 @@
   "9": "Review findings: medium",
   "10": "Volcano feed (MAGMA)",
   "11": "Report photo uploads",
-  "12": "Trip planner & access",
-  "13": "Site header & layout",
   "14": "Wildfire feed (satellite)",
   "15": "Web dev tooling",
   "16": "Web UI libraries",
@@ -27,7 +25,6 @@
   "26": "Render hosting config",
   "27": "UI component config",
   "28": "Project README",
-  "29": "Trails & dashboard pages",
   "30": "Volunteers API & errors",
   "32": "Trail directory & filters",
   "33": "Advisory banner",
@@ -45,7 +42,5 @@
   "48": "PostCSS config",
   "49": "ESLint config",
   "50": "Research review notes",
-  "52": "Radix separator",
-  "53": "React DOM",
   "54": "Next.js types"
 }

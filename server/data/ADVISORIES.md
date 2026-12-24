@@ -50,6 +50,16 @@ pushes; the live site updates in a few minutes.
 | `checkedAt` | `YYYY-MM-DD` the notice was last confirmed to still apply. Update it every time you re-check, even when nothing else changes. Older than 14 days and the site tells hikers to confirm with the basecamp. |
 | `pvmbgLevel` | Optional, volcanic notices only: the PVMBG level (1–4) the notice describes. The daily feed then refreshes `checkedAt` while MAGMA still shows that level, instead of adding a duplicate. |
 
+## Evidence rules
+
+- **Closing is easy, reopening is hard.** One credible report (park office,
+  manager, BNPB, a reputable news outlet) is enough to add a closure or
+  warning. Lifting one needs an official notice, or two independent reputable
+  sources dated within the last 14 days. With only one report of a reopening,
+  keep the notice and add "reopening reported, unconfirmed" to its detail.
+- Every notice names its source, and `checkedAt` is the date of the newest
+  evidence, not the date you happened to look.
+
 ## What each severity does
 
 - **danger** — red alert on the trail, and the trail is dropped from the trip

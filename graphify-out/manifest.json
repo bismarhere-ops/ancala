@@ -6,9 +6,9 @@
     "semantic_hash": ""
   },
   ".github/workflows/review-advisories.yml": {
-    "mtime": 1796491227.4604876,
-    "seen": 1797934708.671506,
-    "ast_hash": "c7f0aad2081f116a7d5d290f732579d5",
+    "mtime": 1798137260.880818,
+    "seen": 1798137407.1231577,
+    "ast_hash": "c08052ca4b5829d2a2b0224bed9ca725",
     "semantic_hash": ""
   },
   ".github/workflows/sync-advisories.yml": {
@@ -807,6 +807,18 @@
     "mtime": 1797934796.6228747,
     "seen": 1797937765.7835863,
     "ast_hash": "83002ea5db332b40a385c8bc35c52169",
+    "semantic_hash": ""
+  },
+  "tools/fit-check.py": {
+    "mtime": 1798137349.745261,
+    "seen": 1798137407.1232133,
+    "ast_hash": "fe3aa398b17511f3ef1bfd252f19b303",
+    "semantic_hash": ""
+  },
+  "FIT-CHECK.md": {
+    "mtime": 1798137367.8192492,
+    "seen": 1798137407.1233253,
+    "ast_hash": "e1f086e42f48167de8a8762826e0fb6d",
     "semantic_hash": ""
   }
 }

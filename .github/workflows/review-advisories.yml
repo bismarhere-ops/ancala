@@ -80,11 +80,22 @@ jobs:
             feed from MAGMA: do not add or change advisories just for an alert
             level, and never change a "pvmbgLevel" value.
 
+            START WITH A NEWS SWEEP (keeps the run cheap): a few broad
+            searches such as "pendakian gunung ditutup", "pendaki tewas gunung",
+            "erupsi gunung", "kebakaran gunung", "jalur pendakian dibuka" and
+            "penutupan pendakian" plus next month's name. Look closer only at
+            mountains from the list that these searches name, plus the active
+            advisories below.
+
             For each active hand-written advisory decide one of:
             - Still in force: a source dated within the last 14 days (or a
               current official status page) confirms it. Set "checkedAt" to
               today's date (YYYY-MM-DD) and update "source" to that page.
-            - Over: a credible source says the mountain or route reopened.
+            - Over: the mountain or route reopened, confirmed by an official
+              notice (park office, manager, authority) or by two independent
+              reputable sources dated within the last 14 days. One news or blog
+              report is NOT enough to reopen: keep the advisory active and add
+              "reopening reported, unconfirmed" to its detail instead.
               Set "status" to "resolved" (do not delete). If reopening came
               with limits (quota, some routes still shut, no camping), add a
               new "warning" or "info" advisory describing the limits.
@@ -100,6 +111,11 @@ jobs:
               states the fact unambiguously with a date. Put its URL in
               "source". Never invent URLs or facts. Keep uncertainty explicit
               in the text ("reported", "unconfirmed").
+            - Reopening needs more evidence than closing: one credible report
+              is enough to add a closure or warning, but lifting one needs an
+              official notice or two independent sources (see "Over" above).
+              A wrong "open" sends people into danger; a wrong "closed" only
+              costs a trip.
             - Use "danger" (which closes the trail to planning) only when an
               authority has closed the mountain or all its routes. Partial
               closures and limits are "warning"; reopened-with-notes is "info".
