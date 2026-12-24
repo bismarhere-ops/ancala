@@ -5,6 +5,13 @@ the site; this report lists what they found and the fixes they suggest.
 Re-run the fit check with `python3 tools/fit-check.py` (monthly, and at each
 season change around Oct–Nov and Mar–Apr).
 
+> **Corrected later on 24 Dec.** The first version of this check read months
+> after "closed" or "avoid" as good months, so Rinjani ("closed Dec-March"),
+> Kerinci, Salak and Panderman showed no season warning on the site for a few
+> hours. It also listed Kelud, Merapi and Slamet as "dry season only" when their
+> data says "Level I only". The code, this tool and the figures below are fixed,
+> and `web/lib/conditions.test.mjs` now covers it.
+
 ## News sweep: nothing new to change
 
 Six broad searches (closures, deaths, reopenings, January 2027 closures,
@@ -25,13 +32,13 @@ notice or two independent sources.
 
 ## Fit check: findings
 
-All 50 mountains have at least one flag. Most come from the season: it is the
+48 of the 50 mountains have at least one flag. Most come from the season: it is the
 rainy season now, and most of the data was written with the dry season in mind.
 
 | Check | Mountains flagged | Why it matters now |
 |---|---|---|
-| Outside its best months | 39 of 50 | December is rainy season on Java, Bali and Nusa Tenggara |
-| Data says "dry season only" or "dangerous in rain" | 7: Raung, Butak, Kelud, Merapi, Slamet, Tambora, Inerie | Butak reopened on 19 Nov for day hikes, yet its data says the ridge is too dangerous in rain |
+| Outside its best months, or in months its data says to avoid | 36 of 50 | December is rainy season on Java, Bali and Nusa Tenggara |
+| Data calls this time of year unsafe or usually closed | 8: Rinjani, Kerinci, Salak, Panderman, Raung, Butak, Tambora, Inerie | Butak reopened on 19 Nov for day hikes, yet its data says the ridge is too dangerous in rain |
 | Exposed terrain but no lightning warning | 29 | Lightning killed a hiker at Bukit Cendono on 13 Dec |
 | Crater or fumarole area but no mask in the gear list | 19 | Sulfur gas on Ijen-style crater routes |
 | Savanna but no fire warning | 12 | Matters from April, when the dry season starts |
@@ -65,13 +72,13 @@ mountains.csv:
   on crater routes; a 0 °C sleeping bag, warm layers and altitude-sickness
   signs above 3,000 m (this covers Pangrango).
 
-On 24 Dec this gives 32 mountains an off-season notice (4 of them "not
+On 24 Dec this gives 36 mountains an off-season notice (8 of them "not
 recommended"), 32 a lightning rule, 20 crater items and 17 cold-weather items.
 
 ## Original suggestions
 
 1. **Season banner on mountain pages** when the current month is outside the
-   mountain's best months, stronger for the 7 "dry season only" mountains.
+   mountain's best months, stronger for the 8 it calls unsafe or usually closed.
 2. **Rainy-season lightning rule** (start early, off exposed summits by about
    midday, turn back at the first thunder) added to the checklist from
    November to March, and to the hazards of the 29 exposed mountains.

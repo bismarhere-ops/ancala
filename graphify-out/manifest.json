@@ -1,8 +1,8 @@
 {
   ".github/workflows/ci.yml": {
-    "mtime": 1796489712.8593166,
-    "seen": 1797934708.6714985,
-    "ast_hash": "3648cc77b94444896bec9234ef34bd57",
+    "mtime": 1798139094.8768475,
+    "seen": 1798139141.4829586,
+    "ast_hash": "56852968ca859656abdebab98758de98",
     "semantic_hash": ""
   },
   ".github/workflows/review-advisories.yml": {
@@ -738,9 +738,9 @@
     "semantic_hash": ""
   },
   "web/package.json": {
-    "mtime": 1796489712.8663507,
-    "seen": 1797934708.671801,
-    "ast_hash": "7f96253ec245177d2d4140989c36a2e0",
+    "mtime": 1798139094.876703,
+    "seen": 1798139141.4832287,
+    "ast_hash": "41e410d8c82d867672769ddee78b243e",
     "semantic_hash": ""
   },
   "web/postcss.config.mjs": {
@@ -810,27 +810,33 @@
     "semantic_hash": ""
   },
   "tools/fit-check.py": {
-    "mtime": 1798137349.745261,
-    "seen": 1798137407.1232133,
-    "ast_hash": "fe3aa398b17511f3ef1bfd252f19b303",
+    "mtime": 1798139112.7777715,
+    "seen": 1798139141.4830503,
+    "ast_hash": "b86f852713fd179422215fe5bf3ce712",
     "semantic_hash": ""
   },
   "FIT-CHECK.md": {
-    "mtime": 1798137613.896627,
-    "seen": 1798137615.5567276,
-    "ast_hash": "08519372febedc678c10d79636e006fc",
+    "mtime": 1798139138.8423743,
+    "seen": 1798139141.483245,
+    "ast_hash": "3c7549d996ccb035d991037d333caa29",
     "semantic_hash": ""
   },
   "web/components/season-notice.tsx": {
-    "mtime": 1798137576.1766052,
-    "seen": 1798137615.5566592,
-    "ast_hash": "6f68bbfc3c6cc498710331bd509c996f",
+    "mtime": 1798139094.8763342,
+    "seen": 1798139141.483124,
+    "ast_hash": "9390d94c54a6d23b64ea82c540312ed2",
     "semantic_hash": ""
   },
   "web/lib/conditions.ts": {
-    "mtime": 1798137553.1792603,
-    "seen": 1798137615.556698,
-    "ast_hash": "a79fff2969f53d531ffc4e3c335e429b",
+    "mtime": 1798139094.8754148,
+    "seen": 1798139141.483195,
+    "ast_hash": "673f048bf297066fa9c37a52e6e6fbe9",
+    "semantic_hash": ""
+  },
+  "web/lib/conditions.test.mjs": {
+    "mtime": 1798139094.8764353,
+    "seen": 1798139141.4831927,
+    "ast_hash": "c92f5515a0bf0e3d7f93cfe6b7c82235",
     "semantic_hash": ""
   }
 }

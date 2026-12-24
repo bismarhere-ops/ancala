@@ -13,14 +13,18 @@ export function hasSeasonNotice(c: Conditions) {
  */
 export function SeasonNotice({ name, conditions: c }: { name: string; conditions: Conditions }) {
   if (!hasSeasonNotice(c)) return null;
-  const strong = c.offSeason && c.drySeasonOnly;
+  const strong = c.avoidNow;
   const lines: { icon: typeof Flame; text: string }[] = [];
   if (c.offSeason)
     lines.push({
       icon: CalendarX,
       text: strong
-        ? `Best months for ${name}: ${c.bestMonths}. Its route is described as dangerous or impassable in the wet season, so hiking now is not recommended.`
-        : `Best months for ${name}: ${c.bestMonths}. Expect rain, mud and a cloudy summit, and check for rainy-season route closures.`,
+        ? `Best months for ${name}: ${c.bestMonths}. This time of year is described as unsafe or is usually closed, so hiking now is not recommended.`
+        : `Best months for ${name}: ${c.bestMonths}. ${
+            c.rainy
+              ? "Expect rain, mud and a cloudy summit, and check for rainy-season route closures."
+              : "Conditions are less settled outside these months, so ask the basecamp before you go."
+          }`,
     });
   if (c.rainy && c.exposed)
     lines.push({
@@ -42,7 +46,7 @@ export function SeasonNotice({ name, conditions: c }: { name: string; conditions
       )}
     >
       <p className="font-semibold">
-        {strong ? "Not recommended in the wet season" : c.offSeason ? "Off-season now" : c.rainy ? "Rainy season" : "Dry season"}
+        {strong ? "Not recommended right now" : c.offSeason ? "Off-season now" : c.rainy ? "Rainy season" : "Dry season"}
       </p>
       <ul className="mt-2 space-y-1.5 text-sm">
         {lines.map(({ icon: Icon, text }) => (

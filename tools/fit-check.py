@@ -8,19 +8,24 @@ savanna; photo present; notices older than 14 days or resting on a blog source.
 """
 import csv, json, re, datetime, collections
 MONTHS = ['january','february','march','april','may','june','july','august','september','october','november','december']
-def months_in(text):
-    t = text.lower(); out = set()
-    for a, b in re.findall(r'(jan\w*|feb\w*|mar\w*|apr\w*|may|jun\w*|jul\w*|aug\w*|sep\w*|oct\w*|nov\w*|dec\w*)\s*[-–to]+\s*(jan\w*|feb\w*|mar\w*|apr\w*|may|jun\w*|jul\w*|aug\w*|sep\w*|oct\w*|nov\w*|dec\w*)', t):
-        i = next(k for k, m in enumerate(MONTHS) if m.startswith(a[:3])); j = next(k for k, m in enumerate(MONTHS) if m.startswith(b[:3]))
-        k = i
+MONTH = r'\b(Jan(?:uary)?|Feb(?:ruary)?|Mar(?:ch)?|Apr(?:il)?|May|June?|July?|Aug(?:ust)?|Sept?(?:ember)?|Oct(?:ober)?|Nov(?:ember)?|Dec(?:ember)?)\b'
+AVOID = re.compile(r'\b(?:avoid|clos(?:e|es|ed|ure))\b[^;,.()]*', re.I)
+def months_named(text):
+    """Months (0-11) named as ranges or singly."""
+    out, index = set(), lambda m: next(k for k, n in enumerate(MONTHS) if n.startswith(m[:3].lower()))
+    def span(m):
+        k, end = index(m.group(1)), index(m.group(2))
         while True:
             out.add(k)
-            if k == j: break
+            if k == end: return ' '
             k = (k + 1) % 12
-    if not out:
-        for k, m in enumerate(MONTHS):
-            if re.search(r'\b' + m[:3], t): out.add(k)
+    rest = re.sub(MONTH + r'\s*(?:-|\u2013|to)\s*' + MONTH, span, text)
+    out.update(index(m) for m in re.findall(MONTH, rest))
     return out
+def season_months(text):
+    """(best, avoid). Months after "closed" or "avoid" must never count as good ones."""
+    avoid = months_named(' ; '.join(AVOID.findall(text)))
+    return months_named(AVOID.sub(' ', text)) - avoid, avoid
 rows = list(csv.DictReader(open('server/data/mountains.csv')))
 levels = json.load(open('server/data/volcano-levels.json'))['levels']
 adv = json.load(open('server/data/advisories.json'))
@@ -42,8 +47,9 @@ for r in rows:
     elev = int(re.sub(r'\D', '', r['elevation_m']) or 0)
     status = r['access_status'].strip().lower()
     levelled = s in levels and levels[s]
-    best = months_in(r['best_time_months'])
-    if best and DEC not in best:
+    best, avoid = season_months(r['best_time_months'])
+    year_round = re.search(r'year.?round', r['best_time_months'], re.I)
+    if DEC in avoid or (best and not year_round and DEC not in best):
         flags[s].append(f"Off-season now: best months are '{r['best_time_months']}'"); counts['offseason'] += 1
     if EXPOSED.search(ttype) and not re.search(r'lightning|petir', haz):
         flags[s].append(f"Exposed terrain ({ttype[:50]}) but no lightning warning in its hazards"); counts['lightning'] += 1

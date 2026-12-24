@@ -62,6 +62,10 @@ jobs:
         run: npm run typecheck
         working-directory: web
 
+      - name: Test
+        run: npm test
+        working-directory: web
+
       # The build prerenders pages that fetch from the API, so it needs one
       # running. Seeding first guarantees the mountain data is present.
       - name: Start API
