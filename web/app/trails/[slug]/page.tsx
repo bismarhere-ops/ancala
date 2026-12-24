@@ -24,6 +24,8 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Separator } from "@/components/ui/separator";
 import { WeatherCard } from "@/components/weather-card";
 import { AccessBanner } from "@/components/access-banner";
+import { SeasonNotice, hasSeasonNotice } from "@/components/season-notice";
+import { conditionsFor } from "@/lib/conditions";
 import { AdvisoryBanner } from "@/components/advisory-banner";
 import { TrailProfile } from "@/components/trail-profile";
 import { MountainStory } from "@/components/mountain-story";
@@ -81,6 +83,7 @@ export default async function TrailDetailPage({
   const weather = hasPosition ? await getWeather({ slug: trail.slug }).catch(() => null) : null;
   const cover = coverFor(trail.slug, trail.coverImage, trail.coverCredit ?? null);
   const photoCount = trail.story?.gallery.length ?? 0;
+  const season = conditionsFor(trail);
   // Some routes publish walking times between posts but no distances, so no
   // checkpoint list can be built; show the reported steps as text instead.
   const routeSteps =
@@ -221,11 +224,13 @@ export default async function TrailDetailPage({
       </section>
 
       {(trail.advisories.length > 0 ||
-        (trail.accessStatus && trail.accessStatus !== "open")) && (
+        (trail.accessStatus && trail.accessStatus !== "open") ||
+        hasSeasonNotice(season)) && (
         <div className="container space-y-3 pt-6">
           {/* Live conditions first — they are the most time-sensitive. */}
           <AdvisoryBanner advisories={trail.advisories} />
           <AccessBanner status={trail.accessStatus} />
+          <SeasonNotice name={trail.name} conditions={season} />
         </div>
       )}
 

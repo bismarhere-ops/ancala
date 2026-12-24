@@ -282,9 +282,9 @@
     "semantic_hash": ""
   },
   "web/app/trails/[slug]/page.tsx": {
-    "mtime": 1798017657.2628982,
-    "seen": 1798017735.3433619,
-    "ast_hash": "66fc1e05e4bbfa484decb57526c27283",
+    "mtime": 1798137576.1793952,
+    "seen": 1798137615.5566232,
+    "ast_hash": "fc5415f79fb2fa998c277c815ba6d340",
     "semantic_hash": ""
   },
   "web/app/trails/[slug]/telemetry/page.tsx": {
@@ -336,9 +336,9 @@
     "semantic_hash": ""
   },
   "web/components/checklists.tsx": {
-    "mtime": 1796489712.864159,
-    "seen": 1797934708.6716824,
-    "ast_hash": "4ca25406044cffe5a88b2acc9012e253",
+    "mtime": 1798137576.1784458,
+    "seen": 1798137615.5566337,
+    "ast_hash": "042df5c7cbdbd92073c73d76efd0cb5e",
     "semantic_hash": ""
   },
   "web/components/chrome-gate.tsx": {
@@ -816,9 +816,21 @@
     "semantic_hash": ""
   },
   "FIT-CHECK.md": {
-    "mtime": 1798137367.8192492,
-    "seen": 1798137407.1233253,
-    "ast_hash": "e1f086e42f48167de8a8762826e0fb6d",
+    "mtime": 1798137613.896627,
+    "seen": 1798137615.5567276,
+    "ast_hash": "08519372febedc678c10d79636e006fc",
+    "semantic_hash": ""
+  },
+  "web/components/season-notice.tsx": {
+    "mtime": 1798137576.1766052,
+    "seen": 1798137615.5566592,
+    "ast_hash": "6f68bbfc3c6cc498710331bd509c996f",
+    "semantic_hash": ""
+  },
+  "web/lib/conditions.ts": {
+    "mtime": 1798137553.1792603,
+    "seen": 1798137615.556698,
+    "ast_hash": "a79fff2969f53d531ffc4e3c335e429b",
     "semantic_hash": ""
   }
 }

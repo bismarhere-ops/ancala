@@ -49,7 +49,26 @@ The preparation checklist is one 71-item list for every mountain. Rain gear is
 already mandatory on it, which covers the 27 mountains whose own gear lists
 leave rain gear out. Nothing on it changes with the season or the mountain type.
 
-## Suggested fixes (not done yet)
+## Fixes applied (24 Dec 2026)
+
+Done in code (`web/lib/conditions.ts`), derived from each mountain's own data
+and today's month, so they switch with the season without editing
+mountains.csv:
+
+- Mountain pages show a season notice: off-season months (red and "not
+  recommended" for routes the data calls dangerous in the wet season), the
+  lightning rule on exposed routes from November to March, and a fire warning
+  on savanna from April to October.
+- The checklist gains a first tab, "This mountain now", with items for the
+  season and terrain: lightning plan and dry bags in the rainy season; fire
+  rules and extra water in the dry season; mask and a MAGMA alert-level check
+  on crater routes; a 0 °C sleeping bag, warm layers and altitude-sickness
+  signs above 3,000 m (this covers Pangrango).
+
+On 24 Dec this gives 32 mountains an off-season notice (4 of them "not
+recommended"), 32 a lightning rule, 20 crater items and 17 cold-weather items.
+
+## Original suggestions
 
 1. **Season banner on mountain pages** when the current month is outside the
    mountain's best months, stronger for the 7 "dry season only" mountains.

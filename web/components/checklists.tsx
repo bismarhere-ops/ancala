@@ -8,7 +8,8 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Checkbox } from "@/components/ui/checkbox";
 import { Progress } from "@/components/ui/progress";
 import { Button } from "@/components/ui/button";
-import { ALL_PREP_ITEMS, PREP_SECTIONS, type PrepItem } from "@/lib/prep-checklist";
+import { PREP_SECTIONS, type PrepItem, type PrepSection } from "@/lib/prep-checklist";
+import { conditionItems, conditionsFor } from "@/lib/conditions";
 import type { Trail } from "@/lib/types";
 import { cn } from "@/lib/utils";
 
@@ -52,9 +53,15 @@ export function Checklists({ trail: trailProp }: { trail?: Trail | null } = {}) 
 
   // The dataset's per-mountain water figure beats a generic amount.
   const litres = trail?.profile?.safety.waterRequirementLiters;
-  const sections = React.useMemo(
-    () =>
-      PREP_SECTIONS.map((s) =>
+  const sections = React.useMemo(() => {
+    // Items for this mountain in this season (lightning, crater gas, cold...).
+    const extra = trail ? conditionItems(conditionsFor(trail)) : [];
+    const own: PrepSection[] = extra.length
+      ? [{ id: "conditions", title: "This mountain now", subtitle: "Added for this mountain's terrain and the current season", items: extra }]
+      : [];
+    return [
+      ...own,
+      ...PREP_SECTIONS.map((s) =>
         s.id === "personal" && litres
           ? {
               ...s,
@@ -64,13 +71,14 @@ export function Checklists({ trail: trailProp }: { trail?: Trail | null } = {}) 
             }
           : s
       ),
-    [litres, trail?.name]
-  );
+    ];
+  }, [litres, trail]);
 
-  const mandatory = ALL_PREP_ITEMS.filter((i) => i.urgency === "mandatory");
-  const done = ALL_PREP_ITEMS.filter((i) => state[i.id]).length;
+  const allItems = sections.flatMap((s) => s.items);
+  const mandatory = allItems.filter((i) => i.urgency === "mandatory");
+  const done = allItems.filter((i) => state[i.id]).length;
   const mandatoryDone = mandatory.filter((i) => state[i.id]).length;
-  const pct = Math.round((done / ALL_PREP_ITEMS.length) * 100);
+  const pct = Math.round((done / allItems.length) * 100);
 
   const toggle = (id: string, value: boolean) => setState((s) => ({ ...s, [id]: value }));
 
@@ -103,7 +111,7 @@ export function Checklists({ trail: trailProp }: { trail?: Trail | null } = {}) 
           <Progress value={pct} />
           <div className="mt-1.5 flex flex-wrap justify-between gap-2 text-xs text-muted-foreground">
             <span>
-              {pct}% ready · {done} / {ALL_PREP_ITEMS.length}
+              {pct}% ready · {done} / {allItems.length}
             </span>
             <span className={cn(mandatoryDone < mandatory.length && "font-medium text-red-700")}>
               Mandatory {mandatoryDone} / {mandatory.length}
@@ -112,7 +120,7 @@ export function Checklists({ trail: trailProp }: { trail?: Trail | null } = {}) 
         </div>
       </CardHeader>
       <CardContent>
-        <Tabs defaultValue="plan">
+        <Tabs defaultValue={sections[0].id}>
           <TabsList className="flex h-auto w-full flex-wrap justify-start gap-1">
             {sections.map((s) => {
               const n = s.items.filter((i) => state[i.id]).length;
