@@ -4,7 +4,7 @@ import * as React from "react";
 import Image from "next/image";
 import { localePath } from "@/lib/i18n/config";
 import { useLang, useT } from "@/lib/i18n/client";
-import type { Peak } from "@/lib/skyline";
+import { findPeak, type Peak } from "@/lib/skyline";
 import { cn } from "@/lib/utils";
 import styles from "./home.module.css";
 import { PICK_EVENT } from "./skyline";
@@ -36,12 +36,8 @@ export function Hero({ peaks, children }: { peaks: Pick<Peak, "slug" | "name">[]
     if (!peaks.length) return; // no list to search here: let the trails page do it
     e.preventDefault();
     const raw = String(new FormData(e.currentTarget).get("q") ?? "").trim();
-    const q = raw.toLowerCase();
-    if (!q) return setMiss(t("Type a mountain, such as Rinjani, Merbabu or Prau."));
-    const hit =
-      peaks.find((p) => p.name.toLowerCase() === q) ??
-      peaks.find((p) => p.name.toLowerCase().startsWith(q)) ??
-      peaks.find((p) => `${p.name} ${p.slug}`.toLowerCase().includes(q));
+    if (!raw) return setMiss(t("Type a mountain, such as Rinjani, Merbabu or Prau."));
+    const hit = findPeak(peaks, raw);
     if (!hit) return setMiss(t('We don\'t cover "{x}" yet. Try Rinjani, Merbabu or Prau.', { x: raw }));
     setMiss(null);
     window.dispatchEvent(new CustomEvent(PICK_EVENT, { detail: hit.slug }));

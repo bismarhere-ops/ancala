@@ -57,10 +57,10 @@ export const viewport: Viewport = { themeColor: "#15261b", width: "device-width"
 /**
  * Runs before anything is drawn on an English page: a visitor who chose
  * Indonesian, or whose phone is set to it and who never chose, goes to the
- * Indonesian address. Never offline (that page may not be saved), and never
- * for someone who chose English.
+ * Indonesian address. With no signal it only goes there if that page is saved
+ * on the phone. Someone who chose English always stays.
  */
-const PICK_LANGUAGE = `try{var s=localStorage.getItem("${LANG_KEY}");if(navigator.onLine!==false&&(s?s==="id":/^(id|in)\\b/i.test(navigator.language||""))){var l=location;l.replace("/id"+(l.pathname==="/"?"":l.pathname)+l.search+l.hash)}}catch(e){}`;
+const PICK_LANGUAGE = `try{var s=localStorage.getItem("${LANG_KEY}");if(s?s==="id":/^(id|in)\\b/i.test(navigator.language||"")){var l=location,p="/id"+(l.pathname==="/"?"":l.pathname),go=function(){l.replace(p+l.search+l.hash)};if(navigator.onLine!==false)go();else if(window.caches)caches.match(p).then(function(r){if(r)go()})}}catch(e){}`;
 
 export function RootShell({
   lang,

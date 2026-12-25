@@ -39,7 +39,10 @@
   .search { width: 44px; }
   .search input { cursor: pointer; }
   .search input::placeholder { opacity: 0; }
-  .search:focus-within { width: 190px; }
+  /* Opens over the last links, so the menu never gets squeezed. */
+  .search { transition: width .35s cubic-bezier(.2, .7, .2, 1), margin .35s cubic-bezier(.2, .7, .2, 1); }
+  .search:focus-within { width: 200px; margin-left: -156px; z-index: 1; background: color-mix(in srgb, hsl(var(--foreground)) 11%, hsl(var(--background))); }
+  .clear .search:focus-within { background: #33474f; }
   .search:focus-within input { cursor: text; }
   .search:focus-within input::placeholder { opacity: .85; }
 }
@@ -47,7 +50,7 @@
   .menu { display: block; }
   .brand { margin-right: auto; }
   .links {
-    display: none; position: absolute; top: 100%; right: max(2.6vw, 16px); width: min(420px, calc(100vw - 32px)); max-height: calc(100dvh - 80px); overflow: auto;
+    display: none; position: absolute; top: 100%; right: max(2.6vw, 16px); width: min(420px, calc(100vw - 32px)); max-height: calc(100dvh - 80px); overflow: auto; overscroll-behavior: contain;
     padding: 12px 20px 18px; border: 1px solid hsl(var(--border)); border-radius: 18px;
     background: hsl(var(--background)); color: hsl(var(--foreground)); box-shadow: 0 18px 40px rgba(10, 20, 14, .28);
   }

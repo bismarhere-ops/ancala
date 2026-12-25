@@ -60,8 +60,10 @@
     letter-spacing: -0.012em;
   }
   :focus-visible {
+    /* Sand shows on dark ground, the dark band inside it on light ground. */
     outline: 3px solid #d4a574;
     outline-offset: 2px;
+    box-shadow: 0 0 0 2px #15261b;
   }
   /* Pages that end in their own dark band run straight into the footer. */
   main:not(:has([data-ends-dark])) + div > footer {

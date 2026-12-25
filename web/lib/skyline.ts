@@ -40,7 +40,10 @@ export function toPeaks(trails: Trail[], t: T, today = new Date()): Peak[] {
     .filter((x) => x.elevationM)
     .map((x) => {
       const status = trailStatus(x);
-      const main = [...x.advisories].sort((a, b) => SEVERITY[a.severity] - SEVERITY[b.severity])[0];
+      // The most serious notice, and of equals the newest.
+      const main = [...x.advisories].sort(
+        (a, b) => SEVERITY[a.severity] - SEVERITY[b.severity] || (b.effectiveFrom ?? "").localeCompare(a.effectiveFrom ?? "")
+      )[0];
       const c = conditionsFor(x, today);
       const area = areaOf(x.region);
       return {
@@ -63,6 +66,26 @@ export function toPeaks(trails: Trail[], t: T, today = new Date()): Peak[] {
     })
     .sort((a, b) => a.peak.area - b.peak.area || a.lng - b.lng)
     .map((x) => x.peak);
+}
+
+/**
+ * The mountain a person means, typed the way people type: "rinj", "Gunung
+ * Rinjani", "Gn. Gede", "Gede Pangrango", "Arjuno-Welirang", "Mount Bromo".
+ */
+export function findPeak<P extends Pick<Peak, "slug" | "name">>(peaks: P[], typed: string): P | undefined {
+  const q = typed
+    .toLowerCase()
+    .replace(/^\s*(?:gunung|gn|gng|g|mount|mt)\b[.\s]*/, "")
+    .trim();
+  if (!q) return undefined;
+  const words = q.split(/[^a-z]+/).filter((w) => w.length > 2);
+  return (
+    peaks.find((p) => p.name.toLowerCase() === q) ??
+    peaks.find((p) => p.name.toLowerCase().startsWith(q)) ??
+    peaks.find((p) => `${p.name} ${p.slug}`.toLowerCase().includes(q)) ??
+    // Two mountains in one breath, or a park's name: take the first word that is a mountain.
+    words.map((w) => peaks.find((p) => p.slug === w)).find(Boolean)
+  );
 }
 
 /** Closed mountains, with those under the same notice together, newest first. */

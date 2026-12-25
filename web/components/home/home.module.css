@@ -19,7 +19,8 @@
 }
 .photo { position: absolute; inset: 0; animation: drift 14s ease-out both; }
 .photo img { object-fit: cover; object-position: 60% 64%; }
-.hero::after { content: ""; position: absolute; inset: 0; background: linear-gradient(100deg, rgba(8, 15, 12, .7), rgba(8, 15, 12, .22) 60%, rgba(8, 15, 12, .04)), linear-gradient(0deg, rgba(8, 15, 12, .5), transparent 46%), linear-gradient(180deg, rgba(8, 15, 12, .45), transparent 22%); }
+.hero::after { content: ""; position: absolute; inset: 0; background: linear-gradient(100deg, rgba(8, 15, 12, .78), rgba(8, 15, 12, .34) 60%, rgba(8, 15, 12, .04)), linear-gradient(0deg, rgba(8, 15, 12, .5), transparent 46%), linear-gradient(180deg, rgba(8, 15, 12, .45), transparent 22%); }
+@media (max-width: 639px) { .hero::after { background: linear-gradient(100deg, rgba(8, 15, 12, .72), rgba(8, 15, 12, .34)), linear-gradient(0deg, rgba(8, 15, 12, .5), transparent 46%), linear-gradient(180deg, rgba(8, 15, 12, .45), transparent 22%); } }
 .words { position: relative; z-index: 1; width: 100%; }
 .words > * { animation: arrive .95s var(--ease) both; }
 .words > :nth-child(2) { animation-delay: .28s; } .words > :nth-child(3) { animation-delay: .42s; } .words > :nth-child(n + 4) { animation-delay: .56s; }
@@ -115,12 +116,13 @@
 .panel em { display: flex; align-items: center; gap: 7px; font-style: normal; font-weight: 600; font-size: 14.5px; margin-top: 7px; }
 .panel em i { width: 9px; height: 9px; border-radius: 50%; background: var(--c); flex: none; }
 @media (hover: hover) and (min-width: 640px) { .panels:hover .panel { flex-grow: 1; } .panels .panel:hover { flex-grow: 2.7; } }
-.panels:focus-within .panel { flex-grow: 1; }
+.panels:focus-within .panel:not(:hover):not(:focus-visible) { flex-grow: 1; }
 .panels .panel:focus-visible { flex-grow: 2.7; outline-offset: -5px; }
 @media (max-width: 639px) {
   .panels { flex-direction: column; height: auto; gap: 12px; }
   .panels .panel, .panels .panel:focus-visible { flex: none; height: 150px; }
   .panel b { font-size: 26px; }
+  .panel::after { background: linear-gradient(0deg, rgba(8, 15, 12, .78), rgba(8, 15, 12, .4) 66%, transparent); }
 }
 .more { display: inline-flex; align-items: center; min-height: 44px; margin-top: 14px; font-weight: 600; text-decoration: underline; text-underline-offset: 4px; }
 
@@ -146,4 +148,6 @@
   .home *, .home *::before, .home *::after { animation: none !important; transition: none !important; }
   .rise[data-wait], .climb[data-wait] .post, .sky[data-wait] .peak { transform: none; }
   .climb[data-wait] .draw { stroke-dashoffset: 0; }
+  /* Without the slide, a panel that changes width under the pointer makes you miss it. */
+  .panels .panel:is(:hover, :nth-child(n), :focus-visible) { flex-grow: 1; }
 }

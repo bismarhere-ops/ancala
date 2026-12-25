@@ -36,6 +36,8 @@ export function SiteHeader() {
   const [open, setOpen] = React.useState(false);
   const [clear, setClear] = React.useState(home);
   const root = React.useRef<HTMLElement>(null);
+  const links = React.useRef<HTMLDivElement>(null);
+  const button = React.useRef<HTMLButtonElement>(null);
 
   // Home only: clear over the photo until the first ridge (#curtain) reaches the header.
   React.useEffect(() => {
@@ -58,16 +60,25 @@ export function SiteHeader() {
 
   React.useEffect(() => setOpen(false), [path]);
 
-  // The phone menu closes with Escape or a tap anywhere else.
+  // The phone menu takes the keyboard with it, and closes with Escape, a tap
+  // anywhere else, or tabbing out of the header.
   React.useEffect(() => {
     if (!open) return;
-    const key = (e: KeyboardEvent) => e.key === "Escape" && setOpen(false);
+    links.current?.querySelector("a")?.focus({ preventScroll: true });
+    const key = (e: KeyboardEvent) => {
+      if (e.key !== "Escape") return;
+      setOpen(false);
+      button.current?.focus();
+    };
+    const leave = (e: FocusEvent) => !root.current?.contains(e.target as Node) && setOpen(false);
     const tap = (e: PointerEvent) => !root.current?.contains(e.target as Node) && setOpen(false);
     document.addEventListener("keydown", key);
     document.addEventListener("pointerdown", tap);
+    document.addEventListener("focusin", leave);
     return () => {
       document.removeEventListener("keydown", key);
       document.removeEventListener("pointerdown", tap);
+      document.removeEventListener("focusin", leave);
     };
   }, [open]);
 
@@ -79,7 +90,7 @@ export function SiteHeader() {
           <span>Forest Guardian</span>
         </Link>
 
-        <div id="site-menu" className={cn(styles.links, open && styles.open)}>
+        <div ref={links} id="site-menu" className={cn(styles.links, open && styles.open)}>
           <nav aria-label={t("Main")} className={styles.nav}>
             <ul>
               {nav.map((item) => (
@@ -105,7 +116,7 @@ export function SiteHeader() {
 
         <LanguageSwitch className={cn(styles.pill, styles.lang)} />
         <SosButton />
-        <button type="button" className={styles.menu} aria-expanded={open} aria-controls="site-menu" onClick={() => setOpen((v) => !v)}>
+        <button ref={button} type="button" className={styles.menu} aria-expanded={open} aria-controls="site-menu" onClick={() => setOpen((v) => !v)}>
           {t("Menu")}
         </button>
       </div>
