@@ -139,8 +139,8 @@ server/
   worker or save it to a user's device for low-signal hikes.
 - **Idempotent seed.** `db.js` seeds trails + impact metrics on first boot but
   never overwrites existing data unless `--reset` is used — safe for restarts.
-- **Graceful weather fallback.** When Open-Meteo is unreachable, a deterministic
-  mock forecast is returned so the UI is never empty.
+- **No invented weather.** When Open-Meteo is unreachable the API says the forecast
+  is unavailable; made-up numbers could send someone up in a storm.
 - **Anonymous reporting.** Reports may be submitted anonymously; when anonymous,
   reporter fields are stripped before storage.
 - **Validation at the edge.** All request bodies/queries are validated with Zod —
@@ -153,7 +153,7 @@ Pages:
 
 | Route                 | Purpose                                                        |
 | --------------------- | -------------------------------------------------------------- |
-| `/`                   | Hero, quick actions, featured trails, live impact, join CTA   |
+| `/`                   | Search, skyline of all 50 mountains by status, five checks, photo panels |
 | `/trails`             | Filterable trail list (search, difficulty, sort)              |
 | `/trails/[slug]`      | Checkpoints, hazards, 5-day weather, downloadable offline guide |
 | `/dashboard`          | Trip planner, checklists, emergency contacts — saved locally   |
@@ -161,14 +161,36 @@ Pages:
 | `/community`          | Report form (photos + GPS), recent reports, volunteer sign-up |
 
 Design notes:
-- **Mobile-first, offline-friendly.** System font stacks (no Google Fonts), small
-  route bundles (~103–170 kB first load), every trail page exposes a JSON offline
+- **Mobile-first, offline-friendly.** Two fonts hosted with the site (66 KB in
+  all, saved with the offline packs), small route bundles (~103–170 kB first load), every trail page exposes a JSON offline
   guide.
 - **Server components by default**, with client components only where interactivity
   demands it (planner, checklists, forms, geolocation).
 - **Forms** use `react-hook-form` + `zod` for validation and `sonner` for toasts.
 - **Persistence** for the planner, checklists, and emergency contact uses
   `localStorage`, so data survives reloads and works without signal.
+
+## Two languages
+
+Every page has two addresses: English at `/trails`, Indonesian at `/id/trails`.
+The EN / ID switch in the header opens the same page in the other language and
+remembers the choice on that device. A phone set to Indonesian starts in
+Indonesian.
+
+- **What the site itself says:** `web/lib/i18n/id/*.json`, English sentence to
+  Indonesian. In code, write `t("English sentence")` and use `f.height()`,
+  `f.km()`, `f.date()` for numbers and dates. `npm test` in `web/` fails if a
+  sentence has no Indonesian.
+- **Mountain data:** `server/data/translations.id.json`, used by the API when it
+  is asked with `?lang=id`. Translations are found by the exact English
+  sentence, so after an English text is edited the site shows the new English
+  until it is translated again. It never shows an old Indonesian sentence.
+- **Closure notices:** each one in `advisories.json` carries its own
+  `headlineId` and `detailId`. The automatic volcano and fire feeds write both
+  languages, and `npm test` fails if an active notice has only English.
+- **Rules that read text** (season, terrain, hazards in `web/lib/conditions.ts`)
+  always read the English, which the API sends along as `trail.en`.
+- **Offline packs** are saved per language.
 
 ## Next steps
 
