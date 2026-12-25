@@ -12,7 +12,9 @@ const CHOICES: { lang: Lang; short: string; name: string }[] = [
 ];
 
 /** Both languages lay out the same elements in the same order, so "the 14th text on the page" is the same place. */
-const texts = () => [...document.querySelectorAll<HTMLElement>("main :is(h1,h2,h3,h4,p,li,dt,dd)")];
+const texts = () =>
+  // Not the pinned opening photo: its words stay on screen under the page however far you scroll.
+  [...document.querySelectorAll<HTMLElement>("main :is(h1,h2,h3,h4,p,li,dt,dd)")].filter((el) => !el.closest("[data-pinned]"));
 
 /** EN | ID. Opens the same page in the other language, at the place the reader had reached. */
 export function LanguageSwitch({ className }: { className?: string }) {

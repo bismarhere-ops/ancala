@@ -124,6 +124,14 @@ jobs:
             - Give each new advisory a unique id like "<yyyy-mm>-<slug>-<type>"
               and set "checkedAt" to today. Headlines stay under 70 characters.
 
+            TWO LANGUAGES: the site is in English and Indonesian. Every active
+            notice needs "headlineId" and "detailId": the same headline and
+            detail in plain Indonesian. When you add a notice, write both. When
+            you change the English, change the Indonesian too. Same facts,
+            dates, quotas and limits; nothing softer, stronger, added or lost.
+            Wording rules are in server/data/ADVISORIES.md. `npm test` fails if
+            an active notice has no Indonesian.
+
             VALIDATE before finishing: run `npm install` then `npm test` and make
             sure it passes; the advisory tests will reject a malformed file.
 

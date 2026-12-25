@@ -125,6 +125,11 @@ function buildAdvisory(slug, match, radiusKm, windowDays) {
       `Satellites detected ${match.count} active-fire hotspot(s) within ${radiusKm} km ` +
       `(nearest ~${nearest} km) in the last ${windowDays} days. This is raw satellite ` +
       `detection, not an official closure — check with the basecamp before you go.`,
+    headlineId: `Titik api aktif terdeteksi dalam radius ${radiusKm} km (satelit)`,
+    detailId:
+      `Satelit mendeteksi ${match.count} titik api aktif dalam radius ${radiusKm} km ` +
+      `(terdekat ~${String(nearest).replace('.', ',')} km) dalam ${windowDays} hari terakhir. Ini data mentah ` +
+      `satelit, bukan penutupan resmi. Tanyakan ke basecamp sebelum berangkat.`,
     status: 'active',
     effectiveFrom: null,
     effectiveUntil: null,

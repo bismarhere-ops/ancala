@@ -134,25 +134,35 @@ async function fetchLevels({ fetchImpl = fetch, now = new Date() } = {}) {
   return { levels: toSlugLevels(byName), checkedAt: jakartaDay(now) };
 }
 
-// Alert level -> advisory shape. Levels 1 and null intentionally absent.
+// Alert level -> advisory shape, in English and Indonesian (…Id). Levels 1 and
+// null intentionally absent.
 const LEVEL_ADVISORY = {
   2: {
     severity: 'warning',
     headline: 'PVMBG alert level II (Waspada) — heightened activity',
     detail:
       'Authorities report heightened volcanic activity. The summit and crater zone may be off-limits; check the current exclusion radius before you travel.',
+    headlineId: 'PVMBG Level II (Waspada): aktivitas meningkat',
+    detailId:
+      'Pihak berwenang melaporkan aktivitas gunung api meningkat. Puncak dan area kawah mungkin terlarang; cek radius larangan terbaru sebelum berangkat.',
   },
   3: {
     severity: 'danger',
     headline: 'PVMBG alert level III (Siaga) — climbing restricted',
     detail:
       'Access is typically restricted at Siaga. Do not approach the summit until the level is lowered.',
+    headlineId: 'PVMBG Level III (Siaga): pendakian dibatasi',
+    detailId:
+      'Akses biasanya dibatasi pada level Siaga. Jangan mendekati puncak sampai levelnya diturunkan.',
   },
   4: {
     severity: 'danger',
     headline: 'PVMBG alert level IV (Awas) — do not approach',
     detail:
       'Highest alert level. Evacuation zones may be in force. Do not attempt this volcano.',
+    headlineId: 'PVMBG Level IV (Awas): jangan mendekat',
+    detailId:
+      'Level tertinggi. Zona evakuasi mungkin berlaku. Jangan mendaki gunung ini.',
   },
 };
 
@@ -167,6 +177,8 @@ function levelToAdvisory(slug, level, checkedAt = null) {
     severity: spec.severity,
     headline: spec.headline,
     detail: spec.detail,
+    headlineId: spec.headlineId,
+    detailId: spec.detailId,
     status: 'active',
     effectiveFrom: null,
     effectiveUntil: null,

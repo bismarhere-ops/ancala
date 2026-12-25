@@ -148,6 +148,8 @@ function mapTrail(row, checkpoints = [], profile = null, advisories = []) {
     // Summit position and height, for the archipelago map and cards.
     summitCoordinates: coords(row.summit_lat, row.summit_lng),
     elevationM: row.summit_elevation_m ?? null,
+    // On list rows too, so the home page can say what is out of season.
+    bestMonths: row.best_time_months ?? null,
     tags: parseJson(row.tags),
     hazards: parseJson(row.hazards),
     // First gallery photo, for cards. Null until the mountain has photos.
@@ -199,7 +201,7 @@ const listQuery = z.object({
 // its own text.
 const SELECT_TRAIL_BY_SLUG = db.prepare(`
   SELECT t.*, p.access_status, p.data_reliability, p.data_reliability_tier,
-         p.summit_lat, p.summit_lng, p.elevation_m AS summit_elevation_m
+         p.summit_lat, p.summit_lng, p.elevation_m AS summit_elevation_m, p.best_time_months
   FROM trails t
   LEFT JOIN mountain_profiles p ON p.trail_id = t.id
   WHERE t.slug = ?
@@ -291,7 +293,7 @@ router.get('/', (req, res) => {
 
   const rows = cachedPrepare(`
     SELECT t.*, p.access_status, p.data_reliability, p.data_reliability_tier,
-         p.summit_lat, p.summit_lng, p.elevation_m AS summit_elevation_m
+         p.summit_lat, p.summit_lng, p.elevation_m AS summit_elevation_m, p.best_time_months
     ${from}
     ORDER BY ${orderBy}
     LIMIT @limit OFFSET @offset

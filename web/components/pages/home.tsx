@@ -1,393 +1,266 @@
 import type { Metadata } from "next";
 import Image from "next/image";
+import { Climb } from "@/components/home/climb";
+import { Hero } from "@/components/home/hero";
+import styles from "@/components/home/home.module.css";
+import { Panels, type PanelMountain } from "@/components/home/panels";
+import { Rise } from "@/components/home/rise";
+import { Skyline } from "@/components/home/skyline";
 import Link from "@/components/link";
-import {
-  Activity,
-  ArrowRight,
-  ClipboardCheck,
-  Compass,
-  LineChart,
-  Map as MapIcon,
-  Megaphone,
-  Mountain,
-  OctagonAlert,
-  Route,
-  Clock,
-} from "lucide-react";
-import { Button } from "@/components/ui/button";
-import { Card, CardContent } from "@/components/ui/card";
-import { Badge } from "@/components/ui/badge";
-import { TrailCard } from "@/components/trail-card";
-import { ImpactStats } from "@/components/impact-stats";
-import { HomeMap } from "@/components/home-map";
-import { MountainStrip } from "@/components/mountain-strip";
-import { StatusBadge } from "@/components/status-badge";
-import { getImpact, getTrail, listAllTrails } from "@/lib/api";
-import { fallback } from "@/lib/server-fallback";
-import { STATUS_LABEL, STATUS_TONE, trailStatus, type TrailStatus } from "@/lib/trail-status";
-import type { Trail } from "@/lib/types";
-import { cn, formatMinutes, formatNumber, fmtKm, fmtDuration } from "@/lib/utils";
+import { Ridge } from "@/components/ridge";
+import { listAllTrails } from "@/lib/api";
 import type { Lang } from "@/lib/i18n/config";
-import { getFormat, getT, setLang, tFor } from "@/lib/i18n/server";
+import { getT, setLang, tFor } from "@/lib/i18n/server";
+import { provinceLabel } from "@/lib/regions";
+import { fallback } from "@/lib/server-fallback";
+import { TONE, closures, toPeaks, type Peak } from "@/lib/skyline";
+import { trailStatus, type TrailStatus } from "@/lib/trail-status";
+import type { Trail } from "@/lib/types";
+import { cn } from "@/lib/utils";
 
+/** The photo panels, one from each end of the country and the three most asked-for in between. */
+const FEATURED = ["kerinci", "merbabu", "semeru", "rinjani", "latimojong"];
 
-const BROMO = "/mountains/bromo";
+const KEY: [TrailStatus, string][] = [
+  ["open", "open"],
+  ["warning", "open with a warning"],
+  ["check", "check the volcano level"],
+  ["closed", "closed"],
+];
 
-/** Closed trails with the advisory that explains why, newest first. */
-function currentClosures(trails: Trail[]) {
-  return trails
-    .filter((t) => trailStatus(t) === "closed")
-    .map((t) => {
-      const a = t.advisories.find((x) => x.severity === "danger") ?? t.advisories[0] ?? null;
-      return { trail: t, headline: a?.headline ?? "Closed to hiking", since: a?.effectiveFrom ?? null };
-    })
-    .sort((x, y) => (y.since ?? "").localeCompare(x.since ?? ""));
-}
+const CHECKS = [
+  { at: "Pos 1", title: "Is it open?", text: "Look the night before, and again on the morning you start. Red means don't go.", alt: "Crater lake at Kawah Ijen" },
+  { at: "Pos 2", title: "Is it the season?", text: "Rain brings lightning to open ridges. Leave before dawn and be off the summit by midday.", alt: "Hiker in a savanna valley on Semeru" },
+  { at: "Pos 3", title: "Right kit?", text: "A mask on crater routes, warm layers above 3,000 m, dry bags in the rain.", alt: "First light from the Semeru summit slope" },
+  { at: "Pos 4", title: "Who knows?", text: "Someone at home has your route and the hour you'll be back.", alt: "Hiker with the summit sign on Rinjani" },
+  { at: "Summit", title: "Leave no trace", text: "Carry out every wrapper, and report damage so rangers can fix it.", alt: "Hikers carrying litter down from Semeru" },
+];
 
-function fmtDate(iso: string | null) {
-  if (!iso) return null;
-  const d = new Date(`${iso}T00:00:00Z`);
-  return Number.isNaN(d.getTime()) ? null : d.toLocaleDateString("en-GB", { day: "numeric", month: "short", timeZone: "UTC" });
-}
+const COMMITMENTS = ["Certified timber sourcing", "Local reforestation partners", "Transparent impact reports"];
+
+/** Closed notices shown before "Show the other …". */
+const SHOWN = 4;
+
+const PAPER = "hsl(var(--background))";
+const SAGE = "#d8e3d6";
+const DEEP = "#15261b";
 
 export function pageMeta(lang: Lang): Metadata {
   const t = tFor(lang);
   return { title: { absolute: `Forest Guardian — ${t("Hike. Protect. Restore.")}` } };
 }
 
+const Cone = ({ tone }: { tone: string }) => (
+  <svg viewBox="0 0 20 15" aria-hidden="true">
+    <path d="M0 15C5 12 7 5 8.6 0h2.8C13 5 15 12 20 15z" fill={tone} />
+  </svg>
+);
+
+function ClosedList({ notices }: { notices: { why: string; peaks: Peak[] }[] }) {
+  return (
+    <dl>
+      {notices.map((n) => (
+        <div key={n.why}>
+          <dt>
+            {n.peaks.map((p, i) => (
+              <span key={p.slug}>
+                {i > 0 && ", "}
+                <Link href={`/trails/${p.slug}`} prefetch={false}>
+                  {p.name}
+                </Link>
+              </span>
+            ))}
+          </dt>
+          <dd>{n.why}</dd>
+        </div>
+      ))}
+    </dl>
+  );
+}
+
 export default async function HomePage({ lang }: { lang: Lang }) {
   setLang(lang);
   const t = getT();
-  const f = getFormat();
-  const [trails, impact, bromo] = await Promise.all([
-    listAllTrails({ sort: "popular" }, lang).catch(fallback([] as Trail[], "trails")),
-    getImpact().catch(fallback(null, "impact")),
-    getTrail("bromo").catch(() => null),
-  ]);
+  const trails = await listAllTrails({ sort: "popular" }, lang).catch(fallback([] as Trail[], "trails"));
 
-  const featured = trails.slice(0, 3);
-  // Every mountain with a photo, tallest first, for the scrolling strip.
-  const stripTrails = trails
-    .filter((t) => t.coverImage)
-    .sort((a, b) => (b.elevationM ?? 0) - (a.elevationM ?? 0));
-  const hasTrails = trails.length > 0;
+  const peaks = toPeaks(trails, t);
+  const count = (s: TrailStatus) => peaks.filter((p) => p.status === s).length;
+  const closed = count("closed");
+  const notices = closures(peaks);
+  const hidden = notices.slice(SHOWN).reduce((n, x) => n + x.peaks.length, 0);
 
-  // Only `measured` metrics belong in the hero. Unknown -> "—", never 0.
-  const mountains =
-    impact?.data.metrics.find((m) => m.key === "mountains_mapped" && m.kind === "measured")?.value ?? null;
-  const counts = trails.reduce(
-    (acc, t) => ((acc[trailStatus(t)] += 1), acc),
-    { open: 0, check: 0, warning: 0, closed: 0 } as Record<TrailStatus, number>
-  );
-  const closures = currentClosures(trails);
-  const bromoTrail = bromo ?? trails.find((t) => t.slug === "bromo") ?? null;
-  const tagline = bromo?.story?.tagline ?? null;
+  const featured = FEATURED.map((slug) => trails.find((x) => x.slug === slug)).filter((x): x is Trail => Boolean(x?.coverImage && x.elevationM));
+  const panels: PanelMountain[] = featured.map((x) => ({
+    slug: x.slug,
+    name: x.name.replace(/\s*\(.*\)/, ""),
+    m: x.elevationM as number,
+    region: provinceLabel(x.region),
+    status: trailStatus(x),
+    photo: x.coverImage as string,
+  }));
+  const credits = featured
+    .map((x) => t("{name} by {credit}", { name: x.name.replace(/\s*\(.*\)/, ""), credit: (x.coverCredit ?? "").replace(/^Photo: |, via Wikimedia Commons$/g, "") }))
+    .join("; ");
 
   return (
-    <>
-      {/* Hero */}
-      <section className="relative overflow-hidden bg-hero-grain">
-        <div className="absolute inset-x-0 top-0 -z-10 h-[560px] bg-gradient-to-b from-forest-50 to-transparent" />
-        <div className="container grid gap-10 pb-4 pt-12 md:grid-cols-12 md:pb-8 md:pt-20">
-          <div className="md:col-span-7">
-            <Badge variant="outline" className="mb-5 border-forest-200 bg-forest-50 text-forest-700">
-              CSR Initiative · Est. 2024
-            </Badge>
-            <h1 className="font-display text-4xl font-semibold leading-[1.05] tracking-tight text-balance md:text-6xl">
-              Hike the wild.
-              <br />
-              <span className="italic text-primary">Guard the forest.</span>
-            </h1>
-            <p className="mt-5 max-w-xl text-lg text-muted-foreground">
-              A connected platform for hikers and communities to prepare safely, discover trails,
-              and turn every step into measurable impact for the forest.
-            </p>
-            <div className="mt-7 flex flex-wrap gap-3">
-              <Button asChild size="lg">
-                <Link href="/trails">
-                  <Compass /> Plan Your Hike
-                </Link>
-              </Button>
-              <Button asChild variant="outline" size="lg">
-                <Link href="/community#volunteer">Join as Guardian</Link>
-              </Button>
-            </div>
-            <dl className="mt-10 grid max-w-lg grid-cols-3 gap-6">
-              {[
-                { n: mountains, l: "Mountains mapped" },
-                { n: hasTrails ? counts.open : null, l: "Open today" },
-                { n: hasTrails ? counts.closed : null, l: "Closed now", alert: true },
-              ].map((s) => (
-                <div key={s.l}>
-                  <dt className={cn("font-display text-2xl font-semibold md:text-3xl", s.alert && s.n ? "text-red-700" : "")}>
-                    {s.n == null ? "—" : formatNumber(s.n)}
-                  </dt>
-                  <dd className="text-xs text-muted-foreground">{s.l}</dd>
-                </div>
-              ))}
-            </dl>
-          </div>
-          <div className="md:col-span-5">
-            <Link
-              href="/trails/bromo"
-              className="group relative block aspect-[4/5] overflow-hidden rounded-3xl bg-forest-800 shadow-xl"
-            >
-              <Image
-                src={`${BROMO}/pura-luhur-poten.jpg`}
-                alt="Pura Luhur Poten temple on the Sea of Sand below Mount Bromo"
-                fill
-                priority
-                sizes="(min-width: 768px) 40vw, 100vw"
-                className="object-cover transition-transform duration-700 group-hover:scale-105"
-              />
-              <div className="absolute inset-0 bg-gradient-to-b from-black/30 via-black/5 to-black/85" />
-              <div className="absolute inset-x-5 top-5 flex items-center justify-between gap-2">
-                <span className="rounded-full bg-white/15 px-3 py-1 text-[11px] font-semibold uppercase tracking-wider text-white backdrop-blur">
-                  Featured trail
-                </span>
-                {bromoTrail && <StatusBadge trail={bromoTrail} className="bg-white/90" />}
-              </div>
-              <div className="absolute inset-x-5 bottom-5 text-white">
-                <div className="mb-4 flex gap-2">
-                  {[
-                    ["sea-of-sand", "Sea of Sand"],
-                    ["crater-stairs", "Crater stairs"],
-                    ["kasada-offerings", "Kasada offerings"],
-                  ].map(([file, label]) => (
-                    <div key={file} className="relative h-14 w-20 overflow-hidden rounded-lg ring-2 ring-white/70">
-                      <Image src={`${BROMO}/${file}.jpg`} alt={label} fill sizes="80px" className="object-cover" />
-                    </div>
-                  ))}
-                </div>
-                <div className="text-xs uppercase tracking-wider opacity-80">East Java</div>
-                <div className="font-display text-2xl font-semibold leading-tight">Mount Bromo</div>
-                {tagline && <p className="mt-1 text-sm italic text-white/85">{tagline}</p>}
-                {bromoTrail && (
-                  <div className="mt-3 flex flex-wrap gap-x-4 gap-y-1 font-mono text-xs tabular-nums text-white/85">
-                    {bromoTrail.elevationM != null && (
-                      <span className="inline-flex items-center gap-1">
-                        <Mountain className="size-3.5" /> {bromoTrail.elevationM.toLocaleString("en-US")} m
-                      </span>
-                    )}
-                    {!!bromoTrail.distanceKm && (
-                      <span className="inline-flex items-center gap-1">
-                        <Route className="size-3.5" /> {fmtKm(bromoTrail.distanceKm)}
-                      </span>
-                    )}
-                    {!!bromoTrail.estimatedMinutes && (
-                      <span className="inline-flex items-center gap-1">
-                        <Clock className="size-3.5" /> {fmtDuration(bromoTrail.estimatedMinutes)}
-                      </span>
-                    )}
-                  </div>
-                )}
-                <span className="mt-3 inline-flex items-center gap-1 text-sm font-semibold">
-                  Open trail <ArrowRight className="size-4 transition-transform group-hover:translate-x-0.5" />
-                </span>
-              </div>
-            </Link>
-          </div>
-        </div>
-      </section>
-
-      {/* Conditions now */}
-      <section className="container mt-12 md:mt-16">
-        <div className="mb-5 flex flex-wrap items-end justify-between gap-3">
-          <div>
-            <h2 className="font-display text-2xl font-semibold md:text-3xl">Conditions now</h2>
-            <p className="text-sm text-muted-foreground">
-              Every mountain we cover, coloured by its current status. Tap a pin to open the trail.
-            </p>
-          </div>
-          <Button asChild variant="ghost">
-            <Link href="/trails?view=map">
-              Open the full map <ArrowRight />
-            </Link>
-          </Button>
-        </div>
-
-        {hasTrails ? (
-          <div className="grid grid-cols-[minmax(0,1fr)] gap-6 lg:grid-cols-5">
-            <div className="min-w-0 lg:col-span-3">
-              <HomeMap trails={trails} />
-            </div>
-            <div className="min-w-0 space-y-4 lg:col-span-2">
-              <dl className="grid grid-cols-2 gap-3">
-                {(["open", "check", "warning", "closed"] as TrailStatus[]).map((k) => (
-                  <div key={k} className="rounded-xl border bg-card p-3">
-                    <dt className="flex items-center gap-1.5 text-xs font-medium text-muted-foreground">
-                      <span className={cn("size-2 rounded-full", STATUS_TONE[k].dot)} /> {STATUS_LABEL[k]}
-                    </dt>
-                    <dd className={cn("mt-1 font-mono text-2xl font-semibold tabular-nums", k === "closed" && counts.closed ? "text-red-700" : "")}>
-                      {counts[k]}
-                    </dd>
-                  </div>
-                ))}
-              </dl>
-
-              {closures.length > 0 && (
-                <Card>
-                  <CardContent className="p-4">
-                    <div className="mb-2 flex items-center gap-2 text-sm font-semibold text-red-700">
-                      <OctagonAlert className="size-4" /> Closed now
-                    </div>
-                    <ul className="divide-y">
-                      {closures.slice(0, 6).map(({ trail, headline, since }) => (
-                        <li key={trail.slug}>
-                          <Link href={`/trails/${trail.slug}`} className="flex items-start justify-between gap-3 py-2 hover:text-primary">
-                            <span className="min-w-0">
-                              <span className="block text-sm font-medium">{trail.name}</span>
-                              <span className="block truncate text-xs text-muted-foreground">{headline}</span>
-                            </span>
-                            {fmtDate(since) && (
-                              <span className="shrink-0 font-mono text-[11px] text-muted-foreground">since {fmtDate(since)}</span>
-                            )}
-                          </Link>
-                        </li>
-                      ))}
-                    </ul>
-                    {closures.length > 6 && (
-                      <Link href="/trails?view=map" className="mt-2 inline-flex items-center gap-1 text-xs font-semibold text-primary hover:underline">
-                        +{closures.length - 6} more closed <ArrowRight className="size-3.5" />
-                      </Link>
-                    )}
-                  </CardContent>
-                </Card>
-              )}
-              <p className="text-xs text-muted-foreground">
-                Statuses come from published closures and volcano alerts. Always confirm with the basecamp before you go.
-              </p>
-            </div>
-          </div>
-        ) : (
-          <div className="rounded-xl border border-dashed p-10 text-center text-sm text-muted-foreground">
-            Live conditions are unavailable right now. Check back shortly.
-          </div>
+    <div className={styles.home} data-ends-dark>
+      <Hero peaks={peaks.map(({ slug, name }) => ({ slug, name }))}>
+        {peaks.length > 0 && (
+          <a className={styles.live} href="#today">
+            {closed > 0 && <i />}
+            <span>
+              {closed > 0 ? t("{n} of the {total} mountains are closed today.", { n: closed, total: peaks.length }) : t("No mountain is closed today.")}{" "}
+              <u>{t("See which")}</u>
+            </span>
+          </a>
         )}
-      </section>
+      </Hero>
 
-      {/* Mountain photo strip */}
-      {stripTrails.length > 0 && (
-        <MountainStrip trails={stripTrails}>
-          <div className="text-xs font-semibold uppercase tracking-[0.18em] text-primary">From Sumatra to Sulawesi</div>
-          <h2 className="mt-1 font-display text-3xl font-semibold tracking-tight md:text-4xl">
-            {trails.length} mountains, one archipelago.
-          </h2>
-          <p className="mt-1 text-sm text-muted-foreground">Highest first. Tap one to open its field guide.</p>
-        </MountainStrip>
-      )}
+      <div className={styles.curtain}>
+        <Ridge id="curtain" shape="a" to={PAPER} className={styles.lift} />
 
-      {/* Quick actions */}
-      <section className="container mt-10">
-        <div className="grid gap-4 sm:grid-cols-2 md:grid-cols-4">
-          {[
-            { href: "/trails?view=map", icon: MapIcon, title: "Trails & map", desc: "All mountains with live status.", photo: "/mountains/rinjani/20240408-093512.jpg" },
-            { href: "/telemetry", icon: Activity, title: "Topo telemetry", desc: "Your GPS on a contour map.", photo: "/mountains/penanggungan/summit-track-2.jpg" },
-            { href: "/dashboard", icon: ClipboardCheck, title: "Preparation checklist", desc: "Gear, documents and first aid.", photo: "/mountains/semeru/img-20180826-052802.jpg" },
-            { href: "/community#report", icon: Megaphone, title: "Report a condition", desc: "Damage, waste, hazards.", photo: "/mountains/semeru/img-20180825-162556.jpg" },
-          ].map(({ href, icon: Icon, title, desc, photo }) => (
-            <Link
-              key={href}
-              href={href}
-              className="group relative flex h-44 flex-col justify-end overflow-hidden rounded-2xl bg-forest-800 p-5 text-white shadow-sm transition-all hover:-translate-y-0.5 hover:shadow-md"
-            >
-              <Image
-                src={photo}
-                alt=""
-                fill
-                sizes="(min-width: 768px) 25vw, (min-width: 640px) 50vw, 100vw"
-                className="object-cover transition-transform duration-500 group-hover:scale-110"
-              />
-              <div className="absolute inset-0 bg-gradient-to-t from-forest-900/95 via-forest-900/50 to-forest-900/10" />
-              <div className="relative flex size-9 items-center justify-center rounded-full bg-white/20 ring-1 ring-white/30">
-                <Icon className="size-4" />
-              </div>
-              <div className="relative mt-3 flex items-end justify-between gap-2">
-                <div>
-                  <div className="font-display text-lg font-semibold leading-tight">{title}</div>
-                  <div className="text-sm text-white/75">{desc}</div>
-                </div>
-                <ArrowRight className="size-5 shrink-0 transition-transform group-hover:translate-x-1" />
-              </div>
+        <section id="today" className={cn(styles.section, styles.pad)}>
+          <div className={styles.wrap}>
+            {peaks.length > 0 ? (
+              <>
+                <Rise className={styles.head}>
+                  <h2 className={styles.h2}>
+                    {peaks.length === 50 ? t("Fifty mountains, west to east, as they stand today.") : t("{n} mountains, west to east, as they stand today.", { n: peaks.length })}
+                  </h2>
+                  <p>{t("Each peak is drawn to its real height and coloured by its status. Move across them, or drag with a finger, to see why.")}</p>
+                </Rise>
+                <Skyline peaks={peaks} start="semeru" />
+                <ul className={styles.key}>
+                  {KEY.map(([s, label]) => (
+                    <li key={s}>
+                      <Cone tone={TONE[s]} />
+                      <b>{count(s)}</b> {t(label)}
+                    </li>
+                  ))}
+                </ul>
+                {notices.length > 0 && (
+                  <Rise className={styles.shut}>
+                    <ClosedList notices={notices.slice(0, SHOWN)} />
+                    {hidden > 0 && (
+                      <details>
+                        <summary>{t("Show the other {n} closed mountains", { n: hidden })}</summary>
+                        <ClosedList notices={notices.slice(SHOWN)} />
+                      </details>
+                    )}
+                  </Rise>
+                )}
+                <p className={styles.small}>
+                  {t("Statuses come from published closures and volcano alerts. Always confirm with the basecamp before you go.")}
+                </p>
+              </>
+            ) : (
+              <>
+                <p className="max-w-[52ch] text-lg">
+                  {t("Live conditions are unavailable right now. Please try again in a minute, and ask the basecamp before you go.")}
+                </p>
+                <Link href="/trails" className={styles.more}>
+                  {t("See the trail list")}
+                </Link>
+              </>
+            )}
+          </div>
+        </section>
+
+        <Ridge shape="b" from={PAPER} to={SAGE} />
+
+        <section id="checks" className={cn(styles.section, styles.afterRidge, styles.checks, styles.pad)}>
+          <div className={styles.wrap}>
+            <Rise className={styles.head}>
+              <h2 className={styles.h2}>{t("Five checks between home and the summit.")}</h2>
+              <p>{t("Each mountain page takes you up them in order, and the packing list changes with the mountain and the month.")}</p>
+            </Rise>
+            <Climb>
+              {CHECKS.map((c, i) => (
+                <article key={c.at} className={styles.post} style={{ "--n": CHECKS.length - 1 - i } as React.CSSProperties}>
+                  <div data-post className={styles.circle}>
+                    <Image src={`/home/pos-${i + 1}.jpg`} alt={t(c.alt)} width={256} height={256} />
+                  </div>
+                  <div className={styles.at}>{t(c.at)}</div>
+                  <div>
+                    <h3>{t(c.title)}</h3>
+                    <p>{t(c.text)}</p>
+                  </div>
+                </article>
+              ))}
+            </Climb>
+            <p className={styles.small}>
+              {t("Photos: Kawah Ijen by Thomas Fuhrmann, CC BY-SA 4.0. Semeru and Rinjani by Jejak Ancala.")}
+            </p>
+          </div>
+        </section>
+
+        <Ridge shape="c" from={SAGE} to={PAPER} />
+
+        <section id="mountains" className={cn(styles.section, styles.afterRidge, styles.pad)}>
+          <div className={styles.wrap}>
+            <Rise className={styles.head}>
+              <h2 className={styles.h2}>{t("From Sumatra to Sulawesi.")}</h2>
+              <p>{t("Choose a mountain and its photo opens into its page, with the route, the season and what to pack.")}</p>
+            </Rise>
+            {panels.length > 0 && (
+              <Rise>
+                <Panels mountains={panels} />
+              </Rise>
+            )}
+            <Link href="/trails?view=map" className={styles.more}>
+              {t("See all mountains on the map")}
             </Link>
-          ))}
-        </div>
-      </section>
-
-      {/* Storytelling */}
-      <section className="container mt-16 grid items-center gap-10 md:grid-cols-2 md:mt-24">
-        <div className="relative grid aspect-[5/4] grid-cols-3 grid-rows-2 gap-3">
-          {[
-            ["horse-ride", "Horseback below Mount Batok", "col-span-2"],
-            ["crater-ganesha", "Ganesha statue at the crater", ""],
-            ["kasada-offerings", "Kasada offerings", ""],
-            ["sea-of-sand", "Sea of Sand", "col-span-2"],
-          ].map(([file, caption, span]) => (
-            <figure key={file} className={cn("relative overflow-hidden rounded-2xl bg-forest-800", span)}>
-              <Image src={`${BROMO}/${file}.jpg`} alt={caption} fill sizes="(min-width: 768px) 30vw, 60vw" className="object-cover" />
-              <figcaption className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/70 to-transparent px-3 pb-2 pt-6 text-[11px] font-medium text-white">
-                {caption}
-              </figcaption>
-            </figure>
-          ))}
-          <div className="absolute left-3 top-3 rounded-full bg-white/85 px-3 py-1 text-xs font-medium text-forest-900 backdrop-blur">
-            Our commitment · Bromo
+            {credits && <p className={cn(styles.small, "!mt-3")}>{t("Photos: {list}. All via Wikimedia Commons.", { list: credits })}</p>}
           </div>
-        </div>
-        <div>
-          <h2 className="font-display text-3xl font-semibold tracking-tight md:text-4xl">
-            Furniture that lives — a forest that lasts.
-          </h2>
-          <p className="mt-4 text-muted-foreground">
-            For every piece we craft, we give back to the forests that give us timber, air, and awe.
-            Forest Guardian is our long-term commitment to reforestation, responsible trail access,
-            and the communities that care for both.
-          </p>
-          <ul className="mt-5 space-y-2 text-sm">
-            {["Certified timber sourcing", "Local reforestation partners", "Transparent impact reports"].map((x) => (
-              <li key={x} className="flex items-center gap-2">
-                <span className="size-1.5 rounded-full bg-primary" />
-                {x}
-              </li>
-            ))}
-          </ul>
-          <Button asChild variant="link" className="mt-4 px-0">
-            <Link href="/program">Read our program <ArrowRight /></Link>
-          </Button>
-        </div>
-      </section>
+        </section>
 
-      {/* CTA */}
-      <section className="container mt-24">
-        <div className="relative overflow-hidden rounded-3xl bg-forest-900 p-10 text-white md:p-14">
-          <Image
-            src="/mountains/semeru/img-20180827-055936.jpg"
-            alt=""
-            fill
-            sizes="(min-width: 1400px) 1340px, 100vw"
-            className="object-cover"
-            style={{ objectPosition: "center 40%" }}
-          />
-          <div className="absolute inset-0 bg-gradient-to-r from-forest-900/95 via-forest-900/75 to-forest-900/30" />
-          <span className="absolute bottom-2 right-4 z-10 text-[10px] text-white/55">Photo: Jejak Ancala · Mahameru summit</span>
-          <div className="relative z-10 flex flex-col items-start justify-between gap-6 md:flex-row md:items-center">
-            <div>
-              <h2 className="font-display text-3xl font-semibold">Become a Forest Guardian.</h2>
-              <p className="mt-2 max-w-xl text-forest-100">
-                Volunteer for a planting day, a trail clean-up, or a guided bootcamp.
+        <Ridge shape="trees" from={PAPER} to={DEEP} />
+
+        <section id="forest" className={cn(styles.forest, styles.pad)}>
+          <div className={cn(styles.wrap, styles.grove)}>
+            <Rise>
+              <h2 className={styles.h2}>{t("Furniture that lives, a forest that lasts.")}</h2>
+              <p className={styles.text}>
+                {t("For every piece we craft, we give back to the forests that give us timber, air, and awe. Forest Guardian is our long-term commitment to reforestation, responsible trail access, and the communities that care for both.")}
               </p>
-            </div>
-            <div className="flex flex-wrap gap-3">
-              <Button asChild variant="secondary" size="lg">
-                <Link href="/community#volunteer">Join as Guardian</Link>
-              </Button>
-              <Button asChild variant="outline" size="lg" className="border-forest-200/50 bg-transparent text-white hover:bg-white/10 hover:text-white">
-                <Link href="/community#report">Report Condition</Link>
-              </Button>
-            </div>
+              <ul>
+                {COMMITMENTS.map((x) => (
+                  <li key={x}>
+                    <svg viewBox="0 0 15 20" aria-hidden="true">
+                      <path d="M7.5 0L12 7H10l4 6h-2.500L15 18H9v2H6v-2H0l3.500-5H1l4-6H3z" fill="currentColor" />
+                    </svg>
+                    {t(x)}
+                  </li>
+                ))}
+              </ul>
+              <div className={styles.acts}>
+                <Link href="/community#volunteer" className={cn(styles.btn, styles.primary)}>
+                  {t("Become a guardian")}
+                </Link>
+                <Link href="/community#report" className={cn(styles.btn, styles.outline)}>
+                  {t("Report a condition")}
+                </Link>
+              </div>
+              <Link href="/program" className={styles.more}>
+                {t("Read about the program")}
+              </Link>
+            </Rise>
+            <Rise>
+              <figure>
+                <div>
+                  <Image
+                    src="/mountains/penanggungan/shady-track.jpg"
+                    alt={t("Two hikers resting under sunlit trees on Penanggungan")}
+                    fill
+                    sizes="(min-width: 760px) 40vw, 100vw"
+                  />
+                </div>
+                <figcaption className={styles.small}>{t("Penanggungan. Photo: Jejak Ancala")}</figcaption>
+              </figure>
+            </Rise>
           </div>
-        </div>
-      </section>
-    </>
+        </section>
+      </div>
+    </div>
   );
 }

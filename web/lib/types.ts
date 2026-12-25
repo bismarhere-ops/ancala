@@ -144,6 +144,8 @@ export interface Trail {
   /** Summit position (null until sourced) and summit height in metres. */
   summitCoordinates: Coordinates | null;
   elevationM: number | null;
+  /** Best months as written in the source, e.g. "May-October (dry season)". */
+  bestMonths: string | null;
   tags: string[];
   hazards: string[];
   /** First gallery photo, or null when the mountain has no photos yet. */

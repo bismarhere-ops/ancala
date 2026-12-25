@@ -98,3 +98,15 @@
     navigation: none;
   }
 }
+
+/* A mountain's photo growing from the home page into the head of its page. */
+::view-transition-group(shot) {
+  animation-duration: 0.72s;
+  animation-timing-function: cubic-bezier(0.3, 0.7, 0.1, 1);
+}
+::view-transition-old(shot),
+::view-transition-new(shot) {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}

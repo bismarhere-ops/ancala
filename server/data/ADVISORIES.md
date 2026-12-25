@@ -16,7 +16,7 @@ close it"* or *"The Lawu flood is over, resolve it."* It edits this file and
 pushes; the live site updates in a few minutes.
 
 **By hand.** Edit `advisories.json`, commit, and push to the
-`claude/forest-guardian-website-XwOXh` branch. Render redeploys automatically.
+`claude/forest-guardian-website-XwOXh` branch. Netlify redeploys automatically.
 
 ## One advisory looks like this
 
@@ -28,6 +28,8 @@ pushes; the live site updates in a few minutes.
   "severity": "danger",
   "headline": "Wildfire near Kalimati — all routes closed",
   "detail": "Optional longer explanation shown under the headline.",
+  "headlineId": "Kebakaran hutan di dekat Kalimati: semua jalur tutup",
+  "detailId": "Penjelasan lebih panjang dalam bahasa Indonesia.",
   "status": "active",
   "effectiveFrom": "2026-08-20",
   "effectiveUntil": null,
@@ -44,6 +46,7 @@ pushes; the live site updates in a few minutes.
 | `severity` | `danger` (blocks planning), `warning` (shown, still plannable), `info` (a note) |
 | `headline` | One line, shown in the alert. |
 | `detail` | Optional paragraph. |
+| `headlineId` / `detailId` | The same headline and detail in Indonesian, for the Indonesian site. Required on every active notice (a test checks it). Change them whenever you change the English: same facts, dates and limits, nothing softer or stronger. Say "Tanyakan ke basecamp apakah …" for "confirm with the basecamp", "dibuka lagi" for reopened, "belum terkonfirmasi" for unconfirmed, and keep PVMBG levels as "Level II (Waspada)". |
 | `status` | `active` or `resolved`. Set to `resolved` instead of deleting — it keeps a record. |
 | `effectiveFrom` / `effectiveUntil` | Optional `YYYY-MM-DD` (any other format stops the load with an error). Dates are local Indonesian dates: a closure starts when its date begins anywhere in Indonesia (WIT) and ends when its last day is over everywhere (WIB). Outside this window the advisory is hidden automatically, so a flood warning can expire on its own. `null` means no bound. |
 | `source` | Who reported it — ideally the URL of the announcement. Shown as a link. |

@@ -7,5 +7,7 @@ import { cn } from "@/lib/utils";
 export function ChromeGate({ children }: { children: React.ReactNode }) {
   const pathname = usePath();
   const field = /^\/trails\/[^/]+\/telemetry$/.test(pathname);
-  return <div className={cn(field && "max-lg:hidden")}>{children}</div>;
+  // "contents" takes the wrapper out of the layout: the header can only stick
+  // to the top of the page if its parent is the whole page.
+  return <div className={cn("contents", field && "max-lg:hidden")}>{children}</div>;
 }

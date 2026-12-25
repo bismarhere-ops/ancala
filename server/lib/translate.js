@@ -71,7 +71,7 @@ function translate(text, d = dict()) {
  */
 function englishRecord(t) {
   return {
-    bestTimeMonths: t.profile?.experience?.bestTimeMonths ?? null,
+    bestTimeMonths: t.bestMonths ?? null,
     trailType: t.profile?.route?.trailType ?? [],
     criticalPoints: t.profile?.assessment?.criticalPoints ?? null,
     hazards: t.hazards ?? [],
