@@ -1,0 +1,94 @@
+import type { Metadata, Viewport } from "next";
+import localFont from "next/font/local";
+import { SiteHeader } from "@/components/site-header";
+import { SiteFooter } from "@/components/site-footer";
+import { Toaster } from "@/components/ui/sonner";
+import { ServiceWorkerRegister } from "@/components/service-worker-register";
+import { ChromeGate } from "@/components/chrome-gate";
+import { DevPreviewSwitcher } from "@/components/dev-preview-switcher";
+import { LANG_KEY, type Lang } from "@/lib/i18n/config";
+import { setLang, tFor } from "@/lib/i18n/server";
+import "@/app/globals.css";
+
+// Hosted with the site (66 KB for all three) and saved with the offline packs.
+const display = localFont({
+  src: [
+    { path: "../app/fonts/newsreader.woff2", weight: "400 600", style: "normal" },
+    { path: "../app/fonts/newsreader-italic.woff2", weight: "400 500", style: "italic" },
+  ],
+  variable: "--font-display",
+  display: "swap",
+  fallback: ["Iowan Old Style", "Palatino", "Georgia", "serif"],
+});
+const sans = localFont({
+  src: "../app/fonts/figtree.woff2",
+  weight: "400 700",
+  variable: "--font-sans",
+  display: "swap",
+  fallback: ["system-ui", "Segoe UI", "Roboto", "Helvetica Neue", "Arial", "sans-serif"],
+});
+
+// Netlify provides URL at build time; without it link previews would point at localhost.
+const siteUrl = process.env.NEXT_PUBLIC_SITE_URL || process.env.NETLIFY_SITE_URL || process.env.URL || "http://localhost:3001";
+
+export function siteMeta(lang: Lang): Metadata {
+  const t = tFor(lang);
+  return {
+    metadataBase: new URL(siteUrl),
+    title: { default: `Forest Guardian — ${t("Hike. Protect. Restore.")}`, template: "%s · Forest Guardian" },
+    description: t("Check whether your mountain is open, what to pack this season, and how to look after the forest. 50 mountains across Indonesia."),
+    openGraph: {
+      title: "Forest Guardian",
+      description: `${t("Hike the wild.")} ${t("Guard the forest.")}`,
+      siteName: "Forest Guardian",
+      type: "website",
+      locale: lang === "id" ? "id_ID" : "en_US",
+      images: [{ url: "/og-default.jpg", width: 1200, height: 630, alt: t("Sunrise above the clouds from the Mahameru summit") }],
+    },
+    twitter: { card: "summary_large_image" },
+    manifest: "/manifest.webmanifest",
+    icons: { icon: "/icon.svg", shortcut: "/favicon.svg", apple: "/icon.svg" },
+    appleWebApp: { capable: true, statusBarStyle: "default", title: "Forest Guardian" },
+  };
+}
+
+export const viewport: Viewport = { themeColor: "#15261b", width: "device-width", initialScale: 1 };
+
+/**
+ * Runs before anything is drawn on an English page: a visitor who chose
+ * Indonesian, or whose phone is set to it and who never chose, goes to the
+ * Indonesian address. Never offline (that page may not be saved), and never
+ * for someone who chose English.
+ */
+const PICK_LANGUAGE = `try{var s=localStorage.getItem("${LANG_KEY}");if(navigator.onLine!==false&&(s?s==="id":/^(id|in)\\b/i.test(navigator.language||""))){var l=location;l.replace("/id"+(l.pathname==="/"?"":l.pathname)+l.search+l.hash)}}catch(e){}`;
+
+export function RootShell({
+  lang,
+  Provider,
+  children,
+}: Readonly<{ lang: Lang; Provider: React.ComponentType<{ children: React.ReactNode }>; children: React.ReactNode }>) {
+  setLang(lang);
+  const t = tFor(lang);
+  return (
+    <html lang={lang} className={`${display.variable} ${sans.variable}`}>
+      <head>{lang === "en" && <script dangerouslySetInnerHTML={{ __html: PICK_LANGUAGE }} />}</head>
+      <body className="min-h-screen bg-background font-sans">
+        <Provider>
+          <a href="#main" className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-[60] focus:rounded-lg focus:bg-primary focus:px-4 focus:py-3 focus:text-primary-foreground">
+            {t("Skip to the content")}
+          </a>
+          <ChromeGate>
+            <SiteHeader />
+          </ChromeGate>
+          <main id="main">{children}</main>
+          <ChromeGate>
+            <SiteFooter />
+          </ChromeGate>
+          <Toaster position="bottom-right" richColors />
+          <ServiceWorkerRegister />
+          <DevPreviewSwitcher />
+        </Provider>
+      </body>
+    </html>
+  );
+}

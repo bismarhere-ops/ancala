@@ -4,58 +4,36 @@
 
 @layer base {
   :root {
-    /* Grounded Trail System: surface #f7faf7, cards #ffffff */
-    --background: 120 23% 97%;
-    --foreground: 140 20% 10%;
+    /* Stone paper, forest ink. Cards are a lighter sheet of the same paper. */
+    --background: 47 24% 93%; /* #f1efe8 */
+    --foreground: 140 16% 11%; /* #18211b */
 
-    --card: 0 0% 100%;
-    --card-foreground: 140 20% 10%;
+    --card: 48 38% 97%;
+    --card-foreground: 140 16% 11%;
 
-    --popover: 0 0% 100%;
-    --popover-foreground: 140 20% 10%;
+    --popover: 48 38% 97%;
+    --popover-foreground: 140 16% 11%;
 
     --primary: 141 33% 26%; /* #2d5a3d */
-    --primary-foreground: 40 30% 97%;
+    --primary-foreground: 47 30% 97%;
 
-    --secondary: 136 23% 91%; /* #e2ede5 container */
-    --secondary-foreground: 146 34% 20%;
+    --secondary: 111 19% 86%; /* #d8e3d6 sage */
+    --secondary-foreground: 141 33% 18%;
 
-    --muted: 144 15% 94%;
-    --muted-foreground: 140 10% 40%;
+    --muted: 47 18% 89%;
+    --muted-foreground: 140 7% 33%; /* #4f5b53 */
 
-    --accent: 30 45% 70%;
-    --accent-foreground: 140 30% 15%;
+    --accent: 31 53% 64%; /* #D4A574 sand */
+    --accent-foreground: 140 30% 12%;
 
-    --destructive: 0 72% 51%; /* #dc2626 telemetry warning */
+    --destructive: 3 72% 41%; /* #b3261e: closures and SOS only */
     --destructive-foreground: 40 30% 97%;
 
-    --border: 105 12% 89%; /* #e2e8e0 */
-    --input: 140 12% 88%;
-    --ring: 141 33% 32%;
+    --border: 52 14% 78%; /* #cfcdc0 */
+    --input: 50 12% 72%;
+    --ring: 141 33% 26%;
 
-    --radius: 0.75rem;
-  }
-
-  .dark {
-    --background: 145 20% 7%;
-    --foreground: 40 20% 95%;
-    --card: 145 20% 9%;
-    --card-foreground: 40 20% 95%;
-    --popover: 145 20% 9%;
-    --popover-foreground: 40 20% 95%;
-    --primary: 146 40% 55%;
-    --primary-foreground: 145 30% 10%;
-    --secondary: 145 15% 14%;
-    --secondary-foreground: 40 20% 95%;
-    --muted: 145 15% 14%;
-    --muted-foreground: 140 10% 65%;
-    --accent: 30 35% 55%;
-    --accent-foreground: 145 20% 8%;
-    --destructive: 0 62% 45%;
-    --destructive-foreground: 40 30% 97%;
-    --border: 145 15% 18%;
-    --input: 145 15% 18%;
-    --ring: 146 40% 55%;
+    --radius: 0.9rem;
   }
 }
 
@@ -64,14 +42,30 @@
     @apply border-border;
   }
   html {
+    color-scheme: light;
     scroll-behavior: smooth;
+    scroll-padding-top: 76px;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    html {
+      scroll-behavior: auto;
+    }
   }
   body {
     @apply bg-background text-foreground antialiased;
     font-feature-settings: "rlig" 1, "calt" 1;
   }
   h1, h2, h3, h4 {
-    @apply font-display tracking-tight;
+    @apply font-display;
+    letter-spacing: -0.012em;
+  }
+  :focus-visible {
+    outline: 3px solid #d4a574;
+    outline-offset: 2px;
+  }
+  /* Pages that end in their own dark band run straight into the footer. */
+  main:not(:has([data-ends-dark])) + div > footer {
+    margin-top: 6rem;
   }
 }
 
@@ -92,5 +86,15 @@
       radial-gradient(circle at 70% 60%, rgba(45,90,61,0.06) 0 2px, transparent 3px),
       radial-gradient(circle at 40% 80%, rgba(45,90,61,0.05) 0 2px, transparent 3px);
     background-size: 220px 220px;
+  }
+}
+
+/* Switching language opens the other address: let the two pages melt into each other. */
+@view-transition {
+  navigation: auto;
+}
+@media (prefers-reduced-motion: reduce) {
+  @view-transition {
+    navigation: none;
   }
 }

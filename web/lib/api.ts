@@ -1,3 +1,4 @@
+import type { Lang } from "./i18n/config";
 import type {
   AdvisoryListResponse,
   ImpactResponse,
@@ -49,6 +50,9 @@ async function req<T>(
   return (await res.json()) as T;
 }
 
+/** English is the API's own language, so only others are asked for by name. */
+const inLang = (lang: Lang) => (lang === "en" ? {} : { lang });
+
 // --- Trails ----------------------------------------------------------------
 export async function listTrails(params: Record<string, string | number | undefined> = {}) {
   const qs = new URLSearchParams();
@@ -74,21 +78,22 @@ export const EMPTY_TRAIL_LIST: TrailListResponse = {
  * guessing a limit — a hardcoded cap silently omits trails as the dataset grows.
  */
 export async function listAllTrails(
-  params: Record<string, string | number | undefined> = {}
+  params: Record<string, string | number | undefined> = {},
+  lang: Lang = "en"
 ): Promise<Trail[]> {
   const PER_PAGE = 100; // the API's maximum
   const all: Trail[] = [];
 
   for (let offset = 0; ; offset += PER_PAGE) {
-    const page = await listTrails({ ...params, limit: PER_PAGE, offset });
+    const page = await listTrails({ ...params, limit: PER_PAGE, offset, ...inLang(lang) });
     all.push(...page.data);
     if (all.length >= page.pagination.total || page.data.length === 0) break;
   }
   return all;
 }
 
-export async function getTrail(slug: string) {
-  const json = await req<{ data: Trail }>(`/api/trails/${encodeURIComponent(slug)}`, {
+export async function getTrail(slug: string, lang: Lang = "en") {
+  const json = await req<{ data: Trail }>(`/api/trails/${encodeURIComponent(slug)}${lang === "en" ? "" : `?lang=${lang}`}`, {
     revalidate: 60,
   });
   return json.data;

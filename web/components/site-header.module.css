@@ -1,0 +1,70 @@
+/* On the home page the header lies clear over the photo and turns solid once
+   the first ridge reaches it. Everywhere else it is solid from the start. */
+.box { position: sticky; top: 0; z-index: 40; }
+.over { height: 0; }
+.bar {
+  position: relative; display: flex; align-items: center; gap: 10px;
+  padding: 8px max(2.6vw, 16px, env(safe-area-inset-right, 0px)) 8px max(2.6vw, 16px, env(safe-area-inset-left, 0px));
+  background: hsl(var(--background)); color: hsl(var(--foreground)); box-shadow: 0 1px 0 hsl(var(--border));
+  transition: background-color .4s, color .4s, box-shadow .4s, padding .4s cubic-bezier(.2, .7, .2, 1);
+}
+.over .bar { position: absolute; inset: 0 0 auto; }
+.clear { background: transparent; color: #fff; box-shadow: none; padding-block: 14px; }
+
+.brand { display: flex; align-items: center; gap: 9px; margin-right: 14px; font: 500 21px/1 var(--font-display), serif; white-space: nowrap; }
+.brand svg { width: 28px; height: 28px; flex: none; }
+.links, .tools { display: contents; }
+.nav { margin-right: auto; }
+.nav ul { display: flex; gap: clamp(14px, 1.55vw, 24px); }
+.nav a {
+  display: block; padding: 11px 0; font-size: 15.5px; font-weight: 500; white-space: nowrap;
+  background: linear-gradient(currentColor, currentColor) 0 calc(100% - 8px) / 0 1.5px no-repeat; transition: background-size .35s cubic-bezier(.2, .7, .2, 1);
+}
+.nav a:hover, .nav a[aria-current="page"] { background-size: 100% 1.5px; }
+
+.pill { min-height: 44px; border-radius: 99px; background: color-mix(in srgb, currentColor 11%, transparent); display: flex; align-items: center; flex: none; }
+.search { position: relative; width: 190px; transition: width .35s cubic-bezier(.2, .7, .2, 1); }
+.search svg { position: absolute; left: 14px; width: 17px; height: 17px; pointer-events: none; }
+.search input { width: 100%; min-height: 44px; border: 0; background: none; border-radius: 99px; padding: 0 14px 0 39px; font-size: 16px; }
+.search input::placeholder { color: inherit; opacity: .85; }
+.search input::-webkit-search-cancel-button { display: none; }
+.profile { width: 44px; justify-content: center; order: 3; }
+.profile svg { width: 20px; height: 20px; }
+.lang a[aria-current] { background: hsl(var(--primary)); color: hsl(var(--primary-foreground)); }
+.clear .lang a[aria-current] { background: #fff; color: #15261b; }
+.menu { display: none; min-height: 44px; padding: 0 15px; border: 1.5px solid currentColor; border-radius: 99px; font-size: 15px; font-weight: 600; flex: none; }
+
+@media (min-width: 1400px) { .search { width: 222px; } }
+@media (min-width: 1101px) and (max-width: 1339px) {
+  .search { width: 44px; }
+  .search input { cursor: pointer; }
+  .search input::placeholder { opacity: 0; }
+  .search:focus-within { width: 190px; }
+  .search:focus-within input { cursor: text; }
+  .search:focus-within input::placeholder { opacity: .85; }
+}
+@media (max-width: 1100px) {
+  .menu { display: block; }
+  .brand { margin-right: auto; }
+  .links {
+    display: none; position: absolute; top: 100%; right: max(2.6vw, 16px); width: min(420px, calc(100vw - 32px)); max-height: calc(100dvh - 80px); overflow: auto;
+    padding: 12px 20px 18px; border: 1px solid hsl(var(--border)); border-radius: 18px;
+    background: hsl(var(--background)); color: hsl(var(--foreground)); box-shadow: 0 18px 40px rgba(10, 20, 14, .28);
+  }
+  .links.open { display: block; animation: unroll .4s cubic-bezier(.2, .7, .2, 1); }
+  .nav ul { flex-direction: column; gap: 0; }
+  .nav li + li { border-top: 1px solid hsl(var(--border)); }
+  .nav a { padding: 13px 0; font-size: 18px; background: none; }
+  .nav a[aria-current="page"] { color: hsl(var(--primary)); font-weight: 600; }
+  .tools { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 12px; }
+  .search { flex: 1 0 100%; }
+}
+@keyframes unroll { from { clip-path: inset(0 0 100% 0 round 18px); } to { clip-path: inset(0 0 0 0 round 18px); } }
+@media (max-width: 480px) {
+  .bar { gap: 7px; }
+  .brand { gap: 7px; font-size: 17px; line-height: 1.02; }
+  .brand span { width: 4.6em; white-space: normal; }
+  .menu { padding: 0 12px; }
+}
+@media (max-width: 370px) { .brand svg { display: none; } }
+@media (prefers-reduced-motion: reduce) { .bar, .search, .nav a { transition: none; } .links.open { animation: none; } }

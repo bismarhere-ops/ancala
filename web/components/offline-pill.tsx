@@ -1,27 +1,29 @@
 "use client";
 
-import Link from "next/link";
+import Link from "@/components/link";
+import { useT } from "@/lib/i18n/client";
 import { useOnline, useOfflineSim, usePackMeta } from "@/lib/offline";
 import { cn } from "@/lib/utils";
 
 /**
- * Honest connection badge: "OFFLINE READY" only once packs are actually
+ * Honest connection badge: "Offline ready" only once packs are actually
  * downloaded. Links to the pack controls on the trails page.
  */
 export function OfflinePill({ className }: { className?: string }) {
   const online = useOnline();
   const [sim] = useOfflineSim();
   const pack = usePackMeta();
+  const t = useT();
 
   const state = sim
-    ? { label: "OFFLINE SIM", tone: "bg-amber-100 text-amber-900 ring-amber-300", dot: "bg-amber-500" }
+    ? { label: "Offline test", dot: "bg-amber-500" }
     : !online
       ? pack
-        ? { label: "OFFLINE · PACK", tone: "bg-amber-100 text-amber-900 ring-amber-300", dot: "bg-amber-500" }
-        : { label: "OFFLINE", tone: "bg-red-100 text-red-800 ring-red-300", dot: "bg-red-500" }
+        ? { label: "Offline, pack saved", dot: "bg-amber-500" }
+        : { label: "Offline", dot: "bg-red-500" }
       : pack?.complete
-        ? { label: "OFFLINE READY", tone: "bg-secondary text-primary ring-primary/20", dot: "bg-telemetry" }
-        : { label: "ONLINE", tone: "bg-muted text-muted-foreground ring-border", dot: "bg-muted-foreground/60" };
+        ? { label: "Offline ready", dot: "bg-telemetry" }
+        : { label: "Online", dot: "bg-[#5fbf7d]" };
 
   return (
     <Link
@@ -29,18 +31,14 @@ export function OfflinePill({ className }: { className?: string }) {
       title={
         pack
           ? pack.complete
-            ? `Offline packs saved for ${pack.trails} trails`
-            : `Offline packs incomplete: ${pack.failed} file(s) failed. Download again.`
-          : "Download trail packs for offline use"
+            ? t("Offline packs saved for {n} trails", { n: pack.trails })
+            : t("Offline packs incomplete: {n} file(s) failed. Download again.", { n: pack.failed })
+          : t("Download trail packs for offline use")
       }
-      className={cn(
-        "inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-[11px] font-semibold tracking-wider ring-1",
-        state.tone,
-        className
-      )}
+      className={cn("inline-flex items-center gap-2 whitespace-nowrap px-4 text-[15px] font-medium", className)}
     >
-      <span className={cn("size-1.5 rounded-full", state.dot)} />
-      {state.label}
+      <span className={cn("size-2 rounded-full", state.dot)} />
+      {t(state.label)}
     </Link>
   );
 }

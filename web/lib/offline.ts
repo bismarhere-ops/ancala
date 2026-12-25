@@ -1,6 +1,7 @@
 "use client";
 
 import * as React from "react";
+import { localePath, splitLocale, type Lang } from "./i18n/config";
 
 /**
  * Offline field packs.
@@ -27,7 +28,11 @@ const SIM_KEY = "fg-offline-sim";
 const CHANGE_EVENT = "fg-offline-change";
 
 /** The list request every directory view uses, so it matches the cached copy. */
-export const TRAIL_LIST_URL = "/api/trails?limit=100&sort=popular";
+export const trailListUrl = (lang: Lang) => `/api/trails?limit=100&sort=popular${lang === "en" ? "" : `&lang=${lang}`}`;
+
+/** Packs are saved per language, so a pack is only "ready" in the language it was saved in. */
+const pageLang = (): Lang => (typeof window === "undefined" ? "en" : splitLocale(window.location.pathname).lang);
+const metaKey = (lang: Lang) => (lang === "en" ? META_KEY : `${META_KEY}-${lang}`);
 
 export interface PackMeta {
   trails: number;
@@ -78,7 +83,7 @@ function useOfflineStore<T>(read: () => T, initial: T): T {
 // A service-worker version bump deletes the old pack cache, so a record that
 // points at another cache describes files that no longer exist.
 const readMeta = () => {
-  const m = readJson<PackMeta>(META_KEY);
+  const m = readJson<PackMeta>(metaKey(pageLang()));
   return m && m.cache === PACK_CACHE ? m : null;
 };
 const readSim = () => readJson<boolean>(SIM_KEY) === true;
@@ -117,17 +122,18 @@ export function useOnline() {
 }
 
 /** Everything a trail needs offline: data, guide, and its two pages. */
-function packUrls(slugs: string[]) {
+function packUrls(slugs: string[], lang: Lang) {
+  const q = lang === "en" ? "" : `?lang=${lang}`;
   return [
-    TRAIL_LIST_URL,
-    "/api/advisories",
-    "/",
-    "/trails",
+    trailListUrl(lang),
+    `/api/advisories${q}`,
+    localePath(lang, "/"),
+    localePath(lang, "/trails"),
     ...slugs.flatMap((s) => [
-      `/api/trails/${s}`,
-      `/api/trails/${s}/guide`,
-      `/trails/${s}`,
-      `/trails/${s}/telemetry`,
+      `/api/trails/${s}${q}`,
+      `/api/trails/${s}/guide${q}`,
+      localePath(lang, `/trails/${s}`),
+      localePath(lang, `/trails/${s}/telemetry`),
     ]),
   ];
 }
@@ -184,7 +190,8 @@ export async function downloadAllPacks(
   onProgress: (done: number, total: number, bytes: number) => void
 ): Promise<PackMeta> {
   const cache = await caches.open(PACK_CACHE);
-  const queue = packUrls(slugs);
+  const lang = pageLang();
+  const queue = packUrls(slugs, lang);
   const seen = new Set(queue);
   let total = queue.length;
   let done = 0;
@@ -233,7 +240,7 @@ export async function downloadAllPacks(
     cache: PACK_CACHE,
   };
   try {
-    localStorage.setItem(META_KEY, JSON.stringify(meta));
+    localStorage.setItem(metaKey(lang), JSON.stringify(meta));
   } catch {
     /* ignore */
   }
@@ -244,7 +251,9 @@ export async function downloadAllPacks(
 export async function clearPacks() {
   await caches.delete(PACK_CACHE);
   try {
-    localStorage.removeItem(META_KEY);
+    // One cache holds both languages, so clearing it clears both records.
+    localStorage.removeItem(metaKey("en"));
+    localStorage.removeItem(metaKey("id"));
   } catch {
     /* ignore */
   }

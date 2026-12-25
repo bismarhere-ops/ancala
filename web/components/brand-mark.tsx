@@ -1,27 +1,21 @@
 import * as React from "react";
 import { cn } from "@/lib/utils";
 
+/** A volcano with the sun beside it, in the colour of the text around it. */
 export function BrandMark({ className }: { className?: string }) {
   return (
-    <svg
-      viewBox="0 0 32 32"
-      aria-hidden="true"
-      className={cn("size-7 text-primary", className)}
-    >
-      <path d="M16 3 L27 22 H20 L16 29 L12 22 H5 Z" fill="currentColor" />
-      <circle cx="16" cy="15" r="2.2" className="fill-background" />
+    <svg viewBox="0 0 28 28" aria-hidden="true" className={cn("size-7", className)}>
+      <path d="M1 25C6 21 8 14 10.5 9h2.6c1.4 3 2.6 5.6 4 7.6L19 14c2 4 4 8 8 11z" fill="currentColor" />
+      <circle cx="20.5" cy="6.5" r="3" fill="#D4A574" />
     </svg>
   );
 }
 
 export function BrandLockup({ className }: { className?: string }) {
   return (
-    <div className={cn("flex items-center gap-2", className)}>
+    <span className={cn("flex items-center gap-2.5 font-display text-xl font-medium leading-none", className)}>
       <BrandMark />
-      <div className="font-display text-sm leading-tight">
-        <div className="font-semibold">Forest</div>
-        <div className="font-semibold">Guardian</div>
-      </div>
-    </div>
+      Forest Guardian
+    </span>
   );
 }

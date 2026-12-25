@@ -48,6 +48,12 @@ const PRECACHE_URLS = [
   '/dashboard',
   '/program',
   '/community',
+  // The same pages in Indonesian.
+  '/id',
+  '/id/trails',
+  '/id/dashboard',
+  '/id/program',
+  '/id/community',
   '/offline.html',
   '/manifest.webmanifest',
   '/icon.svg',

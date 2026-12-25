@@ -1,5 +1,5 @@
 import Image from "next/image";
-import Link from "next/link";
+import Link from "@/components/link";
 import type { Trail } from "@/lib/types";
 import { StatusBadge } from "@/components/status-badge";
 import { MountainArt } from "@/components/mountain-art";

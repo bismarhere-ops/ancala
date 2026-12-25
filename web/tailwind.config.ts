@@ -65,6 +65,11 @@ const config: Config = {
         amber: {
           DEFAULT: "#D4A574",
         },
+        // The home page's grounds: stone paper, sage slope, deep forest.
+        stone: { DEFAULT: "#f1efe8" },
+        sage: { DEFAULT: "#d8e3d6" },
+        deep: { DEFAULT: "#15261b" },
+        sand: { DEFAULT: "#D4A574" },
         // Night-vision field HUD (mobile companion / telemetry panels).
         hud: {
           950: "#0e1813",
@@ -83,25 +88,10 @@ const config: Config = {
         md: "calc(var(--radius) - 2px)",
         sm: "calc(var(--radius) - 4px)",
       },
+      // Both are hosted with the site and saved with the offline packs (components/root-shell.tsx).
       fontFamily: {
-        // System font stacks — zero network dependency, ideal for low-signal
-        // hikers who install the PWA once and rely on it in the wild.
-        sans: [
-          "-apple-system",
-          "BlinkMacSystemFont",
-          "Segoe UI",
-          "Roboto",
-          "Helvetica Neue",
-          "Arial",
-          "sans-serif",
-        ],
-        display: [
-          "ui-serif",
-          "Iowan Old Style",
-          "Palatino",
-          "Georgia",
-          "serif",
-        ],
+        sans: ["var(--font-sans)", "system-ui", "sans-serif"],
+        display: ["var(--font-display)", "Georgia", "serif"],
       },
       keyframes: {
         "accordion-down": {

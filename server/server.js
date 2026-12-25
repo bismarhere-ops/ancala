@@ -11,6 +11,7 @@ const config = require('./config');
 require('./db'); // ensures schema + seed on boot
 
 const { notFound, errorHandler } = require('./middleware/error');
+const { inLanguage } = require('./lib/translate');
 
 const trailsRouter     = require('./routes/trails');
 const weatherRouter    = require('./routes/weather');
@@ -56,6 +57,7 @@ app.get('/api/health', (_req, res) => {
 });
 
 // --- API routes -----------------------------------------------------------
+app.use(['/api/trails', '/api/advisories'], inLanguage);
 app.use('/api/trails',     trailsRouter);
 app.use('/api/weather',    weatherRouter);
 app.use('/api/reports',    reportsRouter);

@@ -164,6 +164,15 @@ export interface Trail {
   advisoryLevel: AdvisorySeverity | null;
   checkpoints: Checkpoint[];
   profile: MountainProfile | null;
+  /** Only on a translated trail: the English text the season rules read. */
+  en?: {
+    bestTimeMonths: string | null;
+    trailType: string[];
+    criticalPoints: string | null;
+    hazards: string[];
+    keyHazards: string[];
+    tags: string[];
+  };
   createdAt: string;
   updatedAt: string;
 }

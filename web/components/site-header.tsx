@@ -1,141 +1,114 @@
 "use client";
 
 import * as React from "react";
-import Link from "next/link";
-import { usePathname } from "next/navigation";
-import { Menu, Search, UserRound, X } from "lucide-react";
-import { Button } from "@/components/ui/button";
-import { BrandLockup } from "@/components/brand-mark";
+import { Search, UserRound } from "lucide-react";
+import { BrandMark } from "@/components/brand-mark";
+import { LanguageSwitch } from "@/components/language-switch";
+import Link from "@/components/link";
 import { OfflinePill } from "@/components/offline-pill";
 import { SosButton } from "@/components/sos-button";
+import { localePath } from "@/lib/i18n/config";
+import { useLang, usePath, useT } from "@/lib/i18n/client";
 import { cn } from "@/lib/utils";
+import styles from "./site-header.module.css";
 
 const nav = [
   { href: "/trails", label: "Trails" },
-  { href: "/trails?view=map", label: "Topo Map", match: "/map" },
+  { href: "/trails?view=map", label: "Topo Map" },
   { href: "/telemetry", label: "Telemetry" },
   { href: "/dashboard", label: "Hiker Dashboard" },
   { href: "/program", label: "Program" },
   { href: "/community", label: "Community" },
 ];
 
-function isActive(pathname: string, href: string) {
-  const path = href.split("?")[0];
+function isActive(path: string, href: string) {
   if (href.includes("?")) return false; // query-based views don't own a route
-  if (path === "/trails") return pathname === "/trails" || /^\/trails\/[^/]+$/.test(pathname);
-  if (path === "/telemetry") return pathname === "/telemetry" || pathname.endsWith("/telemetry");
-  return pathname === path || pathname.startsWith(path + "/");
-}
-
-function HeaderSearch({ className }: { className?: string }) {
-  return (
-    <form action="/trails" className={cn("relative", className)} role="search">
-      <Search className="pointer-events-none absolute left-2.5 top-1/2 size-4 -translate-y-1/2 text-muted-foreground" />
-      <input
-        name="q"
-        type="search"
-        placeholder="Search trails, peaks…"
-        aria-label="Search trails and peaks"
-        className="h-9 w-full rounded-md border bg-card pl-8 pr-3 text-sm outline-none ring-ring placeholder:text-muted-foreground focus-visible:ring-2"
-      />
-    </form>
-  );
+  if (href === "/trails") return path === "/trails" || /^\/trails\/[^/]+$/.test(path);
+  if (href === "/telemetry") return path === "/telemetry" || path.endsWith("/telemetry");
+  return path === href || path.startsWith(`${href}/`);
 }
 
 export function SiteHeader() {
-  const pathname = usePathname();
+  const path = usePath();
+  const lang = useLang();
+  const t = useT();
+  const home = path === "/";
   const [open, setOpen] = React.useState(false);
-  const [scrolled, setScrolled] = React.useState(false);
+  const [clear, setClear] = React.useState(home);
+  const root = React.useRef<HTMLElement>(null);
 
+  // Home only: clear over the photo until the first ridge (#curtain) reaches the header.
   React.useEffect(() => {
-    const onScroll = () => setScrolled(window.scrollY > 12);
-    onScroll();
-    window.addEventListener("scroll", onScroll, { passive: true });
-    return () => window.removeEventListener("scroll", onScroll);
-  }, []);
+    if (!home) {
+      setClear(false);
+      return;
+    }
+    const update = () => {
+      const ridge = document.getElementById("curtain")?.getBoundingClientRect();
+      setClear(ridge ? ridge.top + ridge.height * 0.45 > 58 : window.scrollY < 40);
+    };
+    update();
+    window.addEventListener("scroll", update, { passive: true });
+    window.addEventListener("resize", update);
+    return () => {
+      window.removeEventListener("scroll", update);
+      window.removeEventListener("resize", update);
+    };
+  }, [home]);
 
-  React.useEffect(() => setOpen(false), [pathname]);
+  React.useEffect(() => setOpen(false), [path]);
+
+  // The phone menu closes with Escape or a tap anywhere else.
+  React.useEffect(() => {
+    if (!open) return;
+    const key = (e: KeyboardEvent) => e.key === "Escape" && setOpen(false);
+    const tap = (e: PointerEvent) => !root.current?.contains(e.target as Node) && setOpen(false);
+    document.addEventListener("keydown", key);
+    document.addEventListener("pointerdown", tap);
+    return () => {
+      document.removeEventListener("keydown", key);
+      document.removeEventListener("pointerdown", tap);
+    };
+  }, [open]);
 
   return (
-    <header
-      className={cn(
-        "sticky top-0 z-40 w-full border-b transition-colors",
-        scrolled
-          ? "border-border/70 bg-background/85 backdrop-blur"
-          : "border-transparent bg-background"
-      )}
-    >
-      <div className="container flex h-16 items-center justify-between gap-4">
-        <Link href="/" className="flex items-center" aria-label="Forest Guardian">
-          <BrandLockup />
+    <header ref={root} className={cn(styles.box, home && styles.over)}>
+      <div className={cn(styles.bar, home && clear && styles.clear)}>
+        <Link href="/" className={styles.brand}>
+          <BrandMark />
+          <span>Forest Guardian</span>
         </Link>
 
-        <nav aria-label="Main" className="hidden items-center gap-5 lg:flex">
-          {nav.map((item) => (
-            <Link
-              key={item.href}
-              href={item.href}
-              className={cn(
-                "whitespace-nowrap text-sm font-medium transition-colors hover:text-primary",
-                isActive(pathname, item.href) ? "text-primary" : "text-foreground/75"
-              )}
-            >
-              {item.label}
-            </Link>
-          ))}
-        </nav>
-
-        <div className="flex items-center gap-2">
-          <HeaderSearch className="hidden w-44 xl:block" />
-          <OfflinePill className="hidden sm:inline-flex" />
-          <SosButton />
-          <Link
-            href="/dashboard"
-            aria-label="Hiker profile and dashboard"
-            className="hidden size-9 items-center justify-center rounded-full bg-secondary text-primary hover:bg-secondary/70 lg:inline-flex"
-          >
-            <UserRound className="size-4" />
-          </Link>
-
-        <Button
-          variant="ghost"
-          size="icon"
-          className="lg:hidden"
-          aria-expanded={open}
-          aria-controls="mobile-nav"
-          onClick={() => setOpen((v) => !v)}
-        >
-          {open ? <X /> : <Menu />}
-          <span className="sr-only">Toggle menu</span>
-        </Button>
-        </div>
-      </div>
-
-      {open && (
-        <div id="mobile-nav" className="border-t bg-background lg:hidden">
-          <nav className="container flex flex-col gap-1 py-3" aria-label="Mobile">
-            <HeaderSearch className="mb-2" />
-            {nav.map((item) => {
-              const active = isActive(pathname, item.href);
-              return (
-                <Link
-                  key={item.href}
-                  href={item.href}
-                  className={cn(
-                    "rounded-md px-3 py-2.5 text-sm font-medium",
-                    active
-                      ? "bg-secondary text-primary"
-                      : "text-foreground/80 hover:bg-secondary"
-                  )}
-                >
-                  {item.label}
-                </Link>
-              );
-            })}
-            <OfflinePill className="mt-2 self-start sm:hidden" />
+        <div id="site-menu" className={cn(styles.links, open && styles.open)}>
+          <nav aria-label={t("Main")} className={styles.nav}>
+            <ul>
+              {nav.map((item) => (
+                <li key={item.href}>
+                  <Link href={item.href} aria-current={isActive(path, item.href) ? "page" : undefined} onClick={() => setOpen(false)}>
+                    {t(item.label)}
+                  </Link>
+                </li>
+              ))}
+            </ul>
           </nav>
+          <div className={styles.tools}>
+            <form action={localePath(lang, "/trails")} role="search" className={cn(styles.pill, styles.search)}>
+              <Search aria-hidden="true" />
+              <input name="q" type="search" autoComplete="off" placeholder={t("Search trails, peaks…")} aria-label={t("Search trails and peaks")} />
+            </form>
+            <OfflinePill className={styles.pill} />
+            <Link href="/dashboard" aria-label={t("Your dashboard")} className={cn(styles.pill, styles.profile)}>
+              <UserRound aria-hidden="true" />
+            </Link>
+          </div>
         </div>
-      )}
+
+        <LanguageSwitch className={cn(styles.pill, styles.lang)} />
+        <SosButton />
+        <button type="button" className={styles.menu} aria-expanded={open} aria-controls="site-menu" onClick={() => setOpen((v) => !v)}>
+          {t("Menu")}
+        </button>
+      </div>
     </header>
   );
 }

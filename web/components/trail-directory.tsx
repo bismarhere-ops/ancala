@@ -2,7 +2,7 @@
 
 import * as React from "react";
 import Image from "next/image";
-import Link from "next/link";
+import Link from "@/components/link";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { Activity, ChevronDown, Map as MapIcon, Search, SlidersHorizontal, WifiOff, X } from "lucide-react";
 import { ArchipelagoMap } from "@/components/archipelago-map";
@@ -13,8 +13,9 @@ import { StatusBadge } from "@/components/status-badge";
 import { STATUS_LABEL, STATUS_ORDER, STATUS_TONE, statusCounts, trailStatus, type TrailStatus } from "@/lib/trail-status";
 import { Button } from "@/components/ui/button";
 import { ISLANDS, islandOf, provinceLabel, type IslandId } from "@/lib/regions";
-import { TRAIL_LIST_URL, fetchJsonCached, useOfflineSim } from "@/lib/offline";
+import { trailListUrl, fetchJsonCached, useOfflineSim } from "@/lib/offline";
 import type { Trail, TrailListResponse } from "@/lib/types";
+import { useLang } from "@/lib/i18n/client";
 import { cn, fmtKm, fmtDuration } from "@/lib/utils";
 
 type DifficultyFilter = "all" | "easy" | "moderate" | "hard";
@@ -30,6 +31,7 @@ export function TrailDirectory({ initialTrails }: { initialTrails: Trail[] }) {
   const router = useRouter();
   const pathname = usePathname();
   const params = useSearchParams();
+  const lang = useLang();
   const [sim] = useOfflineSim();
 
   // Offline simulation swaps the server list for the cached pack.
@@ -41,10 +43,10 @@ export function TrailDirectory({ initialTrails }: { initialTrails: Trail[] }) {
       setSimError(null);
       return;
     }
-    fetchJsonCached<TrailListResponse>(TRAIL_LIST_URL, true)
+    fetchJsonCached<TrailListResponse>(trailListUrl(lang), true)
       .then(({ data }) => setSimTrails(data.data))
       .catch((e: Error) => setSimError(e.message));
-  }, [sim]);
+  }, [sim, lang]);
   const trails = React.useMemo(() => (sim ? simTrails ?? [] : initialTrails), [sim, simTrails, initialTrails]);
 
   const q = params.get("q") ?? "";

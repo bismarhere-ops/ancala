@@ -62,9 +62,18 @@ export interface Conditions {
 export function conditionsFor(trail: Trail, today: Date = new Date()): Conditions {
   const month = today.getMonth();
   const p = trail.profile;
-  const best = p?.experience.bestTimeMonths ?? null;
-  const terrain = [...(p?.route.trailType ?? []), p?.assessment.criticalPoints ?? ""].join(" ");
-  const risks = [terrain, ...trail.hazards, ...(p?.assessment.keyHazards ?? []), ...trail.tags].join(" ");
+  // The rules below read English. A translated trail brings its English along.
+  const en = trail.en ?? {
+    bestTimeMonths: p?.experience.bestTimeMonths ?? null,
+    trailType: p?.route.trailType ?? [],
+    criticalPoints: p?.assessment.criticalPoints ?? null,
+    hazards: trail.hazards,
+    keyHazards: p?.assessment.keyHazards ?? [],
+    tags: trail.tags,
+  };
+  const best = en.bestTimeMonths;
+  const terrain = [...en.trailType, en.criticalPoints ?? ""].join(" ");
+  const risks = [terrain, ...en.hazards, ...en.keyHazards, ...en.tags].join(" ");
   const months = seasonMonths(best ?? "");
   const yearRound = /year.?round/i.test(best ?? "");
   const offSeason = months.avoid.has(month) || (!yearRound && months.best.size > 0 && !months.best.has(month));
@@ -72,7 +81,8 @@ export function conditionsFor(trail: Trail, today: Date = new Date()): Condition
   return {
     rainy: RAINY.has(month),
     offSeason,
-    bestMonths: best,
+    // Shown to the reader, so in their language.
+    bestMonths: p?.experience.bestTimeMonths ?? best,
     avoidNow: offSeason && (months.avoid.has(month) || unsafeOffSeason),
     exposed: /savan|grass|meadow|open ridge|bare|exposed|scree|sand|crater rim|treeless|alpine/i.test(terrain),
     crater: /crater|kawah|fumarol|sulfur|sulphur|belerang|volcanic gas|solfatara/i.test(risks),

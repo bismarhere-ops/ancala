@@ -1,0 +1,15 @@
+/* Every change of section is a mountain ridge. The far ridge slides against the near one as you scroll. */
+.ridge {
+  display: block; width: 100%; height: max(72px, 8.34vw); margin-bottom: -1px; overflow: hidden;
+  background: var(--from, transparent); view-timeline: --pass block;
+}
+.near { fill: var(--to); }
+.far { fill: color-mix(in srgb, var(--from, var(--to)) 48%, var(--to)); }
+.lift .far { fill: color-mix(in srgb, var(--to) 46%, transparent); }
+@supports (animation-timeline: view()) {
+  @media (prefers-reduced-motion: no-preference) {
+    .far { animation: slide linear both; animation-timeline: --pass; }
+    .lift .far { animation-timeline: scroll(root); animation-range: 0 90vh; }
+  }
+}
+@keyframes slide { from { transform: translate(-56px, 20px); } to { transform: translate(56px, -14px); } }

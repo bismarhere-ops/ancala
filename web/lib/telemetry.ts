@@ -24,7 +24,7 @@ export function ascentProfile(trail: Trail): { points: ProfilePoint[]; ascentKm:
       points[0] = { ...points[0], elevationM: trail.elevationM - trail.elevationGainM };
     }
     const last = points[points.length - 1];
-    if (last.elevationM == null && /summit/i.test(last.name) && trail.elevationM != null) {
+    if (last.elevationM == null && /summit|puncak/i.test(last.name) && trail.elevationM != null) {
       points[points.length - 1] = { ...last, elevationM: trail.elevationM };
     }
     return { points, ascentKm: last.km || (trail.distanceKm ?? 0) / 2, partial: false };
