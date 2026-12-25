@@ -51,6 +51,13 @@ test('csv: strips a UTF-8 BOM from the first header', () => {
   assert.strictEqual(records[0].id, 'semeru');
 });
 
+test('mountains.csv: every row has exactly as many fields as the header', () => {
+  // One unquoted comma in a text shifts every later field into the wrong column.
+  const [header, ...rows] = parse(fs.readFileSync(path.join(__dirname, 'data', 'mountains.csv'), 'utf-8'));
+  const wrong = rows.filter((r) => r.length > 1 && r.length !== header.length).map((r) => `${r[0]}: ${r.length} of ${header.length}`);
+  assert.deepStrictEqual(wrong, []);
+});
+
 test('csv: handles a file with no trailing newline', () => {
   const rows = parse('a,b\n1,2');
   assert.deepStrictEqual(rows[1], ['1', '2']);
