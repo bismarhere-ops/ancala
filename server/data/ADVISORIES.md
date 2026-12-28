@@ -5,8 +5,8 @@ eruption, a closure — you record it here. It shows on the affected trail, and 
 **danger**-level advisory automatically removes the trail from trip planning
 until you resolve it.
 
-The file **`server/data/advisories.json`** is the single source of truth. It is
-loaded into the site on every deploy, so entries survive restarts. Copy the
+The file **`server/data/advisories.json`** is the single source of truth. It
+ships with every deploy, and the hosted site re-reads it in between. Copy the
 shape from `advisories.example.json`.
 
 ## The two ways to update
@@ -16,7 +16,8 @@ close it"* or *"The Lawu flood is over, resolve it."* It edits this file and
 pushes; the live site updates in a few minutes.
 
 **By hand.** Edit `advisories.json`, commit, and push to the
-`claude/forest-guardian-website-XwOXh` branch. Netlify redeploys automatically.
+`claude/forest-guardian-website-XwOXh` branch. The hosted site reads the file by
+itself within about 15 minutes; no deploy is needed (see DEPLOY.md).
 
 ## One advisory looks like this
 

@@ -1,7 +1,7 @@
 /**
  * Builds the site against this commit's own API.
  *
- * On Netlify the pages made during the build would otherwise read from the
+ * On the host the pages made during the build would otherwise read from the
  * version that is live at that moment: yesterday's closures, and none of the
  * text this commit adds, until each page refreshes itself minutes later. So
  * start the API from ../server, build against it, and stop it again.
@@ -13,11 +13,15 @@ import { spawn } from "node:child_process";
 import { createServer } from "node:net";
 import os from "node:os";
 import path from "node:path";
-import { mkdtempSync, rmSync } from "node:fs";
+import { mkdtempSync, rmSync, writeFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 
 const web = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const root = path.resolve(web, "..");
+
+// Tells the hosted API how old its own notices are, so it never replaces them
+// with an older saved copy (server/lib/live-advisories.js).
+writeFileSync(path.join(root, "server", "data", "built-at.json"), JSON.stringify({ builtAt: new Date().toISOString() }));
 
 const freePort = () =>
   new Promise((resolve, reject) => {
@@ -45,6 +49,7 @@ async function startApi() {
       SUBMISSIONS_DIR: path.join(dir, "submissions"),
       DATABASE_URL: "",
       NETLIFY_DATABASE_URL: "",
+      ADVISORIES_FEED_URL: "", // this commit's own notices
       RATE_LIMIT_MAX: "100000",
     },
   });

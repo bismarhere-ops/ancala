@@ -14,12 +14,8 @@
  * the request.
  */
 
-// Must be set before the server modules are required: config.js reads these
-// once at load time.
-process.env.DB_PATH = process.env.DB_PATH || '/tmp/forest-guardian.db';
-process.env.UPLOAD_DIR = process.env.UPLOAD_DIR || '/tmp/uploads';
-process.env.SUBMISSIONS_DIR = process.env.SUBMISSIONS_DIR || '/tmp/submissions';
-process.env.NODE_ENV = process.env.NODE_ENV || 'production';
+// First: it sets what the server modules read when they load.
+require('../../../server/hosted');
 
 const express = require('express');
 const serverless = require('serverless-http');

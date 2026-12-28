@@ -113,8 +113,8 @@ function useWaypoints(slug: string) {
 
 export function TelemetryView({ trail, weather }: { trail: Trail; weather: WeatherResponse | null }) {
   const router = useRouter();
-  const pathname = usePathname();
-  const params = useSearchParams();
+  const pathname = usePathname()!;
+  const params = useSearchParams()!;
   const demo = params.get("demo") === "1";
   const setDemo = (on: boolean) => router.replace(on ? `${pathname}?demo=1` : pathname, { scroll: false });
 

@@ -4,10 +4,10 @@
  * Live trail advisories — fire, flood, landslide, volcanic activity, closures.
  *
  * These are conditions that change in the real world, distinct from a trail's
- * permanent record. The JSON file at config.advisories.path is the SOURCE OF
- * TRUTH: it is loaded into the `advisories` table on every boot, so entries
- * survive redeploys on hosting with an ephemeral disk. Update the file (and
- * redeploy) to change what hikers see.
+ * permanent record. The JSON file in the repository is the SOURCE OF TRUTH. The
+ * copy that ships with the code is loaded into the `advisories` table on every
+ * boot; the hosted site then keeps itself current without a redeploy (see
+ * live-advisories.js).
  */
 
 const fs = require('fs');
@@ -81,8 +81,11 @@ function isActive(a, now = new Date()) {
 function readFile(filePath) {
   if (!fs.existsSync(filePath)) return [];
   const raw = fs.readFileSync(filePath, 'utf-8').trim();
-  if (!raw) return [];
+  return raw ? parse(raw) : [];
+}
 
+/** Parses and validates the text of an advisories file. Throws if any part is wrong. */
+function parse(raw) {
   let parsed;
   try {
     parsed = JSON.parse(raw);
@@ -100,14 +103,17 @@ function readFile(filePath) {
   return parsed;
 }
 
-/**
- * Replaces the `advisories` table from the file. Full replace (not upsert) so
- * the deployed state always matches the file exactly, including deletions.
- * Advisories whose trail slug is unknown are skipped and reported.
- */
+/** Replaces the `advisories` table from the file. */
 function loadAdvisories(db, filePath) {
-  const items = readFile(filePath);
+  return replaceAdvisories(db, readFile(filePath));
+}
 
+/**
+ * Replaces the `advisories` table. Full replace (not upsert) so it always
+ * matches the list exactly, including deletions. Advisories whose trail slug is
+ * unknown are skipped and reported.
+ */
+function replaceAdvisories(db, items) {
   const trailId = db.prepare('SELECT id FROM trails WHERE slug = ?');
   const clear = db.prepare('DELETE FROM advisories');
   const insert = db.prepare(`
@@ -154,7 +160,9 @@ module.exports = {
   advisoryDays,
   isIsoDate,
   loadAdvisories,
+  parse,
   readFile,
+  replaceAdvisories,
   isActive,
   validate,
   TYPES,

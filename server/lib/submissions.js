@@ -1,7 +1,8 @@
 'use strict';
 
 /**
- * Where visitor submissions live: trail reports and volunteer sign-ups.
+ * Where visitor submissions live: trail reports and volunteer sign-ups. Also
+ * the last good copy of the closure notices (see live-advisories.js).
  *
  * - Production: Neon Postgres, when NETLIFY_DATABASE_URL (set by Netlify's
  *   Neon / Netlify DB extension) or DATABASE_URL is present. Unlike the
@@ -46,6 +47,12 @@ const SCHEMA = [
    )`,
   // One sign-up per address, whatever its capitalisation.
   'CREATE UNIQUE INDEX IF NOT EXISTS idx_volunteers_email ON volunteers (lower(email))',
+  // One row: advisories.json as last read from the repository.
+  `CREATE TABLE IF NOT EXISTS advisory_feed (
+     id         INTEGER PRIMARY KEY CHECK (id = 1),
+     body       TEXT NOT NULL,
+     fetched_at TIMESTAMPTZ NOT NULL
+   )`,
 ];
 
 function databaseUrl() {
@@ -68,7 +75,15 @@ function connect() {
       query = (text, params = []) => sql.query(text, params);
       kind = 'neon';
     } else {
-      const { PGlite } = require('@electric-sql/pglite');
+      let PGlite;
+      try {
+        ({ PGlite } = require('@electric-sql/pglite'));
+      } catch (err) {
+        // Left out on Vercel, so a missing setting is an error there instead of
+        // reports that vanish when the function restarts.
+        if (err.code !== 'MODULE_NOT_FOUND') throw err;
+        throw new Error('DATABASE_URL is not set: reports and sign-ups have nowhere to go');
+      }
       const pg = config.submissions.dir ? new PGlite(config.submissions.dir) : new PGlite();
       query = async (text, params = []) => (await pg.query(text, params)).rows;
       kind = 'pglite';
@@ -170,6 +185,24 @@ async function countVolunteers(statuses) {
   return rows[0].n;
 }
 
+// --- Closure notices ----------------------------------------------------------
+
+/** The stored notices file: { body, fetchedAt (ms) }, or null before the first save. */
+async function getAdvisoryFeed() {
+  const rows = await q('SELECT body, fetched_at FROM advisory_feed WHERE id = 1');
+  return rows[0] ? { body: rows[0].body, fetchedAt: new Date(rows[0].fetched_at).getTime() } : null;
+}
+
+/** Saves the notices file, unless another instance already saved a newer read. */
+async function saveAdvisoryFeed({ body, fetchedAt }) {
+  await q(
+    `INSERT INTO advisory_feed (id, body, fetched_at) VALUES (1, $1, $2::timestamptz)
+     ON CONFLICT (id) DO UPDATE SET body = excluded.body, fetched_at = excluded.fetched_at
+     WHERE advisory_feed.fetched_at < excluded.fetched_at`,
+    [body, new Date(fetchedAt).toISOString()]
+  );
+}
+
 /** Which backend is in use, for the health check. Never includes the URL. */
 async function backend() {
   return (await connect()).kind;
@@ -182,5 +215,7 @@ module.exports = {
   countReports,
   addVolunteer,
   countVolunteers,
+  getAdvisoryFeed,
+  saveAdvisoryFeed,
   backend,
 };

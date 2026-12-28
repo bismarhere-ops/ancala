@@ -28,8 +28,8 @@ const sans = localFont({
   fallback: ["system-ui", "Segoe UI", "Roboto", "Helvetica Neue", "Arial", "sans-serif"],
 });
 
-// Netlify provides URL at build time; without it link previews would point at localhost.
-const siteUrl = process.env.NEXT_PUBLIC_SITE_URL || process.env.NETLIFY_SITE_URL || process.env.URL || "http://localhost:3001";
+// The host provides its address at build time (next.config.mjs); without it link previews would point at localhost.
+const siteUrl = process.env.NEXT_PUBLIC_SITE_URL || process.env.HOSTED_SITE_URL || "http://localhost:3001";
 
 export function siteMeta(lang: Lang): Metadata {
   const t = tFor(lang);

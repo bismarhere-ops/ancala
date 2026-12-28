@@ -27,3 +27,6 @@ Thumbs.db
 
 # Netlify CLI local state (site link)
 .netlify/
+
+# Build time stamp (web/scripts/build-with-api.mjs)
+/server/data/built-at.json

@@ -18,4 +18,4 @@ export const useT = () => React.useContext(LangContext).t;
 export const useFormat = () => React.useContext(LangContext).f;
 
 /** The page's address without its language: "/trails" on both /trails and /id/trails. */
-export const usePath = () => splitLocale(usePathname()).path;
+export const usePath = () => splitLocale(usePathname()!).path;

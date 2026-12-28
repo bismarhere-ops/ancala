@@ -57,12 +57,12 @@ export function TrailDirectory(props: Props) {
 }
 
 function DirectoryAtAddress(props: Props) {
-  return <Directory {...props} params={useSearchParams()} />;
+  return <Directory {...props} params={useSearchParams()!} />;
 }
 
 function Directory({ initialTrails, regionNames, params }: Props & { params: Params }) {
   const router = useRouter();
-  const pathname = usePathname();
+  const pathname = usePathname()!;
   const lang = useLang();
   const t = useT();
   const [sim] = useOfflineSim();

@@ -11,13 +11,12 @@ import type {
 // Server-side default — reached from server components.
 // Client-side requests hit same-origin and get rewritten by next.config.mjs.
 // A host without a scheme (e.g. Render's fromService `host`) defaults to https.
-// On Netlify the API is a function on the same site, so fall back to the
-// site's own URL. NETLIFY_SITE_URL is inlined at build by next.config.mjs,
-// because Netlify's NETLIFY and URL variables may be missing at runtime.
+// On Netlify and Vercel the API is part of the same site, so fall back to the
+// site's own URL. HOSTED_SITE_URL is inlined at build by next.config.mjs,
+// because the host's own variables may be missing at runtime.
 const RAW_SERVER_BASE =
   process.env.API_BASE_URL ||
-  process.env.NETLIFY_SITE_URL ||
-  (process.env.NETLIFY && process.env.URL) ||
+  process.env.HOSTED_SITE_URL ||
   "http://localhost:3000";
 const SERVER_BASE = /^https?:\/\//.test(RAW_SERVER_BASE)
   ? RAW_SERVER_BASE

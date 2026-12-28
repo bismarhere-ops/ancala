@@ -12,6 +12,7 @@ require('./db'); // ensures schema + seed on boot
 
 const { notFound, errorHandler } = require('./middleware/error');
 const { inLanguage } = require('./lib/translate');
+const liveAdvisories = require('./lib/live-advisories');
 
 const trailsRouter     = require('./routes/trails');
 const weatherRouter    = require('./routes/weather');
@@ -53,11 +54,12 @@ app.get('/api/health', (_req, res) => {
     env: config.env,
     timestamp: new Date().toISOString(),
     version: '1.0.0',
+    notices: liveAdvisories.state(),
   });
 });
 
 // --- API routes -----------------------------------------------------------
-app.use(['/api/trails', '/api/advisories'], inLanguage);
+app.use(['/api/trails', '/api/advisories'], liveAdvisories.keepCurrent, inLanguage);
 app.use('/api/trails',     trailsRouter);
 app.use('/api/weather',    weatherRouter);
 app.use('/api/reports',    reportsRouter);

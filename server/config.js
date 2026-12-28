@@ -24,10 +24,14 @@ const config = {
       (process.env.NODE_ENV === 'test' ? null : path.resolve(ROOT, './data/submissions')),
   },
 
-  // Live trail advisories (fire, flood, closures). File is the source of truth
-  // so entries survive redeploys on ephemeral hosting.
+  // Live trail advisories (fire, flood, closures). The file is the source of
+  // truth. feedUrl is where the hosted site re-reads it, so a new closure shows
+  // without a deploy; unset (development, tests, builds) means the file only.
   advisories: {
     path: path.resolve(ROOT, process.env.ADVISORIES_PATH || './server/data/advisories.json'),
+    feedUrl: process.env.ADVISORIES_FEED_URL || null,
+    // Written by web/scripts/build-with-api.mjs: when this copy of the code was built.
+    builtAtPath: path.resolve(ROOT, './server/data/built-at.json'),
   },
 
   // Mountain "story" content (highlights, stats, packing, gallery). Static,

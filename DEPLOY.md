@@ -1,10 +1,49 @@
 # Deploying Forest Guardian to a public URL
 
-Two supported hosts, both configured in the repo:
+Three supported hosts, all configured in the repo:
 
+- **Vercel** (`web/vercel.json`): one site. The Express API runs inside the
+  Next.js site, in Singapore, next to the Neon database.
 - **Netlify** (`netlify.toml`): one site. The Next.js frontend runs on
   Netlify's Next.js runtime and the Express API runs as a Netlify Function.
 - **Render** (`render.yaml`): two services, the frontend and the API.
+
+## Vercel
+
+The free Hobby plan is for personal, non-commercial use. Ask Vercel whether a
+company's CSR site is allowed on it before moving the public address there.
+
+1. **https://vercel.com/new** → import **`bismarhere-ops/ancala`** from GitHub.
+2. **Root Directory: `web`**. Leave every other setting as it is; Vercel reads
+   `web/vercel.json`.
+3. Under Environment Variables add **`DATABASE_URL`**: the *pooled* connection
+   string from the Neon console (Connect → Connection pooling on). Mark it
+   Sensitive. Without it, reports and sign-ups fail with a clear error.
+4. **Deploy**. Then, under Settings → Git, check that the production branch is
+   `claude/forest-guardian-website-XwOXh`.
+5. Check `/api/health`: `notices.from` says `build` for the first 10 minutes,
+   then `repository` or `neon`.
+
+How it works: `web/pages/api/[...path].vercel.js` hands `/api/*` to the Express
+app (`server/vercel.js`). That file counts as a page only when `VERCEL` is set,
+so other hosts are not affected. Commits that change only closure notices or
+volcano levels are not built (`ignoreCommand`): the site reads those by itself,
+see below.
+
+Limits to know: a report's photos may weigh 4.5 MB together, so the form
+shrinks them first. Uploaded photos sit on the function's temporary disk and do
+not survive a restart, as on Netlify.
+
+When the new address works: point the old Netlify site at it, and change the
+address in the closure reminder.
+
+## Closure notices without a deploy (Vercel and Netlify)
+
+`server/lib/live-advisories.js` re-reads `server/data/advisories.json` from this
+public repository about every 5 minutes, checks it, and keeps the last good copy
+in Neon (table `advisory_feed`). A merged change shows on the site within about
+15 minutes. If the repository is ever made private this stops working, and the
+notices then change only with a deploy.
 
 ## Netlify (about 5 minutes)
 

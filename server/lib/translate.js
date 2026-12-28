@@ -36,9 +36,9 @@ function readJson(file, fallback) {
   }
 }
 
-function loadDictionary(file = FILE, advisoriesFile = config.advisories.path) {
+function loadDictionary(file = FILE, advisoriesFile = config.advisories.path, notices = readJson(advisoriesFile, [])) {
   const dict = new Map(Object.entries(readJson(file, {})));
-  for (const a of readJson(advisoriesFile, [])) {
+  for (const a of notices) {
     if (a.headline && a.headlineId) dict.set(a.headline, a.headlineId);
     if (a.detail && a.detailId) dict.set(a.detail, a.detailId);
   }
@@ -47,6 +47,11 @@ function loadDictionary(file = FILE, advisoriesFile = config.advisories.path) {
 
 let dictionary = null;
 const dict = () => (dictionary ??= loadDictionary());
+
+/** Takes the Indonesian of a newer set of notices (live-advisories.js). */
+function useNotices(notices) {
+  dictionary = loadDictionary(FILE, null, notices);
+}
 
 /** Sentences the API builds around a value from the record. */
 const BUILT = [
@@ -99,4 +104,4 @@ function inLanguage(req, res, next) {
   next();
 }
 
-module.exports = { inLanguage, localize, translate, loadDictionary, KEEP, FILE };
+module.exports = { inLanguage, localize, translate, loadDictionary, useNotices, KEEP, FILE };

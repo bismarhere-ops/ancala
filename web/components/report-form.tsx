@@ -14,6 +14,7 @@ import { Checkbox } from "@/components/ui/checkbox";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { useT } from "@/lib/i18n/client";
 import { submitReport } from "@/lib/api";
+import { MAX_PHOTOS_BYTES, shrinkPhoto } from "@/lib/shrink-photo";
 import type { Trail } from "@/lib/types";
 
 const schema = z.object({
@@ -81,7 +82,12 @@ export function ReportForm({ trails }: { trails: Trail[] }) {
         fd.append("lat", String(coords.lat));
         fd.append("lng", String(coords.lng));
       }
-      files.slice(0, 4).forEach((f) => fd.append("photos", f));
+      const photos = await Promise.all(files.slice(0, 4).map(shrinkPhoto));
+      if (photos.reduce((sum, f) => sum + f.size, 0) > MAX_PHOTOS_BYTES) {
+        toast.error(t("The photos are too large to send. Choose fewer photos and try again."));
+        return;
+      }
+      photos.forEach((f) => fd.append("photos", f));
 
       await submitReport(fd);
       toast.success(t("Report sent. Thank you for keeping the forest safer."));
