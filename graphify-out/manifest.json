@@ -12,9 +12,9 @@
     "semantic_hash": ""
   },
   ".github/workflows/sync-advisories.yml": {
-    "mtime": 1796491090.2488072,
-    "seen": 1797934708.6715097,
-    "ast_hash": "a7c1a76231c02b53e5f7edad6da5efec",
+    "mtime": 1798465944.5306857,
+    "seen": 1798465958.8748977,
+    "ast_hash": "ed6f09f8f6e09c4df4bb532d8ef9d236",
     "semantic_hash": ""
   },
   "package.json": {
@@ -1038,9 +1038,9 @@
     "semantic_hash": ""
   },
   "web/components/root-shell.tsx": {
-    "mtime": 1798186122.9664476,
-    "seen": 1798448892.80221,
-    "ast_hash": "580f5a9834892dcf47b3b2acd1024a27",
+    "mtime": 1798449078.3150804,
+    "seen": 1798465958.875025,
+    "ast_hash": "38a133db1182767f8d49e9778fdd1b09",
     "semantic_hash": ""
   },
   "web/components/site-header.module.css": {
@@ -1173,6 +1173,12 @@
     "mtime": 1798185062.6707268,
     "seen": 1798448892.8023422,
     "ast_hash": "1738a90899631a6ba5dff435d25a0627",
+    "semantic_hash": ""
+  },
+  ".github/scripts/worth-publishing.py": {
+    "mtime": 1798465944.508812,
+    "seen": 1798465958.8748896,
+    "ast_hash": "bf64b2c4f04ac04fe5f520bc8cd7f37c",
     "semantic_hash": ""
   }
 }
