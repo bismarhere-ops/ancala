@@ -106,7 +106,7 @@ export function TripPlanner() {
                     <span className="font-display text-sm font-semibold">{cp.name}</span>
                     <span className="text-xs text-muted-foreground">
                       {f.time(addMinutes(plan.start, cp.etaMin ?? 0))}
-                      {cp.etaMin != null && ` (+${f.duration(cp.etaMin)})`}
+                      {!!cp.etaMin && ` (+${f.duration(cp.etaMin)})`}
                     </span>
                   </div>
                   {cp.notes && <p className="mt-0.5 text-xs text-muted-foreground">{cp.notes}</p>}

@@ -152,5 +152,11 @@
   "Show {n} more": "Tampilkan {n} lagi",
   "Photo credits": "Kredit foto",
   "Why it is closed": "Kenapa tutup",
-  "Open topo telemetry": "Buka telemetri topo"
+  "Open topo telemetry": "Buka telemetri topo",
+  "Low risk": "Risiko rendah",
+  "Medium risk": "Risiko sedang",
+  "High risk": "Risiko tinggi",
+  "Passed": "Terlewati",
+  "Next": "Berikutnya",
+  "Ahead": "Di depan"
 }

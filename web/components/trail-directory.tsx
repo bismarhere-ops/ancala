@@ -9,6 +9,7 @@ import { STATUS_COLOR, StatusBadge } from "@/components/status-badge";
 import { TrailCard } from "@/components/trail-card";
 import { TrailRow } from "@/components/trail-row";
 import { Button } from "@/components/ui/button";
+import { bareName } from "@/lib/skyline";
 import { useFormat, useLang, useT } from "@/lib/i18n/client";
 import { fetchJsonCached, trailListUrl, useOfflineSim } from "@/lib/offline";
 import { ISLANDS, islandOf, provinceLabel, type IslandId } from "@/lib/regions";
@@ -118,7 +119,7 @@ function Directory({ initialTrails, regionNames, params }: Props & { params: Par
   // Everything except the status filter, so the status chips can show counts.
   const inScope = React.useMemo(() => {
     // Province signs and maps write "Sumatera" as often as "Sumatra".
-    const needle = q.toLowerCase().replace(/sumatera/g, "sumatra");
+    const needle = bareName(q).replace(/sumatera/g, "sumatra");
     return trails.filter(
       (x) =>
         (island === "all" || islandOf(x.region) === island) &&

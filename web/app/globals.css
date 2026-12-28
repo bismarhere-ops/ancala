@@ -112,3 +112,9 @@
   height: 100%;
   object-fit: cover;
 }
+
+/* The map credit has to stay readable on both the day and the night map. */
+.leaflet-container .leaflet-control-attribution,
+.leaflet-container .leaflet-control-attribution a {
+  color: #18211b;
+}

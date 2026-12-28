@@ -68,15 +68,19 @@ export function toPeaks(trails: Trail[], t: T, today = new Date()): Peak[] {
     .map((x) => x.peak);
 }
 
+/** "Gunung Rinjani", "Gn. Rinjani" and "Mount Rinjani" are all "rinjani". */
+export const bareName = (typed: string) =>
+  typed
+    .toLowerCase()
+    .replace(/^\s*(?:gunung|gn|gng|g|mount|mt)\b[.\s]*/, "")
+    .trim();
+
 /**
  * The mountain a person means, typed the way people type: "rinj", "Gunung
  * Rinjani", "Gn. Gede", "Gede Pangrango", "Arjuno-Welirang", "Mount Bromo".
  */
 export function findPeak<P extends Pick<Peak, "slug" | "name">>(peaks: P[], typed: string): P | undefined {
-  const q = typed
-    .toLowerCase()
-    .replace(/^\s*(?:gunung|gn|gng|g|mount|mt)\b[.\s]*/, "")
-    .trim();
+  const q = bareName(typed);
   if (!q) return undefined;
   const words = q.split(/[^a-z]+/).filter((w) => w.length > 2);
   return (
