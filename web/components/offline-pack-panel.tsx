@@ -1,26 +1,18 @@
 "use client";
 
 import * as React from "react";
-import { CheckCircle2, Download, HardDrive, Trash2, WifiOff } from "lucide-react";
+import { CheckCircle2, Download, Trash2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { Progress } from "@/components/ui/progress";
-import {
-  Dialog,
-  DialogContent,
-  DialogDescription,
-  DialogHeader,
-  DialogTitle,
-} from "@/components/ui/dialog";
-import {
-  clearPacks,
-  downloadAllPacks,
-  formatBytes,
-  useOfflineSim,
-  usePackMeta,
-} from "@/lib/offline";
+import { useFormat, useT } from "@/lib/i18n/client";
+import { clearPacks, downloadAllPacks, useOfflineSim, usePackMeta } from "@/lib/offline";
 import { cn } from "@/lib/utils";
 
+/** Saves every route for use without signal. Made for a dark ground. */
 export function OfflinePackPanel({ slugs, className }: { slugs: string[]; className?: string }) {
+  const t = useT();
+  const f = useFormat();
   const pack = usePackMeta();
   const [sim, setSim] = useOfflineSim();
   const [open, setOpen] = React.useState(false);
@@ -44,77 +36,77 @@ export function OfflinePackPanel({ slugs, className }: { slugs: string[]; classN
 
   const pct = Math.round((progress.done / progress.total) * 100);
   const incomplete = !!pack && !pack.complete;
+  const size = (n: number) => (n < 1024 * 1024 ? `${f.num(n / 1024)} KB` : `${f.num(n / 1024 / 1024, 1)} MB`);
+  const savedOn = pack ? f.date(pack.savedAt, { day: "numeric", month: "short", year: "numeric" }) : "";
 
   return (
-    <div
-      id="offline"
-      className={cn(
-        "flex scroll-mt-24 flex-col gap-3 rounded-xl border bg-card p-4 sm:flex-row sm:items-center sm:justify-between",
-        className
-      )}
-    >
-      <div className="flex items-start gap-3">
-        <div className="flex size-10 shrink-0 items-center justify-center rounded-lg bg-secondary text-primary">
-          <HardDrive className="size-5" />
-        </div>
-        <div>
-          <div className="font-semibold">Offline field packs</div>
-          <p className="text-sm text-muted-foreground">
-            {pack
-              ? pack.complete
-                ? `Saved on this device: ${pack.trails} routes, ${formatBytes(pack.bytes)} · ${new Date(pack.savedAt).toLocaleDateString()}`
-                : `Incomplete: ${pack.failed} file(s) failed on ${new Date(pack.savedAt).toLocaleDateString()}. Download again.`
-              : `Save all ${slugs.length} routes (data, offline guides and pages) for no-signal use.`}
-          </p>
-        </div>
+    <div className={cn("grid gap-x-14 gap-y-8 md:grid-cols-[minmax(0,1.2fr)_minmax(0,1fr)] md:items-end", className)}>
+      <div>
+        <h2 className="text-[34px] font-medium leading-[1.08] text-balance md:text-5xl">{t("Offline field packs")}</h2>
+        <p className="mt-4 max-w-[52ch] text-[17px] text-[#c3d1c7]" role="status">
+          {!pack
+            ? t("Save all {n} routes on this device, with their data, offline guides and pages, for use without signal.", { n: slugs.length })
+            : pack.complete
+              ? t("Saved on this device: {n} routes, {size}, on {date}.", { n: pack.trails, size: size(pack.bytes), date: savedOn })
+              : pack.failed === 1
+                ? t("Not complete: 1 file failed on {date}. Download again.", { date: savedOn })
+                : t("Not complete: {n} files failed on {date}. Download again.", { n: pack.failed, date: savedOn })}
+        </p>
       </div>
 
-      <div className="flex flex-wrap items-center gap-2">
-        <label className="inline-flex cursor-pointer items-center gap-2 rounded-md border px-3 py-1.5 text-xs font-medium">
-          <input
-            type="checkbox"
-            className="accent-[#2d5a3d]"
-            checked={sim}
-            onChange={(e) => setSim(e.target.checked)}
-          />
-          <WifiOff className="size-3.5" /> Offline simulation
-        </label>
-        {pack && (
-          <Button variant="ghost" size="sm" onClick={() => clearPacks()} aria-label="Delete offline packs">
-            <Trash2 />
+      <div>
+        <div className="flex flex-wrap gap-3">
+          <Button
+            onClick={start}
+            disabled={running || slugs.length === 0}
+            className="h-12 rounded-xl bg-sand px-6 text-base font-semibold text-deep shadow-none hover:bg-[#e0b78b]"
+          >
+            <Download aria-hidden="true" /> {pack ? t("Update packs") : t("Download all {n} packs", { n: slugs.length })}
           </Button>
-        )}
-        <Button size="sm" onClick={start} disabled={running}>
-          <Download /> {pack ? "Update packs" : `Download all ${slugs.length} packs`}
-        </Button>
+          {pack && (
+            <Button
+              variant="ghost"
+              onClick={() => clearPacks()}
+              className="h-12 rounded-xl px-4 text-base text-[#e4ebe4] hover:bg-white/10 hover:text-white"
+            >
+              <Trash2 aria-hidden="true" /> {t("Delete all packs")}
+            </Button>
+          )}
+        </div>
+        <p className="mt-3 text-[15px] text-[#c3d1c7]">{t("Each language has its own pack: this one saves the English pages.")}</p>
+        <label className="mt-2 inline-flex min-h-11 cursor-pointer items-center gap-3 text-[15px]">
+          <input type="checkbox" className="size-5 accent-sand" checked={sim} onChange={(e) => setSim(e.target.checked)} />
+          {t("Offline test: show only what is saved on this device")}
+        </label>
       </div>
 
       <Dialog open={open} onOpenChange={(o) => !running && setOpen(o)}>
-        <DialogContent className="max-w-sm">
+        <DialogContent className="max-w-[min(26rem,calc(100vw-2rem))] rounded-2xl">
           <DialogHeader>
-            <DialogTitle>
-              {running ? "Downloading field packs…" : error ? "Download stopped" : incomplete ? "Some files failed" : "Packs saved"}
+            <DialogTitle className="pr-6 text-2xl font-medium leading-tight">
+              {running ? t("Downloading field packs…") : error ? t("Download stopped") : incomplete ? t("Some files failed") : t("Packs saved")}
             </DialogTitle>
-            <DialogDescription>
-              {error ??
-                (running
-                  ? "Keep this page open. Each route's data, offline guide and pages are saved to this device."
+            <DialogDescription className="text-base">
+              {running
+                ? t("Keep this page open. Each route's data, offline guide and pages are saved to this device.")
+                : error
+                  ? t(error)
                   : incomplete
-                    ? `${pack?.failed} file(s) could not be saved. Routes may be missing offline. Try "Update packs" again with a better connection.`
-                    : "Routes are now readable with no signal. Update them before each trip for the latest conditions.")}
+                    ? pack.failed === 1
+                      ? t("1 file could not be saved, so some routes may be missing offline. Try again with a better connection.")
+                      : t("{n} files could not be saved, so some routes may be missing offline. Try again with a better connection.", { n: pack.failed })
+                    : t("You can now read the routes with no signal. Update the packs before each trip for the latest conditions.")}
             </DialogDescription>
           </DialogHeader>
-          <Progress value={pct} />
-          <div className="flex justify-between font-mono text-xs tabular-nums text-muted-foreground">
-            <span>
-              {progress.done}/{progress.total} files
-            </span>
-            <span>{formatBytes(progress.bytes)}</span>
+          <Progress value={pct} aria-label={t("Download progress")} />
+          <div className="flex justify-between gap-4 text-sm tabular-nums text-muted-foreground">
+            <span>{t("{done} of {total} files", { done: f.num(progress.done), total: f.num(progress.total) })}</span>
+            <span>{size(progress.bytes)}</span>
           </div>
-          {!running && !error && !incomplete && (
-            <div className="flex items-center gap-2 text-sm text-primary">
-              <CheckCircle2 className="size-4" /> {pack ? formatBytes(pack.bytes) : ""} stored offline
-            </div>
+          {!running && !error && !incomplete && pack && (
+            <p className="flex items-center gap-2 font-medium text-primary">
+              <CheckCircle2 className="size-5" aria-hidden="true" /> {t("{size} stored offline", { size: size(pack.bytes) })}
+            </p>
           )}
         </DialogContent>
       </Dialog>

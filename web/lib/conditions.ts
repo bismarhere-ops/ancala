@@ -64,7 +64,7 @@ export function conditionsFor(trail: Trail, today: Date = new Date()): Condition
   const p = trail.profile;
   // The rules below read English. A translated trail brings its English along.
   const en = trail.en ?? {
-    bestTimeMonths: p?.experience.bestTimeMonths ?? null,
+    bestTimeMonths: trail.bestMonths ?? p?.experience.bestTimeMonths ?? null,
     trailType: p?.route.trailType ?? [],
     criticalPoints: p?.assessment.criticalPoints ?? null,
     hazards: trail.hazards,
@@ -82,7 +82,7 @@ export function conditionsFor(trail: Trail, today: Date = new Date()): Condition
     rainy: RAINY.has(month),
     offSeason,
     // Shown to the reader, so in their language.
-    bestMonths: p?.experience.bestTimeMonths ?? best,
+    bestMonths: trail.bestMonths ?? p?.experience.bestTimeMonths ?? best,
     avoidNow: offSeason && (months.avoid.has(month) || unsafeOffSeason),
     exposed: /savan|grass|meadow|open ridge|bare|exposed|scree|sand|crater rim|treeless|alpine/i.test(terrain),
     crater: /crater|kawah|fumarol|sulfur|sulphur|belerang|volcanic gas|solfatara/i.test(risks),
@@ -97,14 +97,15 @@ const item = (
   label: string,
   id_label: string,
   urgency: PrepItem["urgency"],
-  note?: string
-): PrepItem => ({ id, label, id_label, urgency, note });
+  note?: string,
+  vars?: PrepItem["vars"]
+): PrepItem => ({ id, label, id_label, urgency, note, vars });
 
-/** Extra checklist items for this mountain in the current season. */
+/** Extra checklist items for this mountain in the current season, in English; translated where they are shown. */
 export function conditionItems(c: Conditions): PrepItem[] {
   const items: PrepItem[] = [];
   if (c.avoidNow)
-    items.push(item("ctx-offseason", "Confirmed with the basecamp that the route is open and safe this month", "Konfirmasi ke basecamp", "mandatory", `Best months: ${c.bestMonths}`));
+    items.push(item("ctx-offseason", "Confirmed with the basecamp that the route is open and safe this month", "Konfirmasi ke basecamp", "mandatory", "Best months: {months}", { months: c.bestMonths ?? "—" }));
   if (c.rainy) {
     items.push(item("ctx-lightning", "Lightning plan: start before dawn, be off the summit by midday, turn back at the first thunder", "Rencana petir: turun sebelum siang", c.exposed ? "mandatory" : "optional", c.exposed ? "Much of this route is exposed" : undefined));
     items.push(item("ctx-drybags", "Dry bags for clothes, sleeping bag and phone", "Dry bag / kantong kedap air", "mandatory"));

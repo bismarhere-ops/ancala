@@ -6,8 +6,9 @@
 [build]
   base = "web"
   # Root install provides the API's dependencies (better-sqlite3, express, …)
-  # for the function; web install + build produce the Next.js site.
-  command = "npm --prefix .. ci && npm ci && npm run build"
+  # for the function; web install + build produce the Next.js site. build:site
+  # builds the pages from this commit's own data (web/scripts/build-with-api.mjs).
+  command = "npm --prefix .. ci && npm ci && npm run build:site"
   publish = ".next"
   # Netlify's default skips a build when nothing under `base` (web/) changed.
   # The API function is built from ../server, so data-only commits (stories,

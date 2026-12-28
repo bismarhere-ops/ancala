@@ -204,10 +204,3 @@ export function liveReadout(
 
 export const fmtPace = (min: number | null) =>
   min == null || !Number.isFinite(min) ? "—" : `${Math.floor(min)}:${String(Math.round((min % 1) * 60)).padStart(2, "0")}`;
-
-export const fmtEta = (min: number | null) => {
-  if (min == null || !Number.isFinite(min)) return "—";
-  const h = Math.floor(min / 60);
-  const m = Math.round(min % 60);
-  return h ? `${h}h ${String(m).padStart(2, "0")}m` : `${m}m`;
-};

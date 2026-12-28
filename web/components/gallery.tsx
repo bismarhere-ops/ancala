@@ -2,7 +2,10 @@
 
 import * as React from "react";
 import Image from "next/image";
+import * as Dialog from "@radix-ui/react-dialog";
 import { ChevronLeft, ChevronRight, X } from "lucide-react";
+import { PhotoCredit } from "@/components/captioned-photo";
+import { useT } from "@/lib/i18n/client";
 import { cn } from "@/lib/utils";
 
 export interface GalleryPhoto {
@@ -15,54 +18,71 @@ export interface GalleryPhoto {
 /** Photos shown before the viewer is opened: one large, four small. */
 const PREVIEW = 5;
 
+/** Where each preview photo sits, by how many there are, so no row is left half empty. */
+const LAYOUT: Record<number, string[]> = {
+  1: ["col-span-2 md:col-span-4 aspect-[3/2] md:aspect-[21/9]"],
+  2: ["col-span-2 aspect-[3/2]", "col-span-2 aspect-[3/2]"],
+  3: ["col-span-2 md:row-span-2 aspect-[3/2]", "aspect-square md:col-span-2 md:aspect-auto", "aspect-square md:col-span-2 md:aspect-auto"],
+  4: ["col-span-2 md:row-span-2 aspect-[3/2]", "aspect-square", "aspect-square", "col-span-2 aspect-[2/1] md:aspect-auto"],
+  5: ["col-span-2 md:row-span-2 aspect-[3/2]", "aspect-square md:aspect-auto", "aspect-square md:aspect-auto", "aspect-square md:aspect-auto", "aspect-square md:aspect-auto"],
+};
+
 /**
  * A calm preview (five photos) that opens a full-screen viewer for the rest.
  * Arrow keys, swipe and the on-screen arrows all move between photos.
  */
 export function Gallery({ photos }: { photos: GalleryPhoto[] }) {
+  const t = useT();
   const [open, setOpen] = React.useState<number | null>(null);
+  const opener = React.useRef<HTMLButtonElement | null>(null);
   const preview = photos.slice(0, PREVIEW);
   const more = photos.length - preview.length;
 
   return (
     <>
-      <div className="grid grid-cols-2 gap-3 md:grid-cols-4">
+      <div className="grid grid-cols-2 gap-2.5 md:grid-cols-4">
         {preview.map((g, i) => {
           const last = i === preview.length - 1 && more > 0;
           return (
             <button
               key={g.src}
-              onClick={() => setOpen(i)}
-              aria-label={last ? `Show all ${photos.length} photos` : `Open photo: ${g.caption}`}
-              className={cn(
-                "group relative block overflow-hidden rounded-2xl bg-forest-800 text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
-                i === 0 ? "col-span-2 row-span-2 aspect-[4/3] md:aspect-auto md:min-h-[380px]" : "aspect-[4/3]"
-              )}
+              type="button"
+              onClick={(e) => {
+                opener.current = e.currentTarget;
+                setOpen(i);
+              }}
+              aria-label={last ? t("See all {n} photos", { n: photos.length }) : t("Open photo: {caption}", { caption: g.caption })}
+              className={cn("group relative block overflow-hidden rounded-2xl bg-forest-800 text-left", LAYOUT[preview.length][i])}
             >
               <Image
                 src={g.src}
                 alt={g.caption}
                 fill
-                sizes={i === 0 ? "(min-width: 768px) 50vw, 100vw" : "(min-width: 768px) 25vw, 50vw"}
-                className="object-cover transition-transform duration-300 group-hover:scale-105"
+                sizes={i === 0 || preview.length < 4 ? "(min-width: 768px) 50vw, 100vw" : "(min-width: 768px) 25vw, 50vw"}
+                className="object-cover motion-safe:transition-transform motion-safe:duration-700 motion-safe:group-hover:scale-105"
               />
               {i === 0 && (
-                <span className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/75 to-transparent p-4 pt-10 text-sm font-medium text-white">
+                <span className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/80 to-transparent p-4 pt-14 font-medium leading-snug text-white sm:p-5 sm:pt-16">
                   {g.caption}
-                  {g.credit && <span className="mt-0.5 block text-[11px] font-normal text-white/75">{g.credit}</span>}
+                  {g.credit && (
+                    <span className="mt-1 block text-[13px] font-normal text-white/80">
+                      <PhotoCredit credit={g.credit} />
+                    </span>
+                  )}
                 </span>
               )}
               {last && (
-                <span className="absolute inset-0 flex flex-col items-center justify-center bg-forest-900/75 text-white">
-                  <span className="font-display text-3xl font-semibold">+{more}</span>
-                  <span className="text-sm">Show all {photos.length} photos</span>
+                <span className="absolute inset-0 flex items-center justify-center bg-deep/70 p-3 text-center font-semibold text-white">
+                  {t("See all {n} photos", { n: photos.length })}
                 </span>
               )}
             </button>
           );
         })}
       </div>
-      {open != null && <Viewer photos={photos} index={open} onIndex={setOpen} onClose={() => setOpen(null)} />}
+      <Dialog.Root open={open != null} onOpenChange={(on) => !on && setOpen(null)}>
+        {open != null && <Viewer photos={photos} index={open} onIndex={setOpen} opener={opener} />}
+      </Dialog.Root>
     </>
   );
 }
@@ -71,97 +91,89 @@ function Viewer({
   photos,
   index,
   onIndex,
-  onClose,
+  opener,
 }: {
   photos: GalleryPhoto[];
   index: number;
   onIndex: (i: number) => void;
-  onClose: () => void;
+  opener: React.RefObject<HTMLButtonElement>;
 }) {
+  const t = useT();
   const g = photos[index];
-  const go = React.useCallback(
-    (d: number) => onIndex((index + d + photos.length) % photos.length),
-    [index, photos.length, onIndex]
-  );
-
-  React.useEffect(() => {
-    const onKey = (e: KeyboardEvent) => {
-      if (e.key === "Escape") onClose();
-      if (e.key === "ArrowRight") go(1);
-      if (e.key === "ArrowLeft") go(-1);
-    };
-    window.addEventListener("keydown", onKey);
-    const prev = document.body.style.overflow;
-    document.body.style.overflow = "hidden";
-    return () => {
-      window.removeEventListener("keydown", onKey);
-      document.body.style.overflow = prev;
-    };
-  }, [go, onClose]);
-
+  const go = (d: number) => onIndex((index + d + photos.length) % photos.length);
   // Swipe left/right on touch screens.
   const startX = React.useRef<number | null>(null);
 
   return (
-    <div
-      role="dialog"
-      aria-modal="true"
-      aria-label={`Photo ${index + 1} of ${photos.length}`}
-      className="fixed inset-0 z-[100] flex flex-col bg-black/95 text-white"
-      onTouchStart={(e) => (startX.current = e.touches[0].clientX)}
-      onTouchEnd={(e) => {
-        if (startX.current == null) return;
-        const dx = e.changedTouches[0].clientX - startX.current;
-        if (Math.abs(dx) > 50) go(dx < 0 ? 1 : -1);
-        startX.current = null;
-      }}
-    >
-      <div className="flex items-center justify-between px-4 py-3">
-        <span className="text-sm tabular-nums text-white/80">
-          {index + 1} / {photos.length}
-        </span>
-        <button
-          autoFocus
-          onClick={onClose}
-          aria-label="Close photo viewer"
-          className="flex size-11 items-center justify-center rounded-full bg-white/10 hover:bg-white/20"
-        >
-          <X className="size-5" />
-        </button>
-      </div>
-      <div className="relative min-h-0 flex-1">
-        <Image key={g.src} src={g.src} alt={g.caption} fill sizes="100vw" className="object-contain" priority />
-        <button
-          onClick={() => go(-1)}
-          aria-label="Previous photo"
-          className="absolute left-3 top-1/2 flex size-12 -translate-y-1/2 items-center justify-center rounded-full bg-black/50 hover:bg-black/70"
-        >
-          <ChevronLeft className="size-6" />
-        </button>
-        <button
-          onClick={() => go(1)}
-          aria-label="Next photo"
-          className="absolute right-3 top-1/2 flex size-12 -translate-y-1/2 items-center justify-center rounded-full bg-black/50 hover:bg-black/70"
-        >
-          <ChevronRight className="size-6" />
-        </button>
-      </div>
-      <div className="px-4 py-4 text-center">
-        <div className="font-medium">{g.caption}</div>
-        {g.credit && (
-          <div className="mt-1 text-xs text-white/70">
-            {g.credit}
-            {g.sourceUrl && (
-              <>
-                {" · "}
-                <a href={g.sourceUrl} target="_blank" rel="noopener noreferrer" className="underline">
-                  source
-                </a>
-              </>
-            )}
-          </div>
-        )}
-      </div>
-    </div>
+    <Dialog.Portal>
+      <Dialog.Content
+        aria-describedby={undefined}
+        className="fixed inset-0 z-[100] flex flex-col bg-[#0b120d] text-white"
+        onKeyDown={(e) => {
+          if (e.key === "ArrowRight") go(1);
+          if (e.key === "ArrowLeft") go(-1);
+        }}
+        onTouchStart={(e) => (startX.current = e.touches[0].clientX)}
+        onTouchEnd={(e) => {
+          if (startX.current == null) return;
+          const dx = e.changedTouches[0].clientX - startX.current;
+          if (Math.abs(dx) > 50) go(dx < 0 ? 1 : -1);
+          startX.current = null;
+        }}
+        onCloseAutoFocus={(e) => {
+          // Back to the photo the viewer was opened from.
+          e.preventDefault();
+          opener.current?.focus();
+        }}
+      >
+        <div className="flex items-center justify-between px-4 py-3">
+          <Dialog.Title className="font-sans text-base font-normal tabular-nums tracking-normal text-white/85">
+            {photos.length > 1 ? t("Photo {n} of {total}", { n: index + 1, total: photos.length }) : t("Photo")}
+          </Dialog.Title>
+          <Dialog.Close aria-label={t("Close the photo viewer")} className="flex size-12 items-center justify-center rounded-full bg-white/10 hover:bg-white/20">
+            <X className="size-5" aria-hidden />
+          </Dialog.Close>
+        </div>
+        <div className="relative min-h-0 flex-1">
+          <Image key={g.src} src={g.src} alt={g.caption} fill sizes="100vw" className="object-contain" priority />
+          {photos.length > 1 && (
+            <>
+              <button
+                type="button"
+                onClick={() => go(-1)}
+                aria-label={t("Previous photo")}
+                className="absolute left-3 top-1/2 flex size-12 -translate-y-1/2 items-center justify-center rounded-full bg-black/50 hover:bg-black/70"
+              >
+                <ChevronLeft className="size-6" aria-hidden />
+              </button>
+              <button
+                type="button"
+                onClick={() => go(1)}
+                aria-label={t("Next photo")}
+                className="absolute right-3 top-1/2 flex size-12 -translate-y-1/2 items-center justify-center rounded-full bg-black/50 hover:bg-black/70"
+              >
+                <ChevronRight className="size-6" aria-hidden />
+              </button>
+            </>
+          )}
+        </div>
+        <div className="px-4 py-5 text-center">
+          <p className="font-medium">{g.caption}</p>
+          {g.credit && (
+            <p className="mt-1 text-[13px] text-white/80">
+              <PhotoCredit credit={g.credit} />
+              {g.sourceUrl && (
+                <>
+                  {" · "}
+                  <a href={g.sourceUrl} target="_blank" rel="noopener noreferrer" className="underline underline-offset-4">
+                    {t("photo source")}
+                  </a>
+                </>
+              )}
+            </p>
+          )}
+        </div>
+      </Dialog.Content>
+    </Dialog.Portal>
   );
 }

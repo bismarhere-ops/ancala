@@ -1,54 +1,68 @@
+"use client";
+
 import Image from "next/image";
 import Link from "@/components/link";
-import type { Trail } from "@/lib/types";
-import { StatusBadge } from "@/components/status-badge";
 import { MountainArt } from "@/components/mountain-art";
-import { coverFor } from "@/lib/cover-photos";
-import { cn, fmtKm, fmtGain, fmtDuration } from "@/lib/utils";
+import { StatusBadge } from "@/components/status-badge";
+import { coverFocus, coverFor } from "@/lib/cover-photos";
+import { useFormat, useT } from "@/lib/i18n/client";
+import type { Trail } from "@/lib/types";
+import { cn } from "@/lib/utils";
 
-/** Distance, gain and time on one line, leaving out whatever is unknown. */
-export function statLine(trail: Pick<Trail, "distanceKm" | "elevationGainM" | "estimatedMinutes">) {
-  return [
-    trail.distanceKm ? fmtKm(trail.distanceKm) : null,
-    trail.elevationGainM ? fmtGain(trail.elevationGainM) : null,
-    trail.estimatedMinutes ? fmtDuration(trail.estimatedMinutes) : null,
-  ]
-    .filter(Boolean)
-    .join(" · ");
-}
-
-/** Compact, scannable trail entry: thumbnail, name, status and the key numbers. */
-export function TrailRow({ trail, highlighted = false }: { trail: Trail; highlighted?: boolean }) {
+/** One mountain in a list: photo, name, status, and the key numbers with whatever is unknown left out. */
+export function TrailRow({
+  trail,
+  href = `/trails/${trail.slug}`,
+  numbers = true,
+  highlighted = false,
+}: {
+  trail: Trail;
+  href?: string;
+  /** Difficulty, distance, climb and time. */
+  numbers?: boolean;
+  highlighted?: boolean;
+}) {
+  const t = useT();
+  const f = useFormat();
   const cover = coverFor(trail.slug, trail.coverImage, trail.coverCredit ?? null);
-  const stats = statLine(trail);
+  const line = [
+    trail.distanceKm && f.km(trail.distanceKm),
+    trail.elevationGainM && f.gain(trail.elevationGainM),
+    trail.estimatedMinutes && f.duration(trail.estimatedMinutes),
+  ].filter(Boolean);
+
   return (
     <Link
       id={`trail-${trail.slug}`}
-      href={`/trails/${trail.slug}`}
+      href={href}
       className={cn(
-        "flex min-w-0 scroll-mt-28 gap-3 rounded-2xl border bg-card p-2.5 transition-shadow hover:shadow-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
-        highlighted && "ring-2 ring-primary ring-offset-2"
+        "group flex min-w-0 scroll-mt-28 gap-4 rounded-xl transition-colors",
+        numbers ? "items-start" : "items-center",
+        highlighted && "bg-secondary ring-8 ring-secondary"
       )}
     >
-      <div className="relative size-[92px] shrink-0 overflow-hidden rounded-xl bg-forest-700">
+      <span className={cn("relative shrink-0 overflow-hidden rounded-xl bg-forest-700", numbers ? "size-24" : "size-[72px]")}>
         {cover ? (
-          <Image src={cover.src} alt="" fill sizes="92px" className="object-cover" />
+          <Image src={cover.src} alt="" fill sizes="96px" className="object-cover" style={coverFocus(trail.slug)} />
         ) : (
           <MountainArt slug={trail.slug} elevationGainM={trail.elevationGainM ?? 0} />
         )}
-      </div>
-      <div className="flex min-w-0 flex-1 flex-col justify-center gap-1">
-        <div className="flex items-center justify-between gap-2">
-          <span className="min-w-0 truncate font-display text-lg font-semibold leading-tight">{trail.name}</span>
-          <StatusBadge trail={trail} className="shrink-0" />
-        </div>
-        <div className="truncate text-[13px] text-muted-foreground">
-          {trail.region}
-          {trail.elevationM != null && ` · ${trail.elevationM.toLocaleString("en-US")} m`}
-          <span className="capitalize"> · {trail.difficulty}</span>
-        </div>
-        {stats && <div className="truncate text-sm tabular-nums">{stats}</div>}
-      </div>
+      </span>
+      <span className="min-w-0 flex-1 text-[15px] leading-snug">
+        <span className="block font-display text-[21px] font-medium leading-tight underline-offset-4 group-hover:underline">{trail.name}</span>
+        <StatusBadge trail={trail} className="mt-1 bg-transparent p-0" />
+        <span className="mt-0.5 block text-muted-foreground">
+          {trail.elevationM != null && `${f.height(trail.elevationM)}, `}
+          {t(trail.region)}
+          {numbers && (
+            <>
+              {" · "}
+              <span className="inline-block first-letter:uppercase">{t(trail.difficulty)}</span>
+            </>
+          )}
+        </span>
+        {numbers && line.length > 0 && <span className="mt-0.5 block tabular-nums">{line.join(" · ")}</span>}
+      </span>
     </Link>
   );
 }

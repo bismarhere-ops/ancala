@@ -1,9 +1,13 @@
+import type { Format } from "./i18n/format";
+import type { Vars } from "./i18n/translate";
+
 /**
  * Preparation checklist, adapted from the Jejak Ancala trip sheets
  * ("The Journey of Jejak Ancala": Logistik and Medik tabs for Arjuno and
  * Merbabu). Only the item lists are used: no names, prices or vendors.
  * Brand names from the sheet become generic items with the familiar local
- * name in brackets.
+ * name in brackets. Everything here is English and is translated where it is
+ * shown (lib/i18n/id/trail.json), except id_label.
  */
 
 export type Urgency = "mandatory" | "optional";
@@ -11,11 +15,13 @@ export type Urgency = "mandatory" | "optional";
 export interface PrepItem {
   id: string;
   label: string;
-  /** Indonesian name as used in the trip sheets. */
+  /** Indonesian name as used in the trip sheets: the small second line on the English site. */
   id_label?: string;
   qty?: string;
   urgency: Urgency;
   note?: string;
+  /** What fills the {placeholders} in the note. */
+  vars?: Vars;
 }
 
 export interface PrepSection {
@@ -152,3 +158,21 @@ export const PREP_SECTIONS: PrepSection[] = [
 ];
 
 export const ALL_PREP_ITEMS = PREP_SECTIONS.flatMap((s) => s.items);
+
+/**
+ * Puts the unit after the figure a source note starts with: "500+ (fly to
+ * Lombok)" with "{n} km" becomes "500+ km (fly to Lombok)", and "1.5-2" with
+ * "{n} L" becomes "1.5–2 L" (or "1,5–2 L"). A note that doesn't start with a
+ * figure stays as it was written.
+ */
+export function withUnit(f: Format, note: string, unit: string) {
+  return note.replace(/^~?\d[\d.,]*(?:\s*[-–]\s*\d[\d.,]*)?\+?/, (figure) =>
+    unit.replace(
+      "{n}",
+      figure
+        .replace(/\s*-\s*/, "–")
+        // Only plain figures; "1.500" is already written the Indonesian way.
+        .replace(/\d[\d.,]*/g, (n) => (/^\d+(\.\d{1,2})?$/.test(n) ? f.num(Number(n), 2) : n))
+    )
+  );
+}

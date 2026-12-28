@@ -1,51 +1,30 @@
-import { OctagonAlert, TriangleAlert } from "lucide-react";
-import type { AccessStatus } from "@/lib/types";
+"use client";
+
+import { Notice } from "@/components/advisory-banner";
 import { ACCESS_COPY } from "@/lib/access";
+import { useT } from "@/lib/i18n/client";
+import type { AccessStatus } from "@/lib/types";
+
+/** Every volcano's current level, from PVMBG itself. */
+const VOLCANO_LEVELS = "https://magma.esdm.go.id/v1/gunung-api/tingkat-aktivitas";
 
 /**
- * Surfaced above the fold on trail pages. `open` renders nothing so the
- * banner never becomes visual noise a hiker learns to skip.
+ * What the permanent access record asks of a hiker. `open` renders nothing so
+ * the banner never becomes visual noise a hiker learns to skip.
  */
 export function AccessBanner({ status }: { status: AccessStatus | null }) {
+  const t = useT();
   if (!status || status === "open") return null;
 
   const { title, body } = ACCESS_COPY[status];
-  const closed = status === "closed";
-  const Icon = closed ? OctagonAlert : TriangleAlert;
-
   return (
-    <div
-      role="alert"
-      className={
-        closed
-          ? "rounded-xl border border-red-300 bg-red-50 p-4 text-red-900"
-          : "rounded-xl border border-amber-300 bg-amber-50 p-4 text-amber-900"
-      }
-    >
-      <div className="flex items-start gap-3">
-        <Icon className="mt-0.5 size-5 shrink-0" />
-        <div>
-          <div className="font-display text-sm font-semibold">{title}</div>
-          <p className="mt-1 text-sm opacity-90">{body}</p>
-        </div>
-      </div>
-    </div>
-  );
-}
-
-/** Compact form for cards and list rows. */
-export function AccessBadge({ status }: { status: AccessStatus | null }) {
-  if (!status || status === "open") return null;
-  const closed = status === "closed";
-  return (
-    <span
-      className={
-        closed
-          ? "rounded-full bg-red-600 px-2 py-0.5 text-[11px] font-semibold uppercase tracking-wider text-white"
-          : "rounded-full bg-amber-500 px-2 py-0.5 text-[11px] font-semibold uppercase tracking-wider text-amber-950"
-      }
-    >
-      {ACCESS_COPY[status].badge}
-    </span>
+    <Notice role="alert" tone={status === "closed" ? "closed" : "check"} title={t(title)}>
+      <p>{t(body)}</p>
+      {status === "conditional" && (
+        <a href={VOLCANO_LEVELS} target="_blank" rel="noopener noreferrer" className="inline-flex min-h-11 items-center font-semibold underline underline-offset-4">
+          {t("See today's level on MAGMA Indonesia")}
+        </a>
+      )}
+    </Notice>
   );
 }

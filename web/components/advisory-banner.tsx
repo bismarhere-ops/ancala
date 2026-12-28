@@ -1,151 +1,138 @@
-import {
-  AlertTriangle,
-  Ban,
-  CloudRain,
-  Flame,
-  Mountain,
-  Waves,
-} from "lucide-react";
+"use client";
+
+import * as React from "react";
+import { STALE_AFTER_DAYS, daysBetween, jakartaDay } from "@/lib/access";
+import { useFormat, useT } from "@/lib/i18n/client";
+import type { TrailStatus } from "@/lib/trail-status";
 import type { Advisory, AdvisorySeverity, AdvisoryType } from "@/lib/types";
+import { cn } from "@/lib/utils";
 
-const TYPE_ICON: Record<AdvisoryType, React.ComponentType<{ className?: string }>> = {
-  fire: Flame,
-  flood: Waves,
-  landslide: Mountain,
-  volcanic: Flame,
-  weather: CloudRain,
-  earthquake: AlertTriangle,
-  closure: Ban,
-  other: AlertTriangle,
+const TYPE_LABEL: Record<AdvisoryType, string> = {
+  fire: "Fire",
+  flood: "Flood",
+  landslide: "Landslide",
+  volcanic: "Volcano",
+  weather: "Weather",
+  earthquake: "Earthquake",
+  closure: "Access",
+  other: "Other",
 };
 
-// Each severity carries its own colour token set, defined here once.
-const SEVERITY_STYLE: Record<
-  AdvisorySeverity,
-  { box: string; icon: string; label: string }
-> = {
-  danger: {
-    box: "border-red-300 bg-red-50 text-red-900",
-    icon: "text-red-600",
-    label: "Danger",
-  },
-  warning: {
-    box: "border-amber-300 bg-amber-50 text-amber-900",
-    icon: "text-amber-600",
-    label: "Warning",
-  },
-  info: {
-    box: "border-blue-300 bg-blue-50 text-blue-900",
-    icon: "text-blue-600",
-    label: "Notice",
-  },
+const SEVERITY: Record<AdvisorySeverity, { label: string; tone: TrailStatus }> = {
+  danger: { label: "Danger", tone: "closed" },
+  warning: { label: "Warning", tone: "warning" },
+  info: { label: "Notice", tone: "open" },
 };
 
-const DAY_MS = 86_400_000;
-/** A closure not re-confirmed for this long is flagged so hikers double-check. */
-export const STALE_AFTER_DAYS = 14;
+/** Red only for closures, amber for warnings, blue for "check the volcano level", green when there is nothing to stop you. */
+const GROUND: Record<TrailStatus, string> = {
+  closed: "bg-destructive/[0.13]",
+  warning: "bg-[#b9803a]/[0.16]",
+  check: "bg-[#4f7fa8]/[0.16]",
+  open: "bg-[#6a9a78]/[0.18]",
+};
 
-/** "2026-08-26" -> "26 Aug 2026". Parsed as a plain date, so no timezone drift. */
-export function fmtDay(iso: string) {
-  const [y, m, d] = iso.split("-").map(Number);
-  return new Date(Date.UTC(y, m - 1, d)).toLocaleDateString("en-GB", {
-    day: "numeric",
-    month: "short",
-    year: "numeric",
-    timeZone: "UTC",
-  });
+/** A tinted block for what a hiker has to know before anything else on the page. */
+export function Notice({
+  tone,
+  title,
+  className,
+  children,
+  ...rest
+}: { tone: TrailStatus; title: string } & Omit<React.HTMLAttributes<HTMLElement>, "title">) {
+  return (
+    <section className={cn("rounded-2xl p-5 sm:px-6", GROUND[tone], className)} {...rest}>
+      <h2 className="text-[23px] font-medium leading-tight">{title}</h2>
+      <div className="mt-2 space-y-2">{children}</div>
+    </section>
+  );
 }
 
-/** Whole days since an ISO day, counted on the Jakarta calendar. */
-export function daysSince(iso: string, now = new Date()) {
-  const today = now.toLocaleDateString("en-CA", { timeZone: "Asia/Jakarta" });
-  return Math.max(0, Math.round((Date.parse(`${today}T00:00:00Z`) - Date.parse(`${iso}T00:00:00Z`)) / DAY_MS));
+/**
+ * Today in Jakarta. It starts from the day the page was made and then follows
+ * the clock, so a page saved for offline use still counts the days correctly.
+ */
+function useToday(madeOn?: string) {
+  const [day, setDay] = React.useState(() => madeOn ?? jakartaDay());
+  React.useEffect(() => setDay(jakartaDay()), []);
+  return day;
 }
 
-function dateRange(a: Advisory) {
-  if (!a.effectiveFrom && !a.effectiveUntil) return null;
-  if (a.effectiveFrom && a.effectiveUntil) return `${fmtDay(a.effectiveFrom)} to ${fmtDay(a.effectiveUntil)}`;
-  return a.effectiveFrom ? `since ${fmtDay(a.effectiveFrom)}` : `until ${fmtDay(a.effectiveUntil!)}`;
-}
-
-function sourceLabel(source: string) {
-  try {
-    return new URL(source).hostname.replace(/^www\./, "");
-  } catch {
-    return source;
-  }
-}
-
-/** Full advisory cards — used on trail detail and inside the planner. */
-export function AdvisoryBanner({ advisories }: { advisories: Advisory[] }) {
-  if (!advisories || advisories.length === 0) return null;
+/** What a notice says below its headline: the detail, its dates and where it comes from. */
+function AdvisoryText({ advisory: a, today }: { advisory: Advisory; today: string }) {
+  const t = useT();
+  const f = useFormat();
+  const day = (iso: string) => f.date(iso, { day: "numeric", month: "short", year: "numeric" });
+  const age = a.checkedAt ? daysBetween(a.checkedAt, today) : null;
+  const site = a.source?.match(/^https?:\/\/(?:www\.)?([^/]+)/)?.[1];
 
   return (
+    <>
+      {a.detail && <p>{a.detail}</p>}
+      {age != null && age > STALE_AFTER_DAYS && a.severity !== "info" && (
+        <p className="font-semibold">
+          {t("Not re-checked for over {n} days. Confirm with the park office or basecamp before you travel.", { n: STALE_AFTER_DAYS })}
+        </p>
+      )}
+      <p className="flex flex-wrap gap-x-5 gap-y-1 text-[15px] text-foreground/75">
+        <span>
+          {t(SEVERITY[a.severity].label)}: {t(TYPE_LABEL[a.type] ?? "Other").toLowerCase()}
+        </span>
+        {a.effectiveFrom && a.effectiveUntil ? (
+          <span>{t("From {from} to {to}", { from: day(a.effectiveFrom), to: day(a.effectiveUntil) })}</span>
+        ) : a.effectiveFrom ? (
+          <span>{t("Since {date}", { date: day(a.effectiveFrom) })}</span>
+        ) : (
+          a.effectiveUntil && <span>{t("Until {date}", { date: day(a.effectiveUntil) })}</span>
+        )}
+        {a.checkedAt && age != null && (
+          <span>
+            {age === 0
+              ? t("Last checked {date}, today", { date: day(a.checkedAt) })
+              : age === 1
+                ? t("Last checked {date}, yesterday", { date: day(a.checkedAt) })
+                : t("Last checked {date}, {n} days ago", { date: day(a.checkedAt), n: f.num(age) })}
+          </span>
+        )}
+        {a.source &&
+          (site ? (
+            <a href={a.source} target="_blank" rel="noopener noreferrer" className="underline underline-offset-4 hover:text-foreground">
+              {t("Source: {name}", { name: site })}
+            </a>
+          ) : (
+            <span>{t("Source: {name}", { name: a.source })}</span>
+          ))}
+      </p>
+    </>
+  );
+}
+
+/** Live notices, one block each and coloured by how serious they are. Used inside the planner. */
+export function AdvisoryBanner({ advisories }: { advisories: Advisory[] }) {
+  const today = useToday();
+  if (!advisories || advisories.length === 0) return null;
+  return (
     <div className="space-y-3" role="alert">
-      {advisories.map((a) => {
-        const style = SEVERITY_STYLE[a.severity];
-        const Icon = TYPE_ICON[a.type] ?? AlertTriangle;
-        const range = dateRange(a);
-        const age = a.checkedAt ? daysSince(a.checkedAt) : null;
-        const stale = age != null && age > STALE_AFTER_DAYS && a.severity !== "info";
-        const isLink = !!a.source && /^https?:\/\//.test(a.source);
-        return (
-          <div key={a.id} className={`rounded-xl border p-4 ${style.box}`}>
-            <div className="flex items-start gap-3">
-              <Icon className={`mt-0.5 size-5 shrink-0 ${style.icon}`} />
-              <div className="min-w-0 flex-1">
-                <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
-                  <span className="text-[11px] font-semibold uppercase tracking-wider">
-                    {style.label} · {a.type}
-                  </span>
-                  {range && <span className="text-xs opacity-80">{range}</span>}
-                </div>
-                <div className="mt-0.5 font-display text-base font-semibold">{a.headline}</div>
-                {a.detail && <p className="mt-1 text-sm opacity-90">{a.detail}</p>}
-                <p className="mt-2 flex flex-wrap gap-x-3 gap-y-1 text-xs opacity-80">
-                  {a.checkedAt && (
-                    <span>
-                      Last checked {fmtDay(a.checkedAt)}
-                      {age != null && age > 0 ? ` · ${age} day${age === 1 ? "" : "s"} ago` : " · today"}
-                    </span>
-                  )}
-                  {a.source &&
-                    (isLink ? (
-                      <a href={a.source} target="_blank" rel="noopener noreferrer" className="underline">
-                        Source: {sourceLabel(a.source)}
-                      </a>
-                    ) : (
-                      <span>Source: {a.source}</span>
-                    ))}
-                </p>
-                {stale && (
-                  <p className="mt-2 rounded-lg bg-white/70 px-3 py-2 text-sm font-medium text-amber-900 ring-1 ring-amber-300">
-                    Not re-checked for over {STALE_AFTER_DAYS} days. Confirm with the park office or basecamp before
-                    you travel.
-                  </p>
-                )}
-              </div>
-            </div>
-          </div>
-        );
-      })}
+      {advisories.map((a) => (
+        <Notice key={a.id} tone={SEVERITY[a.severity].tone} title={a.headline}>
+          <AdvisoryText advisory={a} today={today} />
+        </Notice>
+      ))}
     </div>
   );
 }
 
-/** Compact corner badge for trail cards. Renders nothing when no advisory. */
-export function AdvisoryBadge({ level }: { level: AdvisorySeverity | null }) {
-  if (!level || level === "info") return null;
-  const danger = level === "danger";
+/** Live notices inside a block that already carries the mountain's status. */
+export function AdvisoryList({ advisories, madeOn }: { advisories: Advisory[]; madeOn: string }) {
+  const today = useToday(madeOn);
   return (
-    <span
-      className={
-        danger
-          ? "rounded-full bg-red-600 px-2 py-0.5 text-[11px] font-semibold uppercase tracking-wider text-white"
-          : "rounded-full bg-amber-500 px-2 py-0.5 text-[11px] font-semibold uppercase tracking-wider text-amber-950"
-      }
-    >
-      {danger ? "Alert" : "Advisory"}
-    </span>
+    <ul className="divide-y divide-foreground/15">
+      {advisories.map((a) => (
+        <li key={a.id} className="space-y-1.5 py-4 first:pt-1 last:pb-0">
+          <h3 className="font-sans text-lg font-semibold leading-snug tracking-normal">{a.headline}</h3>
+          <AdvisoryText advisory={a} today={today} />
+        </li>
+      ))}
+    </ul>
   );
 }
