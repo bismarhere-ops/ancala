@@ -10,6 +10,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Checkbox } from "@/components/ui/checkbox";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import { useT } from "@/lib/i18n/client";
 import { registerVolunteer } from "@/lib/api";
 
 const INTERESTS = [
@@ -39,6 +40,7 @@ const schema = z.object({
 type FormValues = z.infer<typeof schema>;
 
 export function VolunteerForm() {
+  const t = useT();
   const { register, handleSubmit, control, reset, formState } = useForm<FormValues>({
     resolver: zodResolver(schema),
     defaultValues: { interests: [] },
@@ -55,11 +57,10 @@ export function VolunteerForm() {
         region: values.region,
         interests: values.interests as Array<"planting" | "cleanup" | "bootcamp" | "mentor">,
       });
-      toast.success("Welcome, Guardian. Our team will reach out within 48 hours.");
+      toast.success(t("Welcome, Guardian. Our team will reach out within 48 hours."));
       reset();
     } catch (err) {
-      const msg = err instanceof Error ? err.message : "Something went wrong.";
-      toast.error(msg);
+      toast.error(navigator.onLine === false ? t("No signal. Try again when you are back in range.") : t(err instanceof Error ? err.message : "Something went wrong."));
     } finally {
       setSubmitting(false);
     }
@@ -69,36 +70,36 @@ export function VolunteerForm() {
     <form onSubmit={handleSubmit(onSubmit)} className="space-y-4">
       <div className="grid gap-4 sm:grid-cols-2">
         <div className="space-y-1.5">
-          <Label htmlFor="name">Full name</Label>
+          <Label htmlFor="name">{t("Full name")}</Label>
           <Input id="name" {...register("name")} />
           {formState.errors.name && (
-            <p className="text-xs text-destructive">{formState.errors.name.message}</p>
+            <p className="text-xs text-destructive">{t(formState.errors.name.message ?? "")}</p>
           )}
         </div>
         <div className="space-y-1.5">
-          <Label htmlFor="email">Email</Label>
+          <Label htmlFor="email">{t("Email")}</Label>
           <Input id="email" type="email" {...register("email")} />
           {formState.errors.email && (
-            <p className="text-xs text-destructive">{formState.errors.email.message}</p>
+            <p className="text-xs text-destructive">{t(formState.errors.email.message ?? "")}</p>
           )}
         </div>
         <div className="space-y-1.5">
-          <Label htmlFor="phone">Mobile</Label>
+          <Label htmlFor="phone">{t("Mobile")}</Label>
           <Input id="phone" type="tel" {...register("phone")} />
         </div>
         <div className="space-y-1.5">
-          <Label htmlFor="region">Region</Label>
+          <Label htmlFor="region">{t("Region")}</Label>
           <Controller
             control={control}
             name="region"
             render={({ field }) => (
               <Select value={field.value} onValueChange={field.onChange}>
                 <SelectTrigger id="region">
-                  <SelectValue placeholder="Choose a region" />
+                  <SelectValue placeholder={t("Choose a region")} />
                 </SelectTrigger>
                 <SelectContent>
                   {REGIONS.map((r) => (
-                    <SelectItem key={r} value={r}>{r}</SelectItem>
+                    <SelectItem key={r} value={r}>{t(r)}</SelectItem>
                   ))}
                 </SelectContent>
               </Select>
@@ -108,12 +109,12 @@ export function VolunteerForm() {
       </div>
 
       <fieldset>
-        <legend className="mb-2 text-sm font-medium">I&rsquo;m interested in</legend>
+        <legend className="mb-2 text-sm font-medium">{t("I’m interested in")}</legend>
         <Controller
           control={control}
           name="interests"
           render={({ field }) => (
-            <div className="grid grid-cols-2 gap-2">
+            <div className="grid gap-2 sm:grid-cols-2">
               {INTERESTS.map((i) => {
                 const checked = field.value.includes(i.id);
                 return (
@@ -129,7 +130,7 @@ export function VolunteerForm() {
                         field.onChange(Array.from(next));
                       }}
                     />
-                    {i.label}
+                    {t(i.label)}
                   </label>
                 );
               })}
@@ -139,7 +140,7 @@ export function VolunteerForm() {
       </fieldset>
 
       <Button type="submit" disabled={submitting} className="w-full sm:w-auto">
-        {submitting ? "Submitting…" : "Register as Guardian"}
+        {t(submitting ? "Sending…" : "Register as Guardian")}
       </Button>
     </form>
   );

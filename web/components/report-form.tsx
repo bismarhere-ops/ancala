@@ -12,11 +12,12 @@ import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { Checkbox } from "@/components/ui/checkbox";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import { useT } from "@/lib/i18n/client";
 import { submitReport } from "@/lib/api";
 import type { Trail } from "@/lib/types";
 
 const schema = z.object({
-  type: z.string().min(2, "Pick a report type"),
+  type: z.string({ required_error: "Pick a report type" }).min(2, "Pick a report type"),
   trailSlug: z.string().optional(),
   description: z.string().max(2000).optional(),
   severity: z.enum(["low", "medium", "high"]).default("medium"),
@@ -37,6 +38,7 @@ const TYPES = [
 ];
 
 export function ReportForm({ trails }: { trails: Trail[] }) {
+  const t = useT();
   const { control, register, handleSubmit, formState, watch, reset } = useForm<FormValues>({
     resolver: zodResolver(schema),
     defaultValues: { severity: "medium", anonymous: false },
@@ -49,15 +51,15 @@ export function ReportForm({ trails }: { trails: Trail[] }) {
 
   function useMyLocation() {
     if (!("geolocation" in navigator)) {
-      toast.error("Geolocation not available on this device.");
+      toast.error(t("Geolocation not available on this device."));
       return;
     }
     navigator.geolocation.getCurrentPosition(
       (pos) => {
         setCoords({ lat: pos.coords.latitude, lng: pos.coords.longitude });
-        toast.success("Location captured.");
+        toast.success(t("Location captured."));
       },
-      () => toast.error("Couldn't read your location."),
+      () => toast.error(t("Couldn't read your location.")),
       { enableHighAccuracy: true, timeout: 8000 }
     );
   }
@@ -82,13 +84,12 @@ export function ReportForm({ trails }: { trails: Trail[] }) {
       files.slice(0, 4).forEach((f) => fd.append("photos", f));
 
       await submitReport(fd);
-      toast.success("Report submitted — thank you for keeping the forest safer.");
+      toast.success(t("Report sent. Thank you for keeping the forest safer."));
       reset();
       setFiles([]);
       setCoords(null);
     } catch (err) {
-      const msg = err instanceof Error ? err.message : "Something went wrong.";
-      toast.error(msg);
+      toast.error(navigator.onLine === false ? t("No signal. Your report is still in the form: send it when you are back in range.") : t(err instanceof Error ? err.message : "Something went wrong."));
     } finally {
       setSubmitting(false);
     }
@@ -97,43 +98,43 @@ export function ReportForm({ trails }: { trails: Trail[] }) {
   return (
     <form onSubmit={handleSubmit(onSubmit)} className="space-y-4">
       <div className="space-y-1.5">
-        <Label htmlFor="type">Type</Label>
+        <Label htmlFor="type">{t("Type")}</Label>
         <Controller
           control={control}
           name="type"
           render={({ field }) => (
             <Select value={field.value} onValueChange={field.onChange}>
               <SelectTrigger id="type">
-                <SelectValue placeholder="Select a type" />
+                <SelectValue placeholder={t("Select a type")} />
               </SelectTrigger>
               <SelectContent>
-                {TYPES.map((t) => (
-                  <SelectItem key={t} value={t}>{t}</SelectItem>
+                {TYPES.map((x) => (
+                  <SelectItem key={x} value={x}>{t(x)}</SelectItem>
                 ))}
               </SelectContent>
             </Select>
           )}
         />
         {formState.errors.type && (
-          <p className="text-xs text-destructive">{formState.errors.type.message}</p>
+          <p className="text-xs text-destructive">{t(formState.errors.type.message ?? "Pick a report type")}</p>
         )}
       </div>
 
       <div className="space-y-1.5">
-        <Label htmlFor="trail">Trail</Label>
+        <Label htmlFor="trail">{t("Trail")}</Label>
         <Controller
           control={control}
           name="trailSlug"
           render={({ field }) => (
             <Select value={field.value ?? "none"} onValueChange={field.onChange}>
               <SelectTrigger id="trail">
-                <SelectValue placeholder="Choose a trail" />
+                <SelectValue placeholder={t("Choose a trail")} />
               </SelectTrigger>
               <SelectContent>
-                <SelectItem value="none">Not specific to one trail</SelectItem>
-                {trails.map((t) => (
-                  <SelectItem key={t.slug} value={t.slug}>
-                    {t.name} · {t.region}
+                <SelectItem value="none">{t("Not specific to one trail")}</SelectItem>
+                {trails.map((x) => (
+                  <SelectItem key={x.slug} value={x.slug}>
+                    {x.name}, {t(x.region)}
                   </SelectItem>
                 ))}
               </SelectContent>
@@ -143,7 +144,7 @@ export function ReportForm({ trails }: { trails: Trail[] }) {
       </div>
 
       <div className="space-y-1.5">
-        <Label htmlFor="severity">Severity</Label>
+        <Label htmlFor="severity">{t("Severity")}</Label>
         <Controller
           control={control}
           name="severity"
@@ -153,9 +154,9 @@ export function ReportForm({ trails }: { trails: Trail[] }) {
                 <SelectValue />
               </SelectTrigger>
               <SelectContent>
-                <SelectItem value="low">Low</SelectItem>
-                <SelectItem value="medium">Medium</SelectItem>
-                <SelectItem value="high">High — needs urgent attention</SelectItem>
+                <SelectItem value="low">{t("Low")}</SelectItem>
+                <SelectItem value="medium">{t("Medium")}</SelectItem>
+                <SelectItem value="high">{t("High — needs urgent attention")}</SelectItem>
               </SelectContent>
             </Select>
           )}
@@ -163,24 +164,24 @@ export function ReportForm({ trails }: { trails: Trail[] }) {
       </div>
 
       <div className="space-y-1.5">
-        <Label htmlFor="description">Description</Label>
+        <Label htmlFor="description">{t("Description")}</Label>
         <Textarea
           id="description"
-          placeholder="Describe the issue, location markers, severity…"
+          placeholder={t("Describe the issue, location markers, severity…")}
           rows={4}
           {...register("description")}
         />
       </div>
 
       <div className="space-y-1.5">
-        <Label htmlFor="photos">Photos (up to 4)</Label>
+        <Label htmlFor="photos">{t("Photos (up to 4)")}</Label>
         <label
           htmlFor="photos"
           className="flex cursor-pointer items-center gap-2 rounded-md border border-dashed bg-background px-3 py-3 text-sm text-muted-foreground hover:bg-secondary/40"
         >
           <Upload className="size-4" />
           <span className="flex-1">
-            {files.length > 0 ? `${files.length} file(s) selected` : "Tap to choose images"}
+            {files.length > 0 ? t("{n} photo(s) chosen", { n: files.length }) : t("Tap to choose photos")}
           </span>
         </label>
         <input
@@ -204,35 +205,35 @@ export function ReportForm({ trails }: { trails: Trail[] }) {
                 checked={field.value}
                 onCheckedChange={(v) => field.onChange(Boolean(v))}
               />
-              Submit anonymously
+              {t("Submit anonymously")}
             </label>
           )}
         />
         <Button type="button" variant="outline" size="sm" onClick={useMyLocation}>
-          <MapPin /> Use my location
+          <MapPin /> {t("Use my location")}
         </Button>
         <span className="text-xs text-muted-foreground">
           {coords
-            ? `Location: ${coords.lat.toFixed(4)}, ${coords.lng.toFixed(4)}`
-            : "Location: not set"}
+            ? t("Location: {place}", { place: `${coords.lat.toFixed(4)}, ${coords.lng.toFixed(4)}` })
+            : t("Location: not set")}
         </span>
       </div>
 
       {!anonymous && (
         <div className="grid gap-4 sm:grid-cols-2">
           <div className="space-y-1.5">
-            <Label htmlFor="reporterName">Name</Label>
+            <Label htmlFor="reporterName">{t("Name")}</Label>
             <Input id="reporterName" {...register("reporterName")} />
           </div>
           <div className="space-y-1.5">
-            <Label htmlFor="reporterEmail">Email</Label>
+            <Label htmlFor="reporterEmail">{t("Email")}</Label>
             <Input id="reporterEmail" type="email" {...register("reporterEmail")} />
           </div>
         </div>
       )}
 
       <Button type="submit" disabled={submitting} className="w-full sm:w-auto">
-        {submitting ? "Submitting…" : "Submit report"}
+        {t(submitting ? "Sending…" : "Send report")}
       </Button>
     </form>
   );

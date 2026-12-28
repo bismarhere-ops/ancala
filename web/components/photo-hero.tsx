@@ -1,5 +1,6 @@
 import Image from "next/image";
 import type { ReactNode } from "react";
+import { Ridge } from "@/components/ridge";
 import { cn } from "@/lib/utils";
 
 /**
@@ -37,18 +38,17 @@ export function PhotoHero({
       />
       <div className="absolute inset-0 -z-10 bg-gradient-to-r from-black/75 via-black/45 to-black/10" />
       <div className="absolute inset-x-0 bottom-0 -z-10 h-1/3 bg-gradient-to-t from-black/50 to-transparent" />
-      <div className="container flex min-h-[340px] flex-col justify-end py-12 md:min-h-[440px] md:py-16">
+      <div className="container flex min-h-[340px] flex-col justify-end pb-[calc(max(72px,8.34vw)+20px)] pt-16 md:min-h-[520px]">
         {eyebrow && (
-          <div className="mb-3 text-xs font-semibold uppercase tracking-[0.18em] text-amber-300">{eyebrow}</div>
+          <div className="mb-3 text-base font-medium text-sand">{eyebrow}</div>
         )}
-        <h1 className="max-w-3xl font-display text-4xl font-semibold leading-[1.05] tracking-tight text-balance drop-shadow md:text-6xl">
+        <h1 className="max-w-3xl font-display text-[2.6rem] font-medium leading-[1.05] text-balance md:text-7xl">
           {title}
         </h1>
-        {children && <div className="mt-4 max-w-2xl text-white/85">{children}</div>}
+        {children && <div className="mt-5 max-w-2xl text-lg text-white/90">{children}</div>}
       </div>
-      {credit && (
-        <span className="absolute bottom-2 right-3 max-w-[60%] truncate text-[10px] text-white/60">{credit}</span>
-      )}
+      {credit && <div className="container absolute inset-x-0 bottom-[calc(max(72px,8.34vw)-4px)] text-[13px] text-white/75">{credit}</div>}
+      <Ridge shape="b" to="hsl(var(--background))" className="absolute inset-x-0 bottom-0" />
     </section>
   );
 }

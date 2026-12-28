@@ -8,7 +8,7 @@ import { PhotoHero } from "@/components/photo-hero";
 import { listAllTrails } from "@/lib/api";
 import { fallback } from "@/lib/server-fallback";
 import type { Lang } from "@/lib/i18n/config";
-import { getFormat, getT, setLang, tFor } from "@/lib/i18n/server";
+import { getT, setLang, tFor } from "@/lib/i18n/server";
 
 export function pageMeta(lang: Lang): Metadata {
   const t = tFor(lang);
@@ -22,7 +22,6 @@ export function pageMeta(lang: Lang): Metadata {
 export default async function DashboardPage({ lang }: { lang: Lang }) {
   setLang(lang);
   const t = getT();
-  const f = getFormat();
   // The planner needs every trail, not the first page of them.
   const trails = await listAllTrails({ sort: "popular" }, lang).catch(fallback([], "trails"));
 
@@ -30,12 +29,12 @@ export default async function DashboardPage({ lang }: { lang: Lang }) {
     <>
       <PhotoHero
         src="/mountains/semeru/img-20180827-063919.jpg"
-        credit="Photo: Jejak Ancala · above the clouds on Semeru"
+        credit={t("Photo: Jejak Ancala · above the clouds on Semeru")}
         position="center 55%"
-        eyebrow="Hiker Dashboard"
-        title="Plan. Pack. Move with confidence."
+        eyebrow={t("Hiker Dashboard")}
+        title={t("Plan. Pack. Move with confidence.")}
       >
-        Checklists, timelines and emergency info — saved on your device and ready for offline hikes.
+        {t("Checklists, timelines and emergency info, saved on your device and ready for hikes without signal.")}
       </PhotoHero>
 
       <section className="container py-10">

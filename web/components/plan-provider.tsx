@@ -3,6 +3,7 @@
 import * as React from "react";
 import type { Trail } from "@/lib/types";
 import { isPlannable } from "@/lib/access";
+import { useLang } from "@/lib/i18n/client";
 import { useLocalStorageState } from "@/lib/use-local-storage";
 
 export type Plan = {
@@ -20,6 +21,7 @@ const STORAGE_KEY = "fg.plan.v1";
  * timeline and the emergency card can never show a local rescue contact.
  */
 function useTrailDetail(slug: string) {
+  const lang = useLang();
   const [detail, setDetail] = React.useState<Trail | null>(null);
 
   React.useEffect(() => {
@@ -28,7 +30,7 @@ function useTrailDetail(slug: string) {
       return;
     }
     let cancelled = false;
-    fetch(`/api/trails/${encodeURIComponent(slug)}`)
+    fetch(`/api/trails/${encodeURIComponent(slug)}${lang === "en" ? "" : `?lang=${lang}`}`)
       .then((r) => (r.ok ? r.json() : null))
       .then((json) => {
         if (!cancelled) setDetail(json?.data ?? null);
@@ -39,7 +41,7 @@ function useTrailDetail(slug: string) {
     return () => {
       cancelled = true;
     };
-  }, [slug]);
+  }, [slug, lang]);
 
   return detail;
 }

@@ -7,6 +7,7 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Badge } from "@/components/ui/badge";
+import { useT } from "@/lib/i18n/client";
 import { usePlan } from "@/components/plan-provider";
 
 const STORAGE_KEY = "fg.emergency.v1";
@@ -25,6 +26,7 @@ const NATIONAL_EMERGENCY = {
 
 export function EmergencyPanel() {
   const { trail } = usePlan();
+  const t = useT();
   const localContact = trail?.profile?.safety.emergencyContact ?? null;
   const signal = trail?.profile?.facilities.signalCoverage ?? null;
 
@@ -42,16 +44,16 @@ export function EmergencyPanel() {
     <Card className="border-destructive/20 bg-destructive/[0.02]">
       <CardHeader className="flex-row items-center justify-between">
         <CardTitle className="flex items-center gap-2">
-          <ShieldAlert className="size-5 text-destructive" /> Emergency
+          <ShieldAlert className="size-5 text-destructive" /> {t("Emergency")}
         </CardTitle>
-        <Badge variant="destructive">112 · 24/7</Badge>
+        <Badge variant="destructive">{t("112, day and night")}</Badge>
       </CardHeader>
       <CardContent className="space-y-3">
         <ul className="divide-y">
           <li className="flex items-center justify-between gap-3 py-3">
             <div>
-              <div className="text-sm font-medium">{NATIONAL_EMERGENCY.name}</div>
-              <div className="text-xs text-muted-foreground">{NATIONAL_EMERGENCY.sub}</div>
+              <div className="text-sm font-medium">{t(NATIONAL_EMERGENCY.name)}</div>
+              <div className="text-xs text-muted-foreground">{t(NATIONAL_EMERGENCY.sub)}</div>
             </div>
             <Button asChild size="sm" variant="destructive">
               <a href={`tel:${NATIONAL_EMERGENCY.tel}`}>
@@ -62,28 +64,28 @@ export function EmergencyPanel() {
 
           <li className="py-3">
             <div className="text-sm font-medium">
-              {trail ? `Local rescue — ${trail.name}` : "Local rescue"}
+              {trail ? t("Local rescue, {name}", { name: trail.name }) : t("Local rescue")}
             </div>
             {localContact ? (
               <p className="mt-1 text-xs text-muted-foreground">{localContact}</p>
             ) : (
-              <p className="mt-1 text-xs italic text-muted-foreground/70">
+              <p className="mt-1 text-xs text-muted-foreground">
                 {trail
-                  ? "No basecamp contact recorded for this mountain. Register at the basecamp on arrival and note their number."
-                  : "Select a trail in the planner to see its rescue contact."}
+                  ? t("No basecamp contact recorded for this mountain. Register at the basecamp on arrival and note their number.")
+                  : t("Select a trail in the planner to see its rescue contact.")}
               </p>
             )}
           </li>
 
           {signal && (
             <li className="py-3">
-              <div className="text-sm font-medium">Signal coverage</div>
+              <div className="text-sm font-medium">{t("Signal coverage")}</div>
               <p className="mt-1 text-xs text-muted-foreground">{signal}</p>
             </li>
           )}
         </ul>
         <div className="space-y-1.5">
-          <Label htmlFor="my-emergency">My emergency contact</Label>
+          <Label htmlFor="my-emergency">{t("My emergency contact")}</Label>
           <Input
             id="my-emergency"
             type="tel"
@@ -92,7 +94,7 @@ export function EmergencyPanel() {
             value={mine}
             onChange={(e) => setMine(e.target.value)}
           />
-          <p className="text-xs text-muted-foreground">Stored only on this device.</p>
+          <p className="text-xs text-muted-foreground">{t("Stored only on this device.")}</p>
         </div>
       </CardContent>
     </Card>

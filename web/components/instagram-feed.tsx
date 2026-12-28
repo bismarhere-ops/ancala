@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect } from "react";
-import { Instagram } from "lucide-react";
+import { useT } from "@/lib/i18n/client";
 
 declare global {
   interface Window {
@@ -17,6 +17,7 @@ const EMBED_SRC = "https://www.instagram.com/embed.js";
  * hiker is offline.
  */
 export function InstagramFeed({ posts, account }: { posts: string[]; account: string }) {
+  const t = useT();
   useEffect(() => {
     if (posts.length === 0) return;
     if (window.instgrm) {
@@ -36,10 +37,7 @@ export function InstagramFeed({ posts, account }: { posts: string[]; account: st
     <section className="container py-12">
       <div className="mb-5 flex items-end justify-between gap-4">
         <div>
-          <div className="mb-2 flex items-center gap-2 text-xs font-medium uppercase tracking-wider text-primary">
-            <Instagram className="size-4" /> From the trail
-          </div>
-          <h2 className="font-display text-2xl font-semibold tracking-tight">@{account} on Instagram</h2>
+          <h2 className="text-3xl font-medium">{t("@{account} on Instagram", { account })}</h2>
         </div>
         <a
           href={`https://www.instagram.com/${account}/`}
@@ -47,7 +45,7 @@ export function InstagramFeed({ posts, account }: { posts: string[]; account: st
           rel="noopener noreferrer"
           className="text-sm font-medium text-primary"
         >
-          Follow →
+          {t("Follow")}
         </a>
       </div>
       <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
@@ -59,7 +57,7 @@ export function InstagramFeed({ posts, account }: { posts: string[]; account: st
             data-instgrm-version="14"
           >
             <a href={url} target="_blank" rel="noopener noreferrer" className="text-sm font-medium text-primary">
-              View this post on Instagram →
+              {t("View this post on Instagram")}
             </a>
           </blockquote>
         ))}

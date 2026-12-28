@@ -1,7 +1,6 @@
 import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "@/components/link";
-import { Flag, UserRoundPlus } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
@@ -41,28 +40,23 @@ export default async function CommunityPage({ lang }: { lang: Lang }) {
     <>
       <PhotoHero
         src="/mountains/semeru/img-20180827-060033.jpg"
-        credit="Photo: Jejak Ancala · Mahameru summit, Semeru"
+        credit={t("Photo: Jejak Ancala · Mahameru summit, Semeru")}
         position="center 60%"
-        eyebrow="Community & Reporting"
-        title="The forest needs eyes on the ground."
+        eyebrow={t("Community & Reporting")}
+        title={t("The forest needs eyes on the ground.")}
       >
-        Report a hazard, share a sighting, or register to volunteer. Every contribution makes the next
-        hiker safer and the forest stronger.
+        {t("Report a hazard, share a sighting, or register to volunteer. Every contribution makes the next hiker safer and the forest stronger.")}
       </PhotoHero>
 
       {/* Report */}
       <section id="report" className="container py-12">
         <div className="grid gap-10 md:grid-cols-2">
           <div>
-            <div className="mb-2 flex items-center gap-2 text-xs font-medium uppercase tracking-wider text-primary">
-              <Flag className="size-4" /> Trail report
-            </div>
-            <h2 className="font-display text-3xl font-semibold tracking-tight md:text-4xl">
-              Spotted something?
+            <h2 className="text-4xl font-medium md:text-5xl">
+              {t("Spotted something?")}
             </h2>
             <p className="mt-3 max-w-md text-muted-foreground">
-              Report damage, waste, or a hazard. Reports queue while offline and send when you
-              regain signal.
+              {t("Report damage, waste, or a hazard. Sending needs a signal, so take photos on the trail and send the report when you are back in range.")}
             </p>
             <ul className="mt-5 space-y-2 text-sm">
               {[
@@ -71,7 +65,7 @@ export default async function CommunityPage({ lang }: { lang: Lang }) {
                 "Anonymous or signed submission",
               ].map((x) => (
                 <li key={x} className="flex items-center gap-2">
-                  <span className="size-1.5 rounded-full bg-primary" /> {x}
+                  <span className="size-1.5 rounded-full bg-primary" /> {t(x)}
                 </li>
               ))}
             </ul>
@@ -89,13 +83,13 @@ export default async function CommunityPage({ lang }: { lang: Lang }) {
         <div className="container py-12">
           <div className="mb-5 flex items-end justify-between gap-4">
             <div>
-              <h2 className="font-display text-2xl font-semibold tracking-tight">
-                Recent community reports
+              <h2 className="text-3xl font-medium">
+                {t("Recent community reports")}
               </h2>
-              <p className="text-sm text-muted-foreground">The latest from the field.</p>
+              <p className="text-sm text-muted-foreground">{t("The latest from the field.")}</p>
             </div>
             <Link href="#report" className="text-sm font-medium text-primary">
-              Add a report →
+              {t("Add a report")}
             </Link>
           </div>
           {reportsRes.data.length === 0 ? (
@@ -103,21 +97,20 @@ export default async function CommunityPage({ lang }: { lang: Lang }) {
               <div className="relative h-48 md:h-auto md:w-72 md:shrink-0">
                 <Image
                   src="/mountains/semeru/img-20180825-162556.jpg"
-                  alt="Hikers collecting litter on the Semeru trail"
+                  alt={t("Hikers collecting litter on the Semeru trail")}
                   fill
                   sizes="(min-width: 768px) 288px, 100vw"
                   className="object-cover"
                 />
               </div>
               <div className="flex flex-col justify-center gap-3 p-6 md:p-8">
-                <h3 className="font-display text-2xl font-semibold">No reports yet. Be the first.</h3>
+                <h3 className="font-display text-2xl font-semibold">{t("No reports yet. Be the first.")}</h3>
                 <p className="max-w-xl text-muted-foreground">
-                  Seen a fallen tree, litter or a damaged sign? Tell us. It takes about a minute, works offline, and
-                  you can stay anonymous.
+                  {t("Seen a fallen tree, litter or a damaged sign? Tell us. It takes about a minute, and you can stay anonymous.")}
                 </p>
                 <div>
                   <Button asChild>
-                    <Link href="#report">Report a condition</Link>
+                    <Link href="#report">{t("Report a condition")}</Link>
                   </Button>
                 </div>
               </div>
@@ -128,10 +121,10 @@ export default async function CommunityPage({ lang }: { lang: Lang }) {
                 <Card key={r.id}>
                   <CardHeader>
                     <div className="flex items-center justify-between">
-                      <CardTitle className="text-base">{r.type}</CardTitle>
+                      <CardTitle className="text-base">{t(r.type)}</CardTitle>
                       <span className="inline-flex items-center gap-1 text-xs capitalize text-muted-foreground">
                         <span className={cn("size-1.5 rounded-full", riskColor(r.severity))} />
-                        {r.severity}
+                        {t(r.severity)}
                       </span>
                     </div>
                     {r.trail && (
@@ -153,8 +146,8 @@ export default async function CommunityPage({ lang }: { lang: Lang }) {
                       />
                     )}
                     <div className="mt-4 flex items-center justify-between text-xs text-muted-foreground">
-                      <span>{new Date(r.createdAt).toLocaleString()}</span>
-                      <Badge variant="outline">{r.anonymous ? "Anonymous" : "Signed"}</Badge>
+                      <span>{f.date(r.createdAt, { day: "numeric", month: "short", year: "numeric" })}</span>
+                      <Badge variant="outline">{t(r.anonymous ? "Anonymous" : "Signed")}</Badge>
                     </div>
                   </CardContent>
                 </Card>
@@ -170,25 +163,21 @@ export default async function CommunityPage({ lang }: { lang: Lang }) {
       <section id="volunteer" className="container py-16">
         <div className="grid gap-10 md:grid-cols-2">
           <div>
-            <div className="mb-2 flex items-center gap-2 text-xs font-medium uppercase tracking-wider text-primary">
-              <UserRoundPlus className="size-4" /> Volunteer
-            </div>
-            <h2 className="font-display text-3xl font-semibold tracking-tight md:text-4xl">
-              Become a guardian.
+            <h2 className="text-4xl font-medium md:text-5xl">
+              {t("Become a guardian.")}
             </h2>
             <p className="mt-3 max-w-md text-muted-foreground">
-              Volunteer for planting days, trail clean-ups, or the Guardian Bootcamp. We&rsquo;ll match
-              you with nearby programs.
+              {t("Volunteer for planting days, trail clean-ups, or the Guardian Bootcamp. We’ll match you with nearby programs.")}
             </p>
             <Separator className="my-6" />
             <div className="flex flex-wrap gap-2">
               {["Flexible hours", "Certified training", "Community events"].map((b) => (
-                <Badge key={b} variant="secondary">{b}</Badge>
+                <Badge key={b} variant="secondary">{t(b)}</Badge>
               ))}
             </div>
             <CaptionedPhoto
               src="/mountains/penanggungan/lurah-temple.jpg"
-              caption="Guardians at Candi Lurah, Penanggungan"
+              caption={t("Guardians at Candi Lurah, Penanggungan")}
               className="mt-8 hidden aspect-[4/5] max-w-md md:block"
             />
           </div>
