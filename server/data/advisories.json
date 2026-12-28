@@ -304,6 +304,36 @@
     "effectiveUntil": "2026-12-05"
   },
   {
+    "id": "2026-12-rinjani-closing",
+    "trail": "rinjani",
+    "type": "closure",
+    "severity": "warning",
+    "headline": "Closes 1 Jan to 31 Mar 2027; last check-in 31 Dec",
+    "detail": "The national park (TNGR) has announced that all six routes (Sembalun, Senaru, Torean, Timbanuh, Tetebatu, Aik Berik) close from 1 January to 31 March 2027, because of extreme weather and to let the ecosystem recover. Reported deadlines: book on eRinjani by 29 Dec at 23:59 WITA, check in by 31 Dec, check out by 3 Jan.",
+    "headlineId": "Tutup 1 Jan–31 Mar 2027; check-in terakhir 31 Des",
+    "detailId": "Taman nasional (TNGR) mengumumkan keenam jalur (Sembalun, Senaru, Torean, Timbanuh, Tetebatu, Aik Berik) tutup mulai 1 Januari sampai 31 Maret 2027 karena cuaca ekstrem dan untuk pemulihan ekosistem. Batas waktu yang diberitakan: pesan di eRinjani paling lambat 29 Des pukul 23.59 WITA, check-in paling lambat 31 Des, check-out paling lambat 3 Jan.",
+    "status": "active",
+    "effectiveFrom": "2026-12-24",
+    "effectiveUntil": "2026-12-31",
+    "source": "https://banten.antaranews.com/berita/401489/catat-pendakian-ke-gunung-rinjani-1-januari-31-maret-2027-ditutup",
+    "checkedAt": "2026-12-25"
+  },
+  {
+    "id": "2027-01-rinjani-closure",
+    "trail": "rinjani",
+    "type": "closure",
+    "severity": "danger",
+    "headline": "Closed 1 Jan to 31 Mar 2027: yearly rainy-season closure",
+    "detail": "The national park (TNGR) has closed all six routes (Sembalun, Senaru, Torean, Timbanuh, Tetebatu, Aik Berik) from 1 January to 31 March 2027, because of extreme weather and to let the ecosystem recover. The park does this every year. Torean was already closed after the September 2026 fire: ask whether it reopens with the others.",
+    "headlineId": "Tutup 1 Jan–31 Mar 2027: penutupan tahunan musim hujan",
+    "detailId": "Taman nasional (TNGR) menutup keenam jalur (Sembalun, Senaru, Torean, Timbanuh, Tetebatu, Aik Berik) mulai 1 Januari sampai 31 Maret 2027 karena cuaca ekstrem dan untuk pemulihan ekosistem. Penutupan ini dilakukan setiap tahun. Torean sudah ditutup sejak kebakaran September 2026: tanyakan apakah jalur itu ikut dibuka lagi bersama yang lain.",
+    "status": "active",
+    "effectiveFrom": "2027-01-01",
+    "effectiveUntil": "2027-03-31",
+    "source": "https://banten.antaranews.com/berita/401489/catat-pendakian-ke-gunung-rinjani-1-januari-31-maret-2027-ditutup",
+    "checkedAt": "2026-12-25"
+  },
+  {
     "id": "2026-09-rinjani",
     "trail": "rinjani",
     "type": "fire",
@@ -313,7 +343,8 @@
     "status": "active",
     "effectiveFrom": "2026-10-28",
     "source": "https://rinjanitrekkingcenter.com/blog/mount-rinjani-trekking-status-partially-open-with-temporary-closure-of-torean-route",
-    "checkedAt": "2026-11-04"
+    "checkedAt": "2026-11-04",
+    "effectiveUntil": "2026-12-31"
   },
   {
     "id": "2026-09-merbabu",
