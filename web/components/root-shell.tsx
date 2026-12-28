@@ -71,8 +71,9 @@ export function RootShell({
   const t = tFor(lang);
   return (
     <html lang={lang} className={`${display.variable} ${sans.variable}`}>
-      <head>{lang === "en" && <script dangerouslySetInnerHTML={{ __html: PICK_LANGUAGE }} />}</head>
       <body className="min-h-screen bg-background font-sans">
+        {/* Not in <head>: Netlify adds a comment there, and React then fails to start the page. */}
+        {lang === "en" && <script dangerouslySetInnerHTML={{ __html: PICK_LANGUAGE }} />}
         <Provider>
           <a href="#main" className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-[60] focus:rounded-lg focus:bg-primary focus:px-4 focus:py-3 focus:text-primary-foreground">
             {t("Skip to the content")}
