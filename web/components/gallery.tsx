@@ -96,7 +96,7 @@ function Viewer({
   photos: GalleryPhoto[];
   index: number;
   onIndex: (i: number) => void;
-  opener: React.RefObject<HTMLButtonElement>;
+  opener: React.RefObject<HTMLButtonElement | null>;
 }) {
   const t = useT();
   const g = photos[index];

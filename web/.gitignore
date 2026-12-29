@@ -27,3 +27,6 @@ yarn-error.log*
 
 # typescript
 *.tsbuildinfo
+
+# written by next (typegen, dev, build)
+next-env.d.ts

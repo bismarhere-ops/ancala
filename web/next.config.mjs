@@ -1,3 +1,4 @@
+import { readdirSync } from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
@@ -19,29 +20,32 @@ const HOSTED_SITE =
 const RAW_API_BASE = process.env.API_BASE_URL || HOSTED_SITE || 'http://localhost:3000';
 const API_BASE = /^https?:\/\//.test(RAW_API_BASE) ? RAW_API_BASE : `https://${RAW_API_BASE}`;
 
-/** Runs the Express API inside this site (pages/api/[...path].vercel.js). */
-const apiInside = {
+/** Everything in a folder of the repo, except the names given. */
+const all = (dir, ...except) =>
+  readdirSync(path.join(ROOT, dir), { withFileTypes: true })
+    .filter((f) => !f.name.startsWith('.') && !except.includes(f.name))
+    .map((f) => `../${dir}/${f.name}${f.isDirectory() ? '/**' : ''}`);
+
+/**
+ * Runs the Express API inside this site (pages/api/[...path].vercel.js).
+ *
+ * The API is loaded by path, not bundled, so its files are listed here whole:
+ * nothing is guessed, and nothing is left out. A pattern that matches nothing
+ * is not an error to Next.js, so scripts/build-with-api.mjs starts the packed
+ * API once and stops the deploy if it cannot run.
+ */
+const apiInside = () => ({
   pageExtensions: ['tsx', 'ts', 'vercel.js'],
-  experimental: {
-    // The API lives outside web/, so files are collected from the whole repo.
-    outputFileTracingRoot: ROOT,
-    outputFileTracingIncludes: {
-      '/api/**': ['../server/data/**', '../node_modules/better-sqlite3/build/Release/better_sqlite3.node'],
-    },
-    outputFileTracingExcludes: {
+  outputFileTracingIncludes: {
+    '/api/**': [
+      ...all('server', 'uploads'),
       // The embedded Postgres is for development; hosted sites use Neon.
-      '/api/**': ['../node_modules/@electric-sql/**', '../data/**', '../server/uploads/**'],
-    },
+      ...all('node_modules', '@electric-sql', 'better-sqlite3'),
+      // Without its 10 MB of C source.
+      ...['package.json', 'lib/**', 'build/Release/better_sqlite3.node'].map((f) => `../node_modules/better-sqlite3/${f}`),
+    ],
   },
-  webpack(config, { isServer }) {
-    if (isServer) {
-      // Loaded as it is, not bundled: it finds its data files by folder.
-      // The path is from .next/server/pages/api/ to server/vercel.js.
-      config.externals.push({ 'fg-api': 'commonjs ../../../../../server/vercel.js' });
-    }
-    return config;
-  },
-};
+});
 
 /** @type {import('next').NextConfig} */
 const nextConfig = {
@@ -51,6 +55,9 @@ const nextConfig = {
   env: HOSTED_SITE ? { HOSTED_SITE_URL: HOSTED_SITE } : {},
   pageExtensions: ['tsx', 'ts'],
   reactStrictMode: true,
+  // The API lives next to web/, so the repo is the project's top folder.
+  outputFileTracingRoot: ROOT,
+  turbopack: { root: ROOT },
   poweredByHeader: false,
   images: {
     remotePatterns: [
@@ -72,7 +79,7 @@ const nextConfig = {
       { source: '/uploads/:path*', destination: `${API_BASE}/uploads/:path*` },
     ];
   },
-  ...(ON_VERCEL && apiInside),
+  ...(ON_VERCEL && apiInside()),
 };
 
 export default nextConfig;

@@ -155,10 +155,13 @@ export async function freshestCached(url: string): Promise<Response | null> {
   return best;
 }
 
-/** Script and stylesheet URLs a saved page needs to run offline. */
+/**
+ * Script and stylesheet URLs a saved page needs to run offline. Next.js repeats
+ * them inside quoted text, so an address also ends at a backslash.
+ */
 function assetUrls(html: string): string[] {
   const out = new Set<string>();
-  for (const m of html.matchAll(/["'(](\/_next\/static\/[^"'()\s>]+)/g)) out.add(m[1].replace(/&amp;/g, "&"));
+  for (const m of html.matchAll(/["'(](\/_next\/static\/[^"'()\s>\\]+)/g)) out.add(m[1].replace(/&amp;/g, "&"));
   return [...out];
 }
 

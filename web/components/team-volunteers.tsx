@@ -79,6 +79,7 @@ function Person({ person: v, onMove, onDelete }: { person: TeamVolunteer; onMove
   const [busy, run] = useBusy();
   const moment = (ms: number) => `${f.date(new Date(ms).toISOString(), { weekday: "short", day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" })} WIB`;
   const due = Date.parse(v.createdAt) + PROMISE_MS;
+  // eslint-disable-next-line react-hooks/purity -- the clock is read each time the card is drawn
   const late = due < Date.now();
   const whatsapp = v.phone ? whatsappNumber(v.phone) : null;
 

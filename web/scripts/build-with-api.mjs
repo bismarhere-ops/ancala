@@ -9,11 +9,11 @@
  * If the API cannot start, build the usual way: a slightly old page is better
  * than a deploy that never happens.
  */
-import { spawn } from "node:child_process";
+import { execFileSync, spawn } from "node:child_process";
 import { createServer } from "node:net";
 import os from "node:os";
 import path from "node:path";
-import { mkdtempSync, rmSync, writeFileSync } from "node:fs";
+import { cpSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 
 const web = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
@@ -73,6 +73,34 @@ async function startApi() {
   return null;
 }
 
+/**
+ * Vercel only: starts the API once from nothing but the files packed for it.
+ * A file left out does not fail the build, only every request after it.
+ */
+function checkPackedApi() {
+  const list = path.join(web, ".next", "server", "pages", "api", "[...path].js.nft.json");
+  const dir = mkdtempSync(path.join(os.tmpdir(), "fg-packed-"));
+  try {
+    for (const file of JSON.parse(readFileSync(list, "utf-8")).files) {
+      const from = path.resolve(path.dirname(list), file);
+      cpSync(from, path.join(dir, path.relative(root, from)), { recursive: true });
+    }
+    const start = 'require("./server/vercel.js"); process.exit(require("./server/db").db.prepare("SELECT COUNT(*) AS n FROM trails").get().n > 0 ? 0 : 1)';
+    execFileSync(process.execPath, ["-e", start], {
+      cwd: dir,
+      stdio: "inherit",
+      env: { PATH: process.env.PATH, VERCEL: "1", DB_PATH: path.join(dir, "check.db"), UPLOAD_DIR: path.join(dir, "uploads") },
+    });
+    console.log("[build] the packed API starts by itself");
+    return 0;
+  } catch (err) {
+    console.error("[build] the packed API does not start, so this build must not go live:", err.message);
+    return 1;
+  } finally {
+    rmSync(dir, { recursive: true, force: true });
+  }
+}
+
 const api = await startApi().catch((err) => {
   console.warn("[build] could not start the API:", err.message);
   return null;
@@ -86,5 +114,5 @@ const next = spawn(process.execPath, [path.join(web, "node_modules", "next", "di
 });
 next.once("exit", (code) => {
   api?.stop();
-  process.exit(code ?? 1);
+  process.exit(code === 0 && process.env.VERCEL ? checkPackedApi() : (code ?? 1));
 });

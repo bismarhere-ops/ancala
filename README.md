@@ -6,7 +6,7 @@ volunteer registration, and transparent impact reporting.
 This repository is a small monorepo:
 
 - **Backend API** (`server/`) — Node.js + Express + SQLite
-- **Frontend app** (`web/`) — Next.js 14 (App Router) + Tailwind CSS + shadcn/ui
+- **Frontend app** (`web/`) — Next.js 16 (App Router) + Tailwind CSS + shadcn/ui
 
 The Next.js app talks to the API via same-origin `/api/*` rewrites configured in
 `web/next.config.mjs`, so you can point it at any backend with a single env var.
@@ -148,7 +148,7 @@ server/
 
 ## Frontend (`web/`)
 
-Built with **Next.js 14 App Router**, **Tailwind CSS**, and **shadcn/ui** primitives.
+Built with **Next.js 16 App Router**, **Tailwind CSS**, and **shadcn/ui** primitives.
 Pages:
 
 | Route                 | Purpose                                                        |
@@ -162,7 +162,7 @@ Pages:
 
 Design notes:
 - **Mobile-first, offline-friendly.** Two fonts hosted with the site (66 KB in
-  all, saved with the offline packs), small route bundles (~103–170 kB first load), every trail page exposes a JSON offline
+  all, saved with the offline packs), 190–340 KB of compressed scripts per page, every trail page exposes a JSON offline
   guide.
 - **Server components by default**, with client components only where interactivity
   demands it (planner, checklists, forms, geolocation).

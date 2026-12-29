@@ -3,7 +3,7 @@
  * Other hosts run the API their own way, so next.config.mjs only counts
  * ".vercel.js" files as pages when it builds on Vercel.
  */
-import handler from "fg-api"; // ../server/vercel.js, see next.config.mjs
+import { createRequire } from "node:module";
 
 export const config = {
   maxDuration: 30,
@@ -11,4 +11,7 @@ export const config = {
   api: { bodyParser: false, externalResolver: true },
 };
 
-export default handler;
+// Loaded as it is, not bundled: it finds its data files by folder.
+// next.config.mjs lists the files to pack.
+const load = createRequire(import.meta.url);
+export default load(/* turbopackIgnore: true */ "../../../server/vercel.js");

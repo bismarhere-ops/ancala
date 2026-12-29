@@ -19,7 +19,7 @@ import { MAX_PHOTOS_BYTES, shrinkPhoto } from "@/lib/shrink-photo";
 import type { Trail } from "@/lib/types";
 
 const schema = z.object({
-  type: z.string({ required_error: "Pick a report type" }).min(2, "Pick a report type"),
+  type: z.string({ error: "Pick a report type" }).min(2, "Pick a report type"),
   trailSlug: z.string().optional(),
   description: z.string().max(2000).optional(),
   severity: z.enum(["low", "medium", "high"]).default("medium"),
@@ -28,7 +28,7 @@ const schema = z.object({
   reporterEmail: z.string().email().optional().or(z.literal("")),
 });
 
-type FormValues = z.infer<typeof schema>;
+type FormValues = z.output<typeof schema>;
 
 const TYPES = [
   "Trail damage",
@@ -41,7 +41,7 @@ const TYPES = [
 
 export function ReportForm({ trails }: { trails: Trail[] }) {
   const t = useT();
-  const { control, register, handleSubmit, formState, watch, reset } = useForm<FormValues>({
+  const { control, register, handleSubmit, formState, watch, reset } = useForm<z.input<typeof schema>, unknown, FormValues>({
     resolver: zodResolver(schema),
     defaultValues: { severity: "medium", anonymous: false },
   });

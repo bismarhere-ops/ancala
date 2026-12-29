@@ -62,9 +62,9 @@ for.
 - **If a phone is lost:** change `TEAM_PASSWORD`, and delete the rows of
   `push_devices` to stop alerts everywhere.
 
-`get-intrinsic` is held at 1.3.0 in `package.json`: newer versions need a file
-that the hosts forget to pack, and the whole API then fails to start
-(`server/packing.test.js` guards this).
+The API's files are listed in `web/next.config.mjs`. After a Vercel build,
+`web/scripts/build-with-api.mjs` starts the API from only those files. If that
+fails, the build fails and the version that is live stays live.
 
 ## Netlify (about 5 minutes)
 

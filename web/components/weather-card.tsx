@@ -1,6 +1,7 @@
 "use client";
 
-import { Cloud, CloudFog, CloudLightning, CloudRain, CloudSun, Snowflake, Sun } from "lucide-react";
+import * as React from "react";
+import { Cloud, CloudFog, CloudLightning, CloudRain, CloudSun, Snowflake, Sun, type LucideProps } from "lucide-react";
 import { useFormat, useT } from "@/lib/i18n/client";
 import type { WeatherResponse } from "@/lib/types";
 import { cn } from "@/lib/utils";
@@ -15,6 +16,10 @@ function iconFor(condition: string) {
   if (c.includes("partly")) return CloudSun;
   if (c.includes("clear")) return Sun;
   return Cloud;
+}
+
+function WeatherIcon({ condition, ...props }: { condition: string } & LucideProps) {
+  return React.createElement(iconFor(condition), props);
 }
 
 export function WeatherCard({
@@ -55,7 +60,6 @@ export function WeatherCard({
   }
 
   const { current, daily, source, updatedAt } = weather.data;
-  const CurrentIcon = iconFor(current.condition);
   const sample = /mock/i.test(source);
   // A value the weather service left out arrives as null.
   const n = (value: number | null, digits = 0) => (value == null ? "—" : f.num(value, digits));
@@ -72,7 +76,7 @@ export function WeatherCard({
       </div>
 
       <div className="mt-4 flex flex-wrap items-center gap-x-5 gap-y-3">
-        <CurrentIcon className="size-11 flex-none text-primary" strokeWidth={1.5} aria-hidden />
+        <WeatherIcon condition={current.condition} className="size-11 flex-none text-primary" strokeWidth={1.5} aria-hidden />
         <div>
           <p className="font-display text-4xl font-medium leading-none">{n(current.tempC)}°C</p>
           <p className="mt-1">{t(current.condition)}</p>
@@ -88,12 +92,11 @@ export function WeatherCard({
       {!compact && (
         <ul className="mt-5 grid grid-cols-5 border-t pt-4">
           {daily.slice(0, 5).map((d) => {
-            const Icon = iconFor(d.condition);
             const wet = d.precipitationMm > 3;
             return (
               <li key={d.date} className={cn("rounded-xl px-1 py-2 text-center text-[15px] leading-snug", wet && "bg-secondary")}>
                 <span className="block text-muted-foreground">{f.date(d.date, { weekday: "short" })}</span>
-                <Icon className="mx-auto my-1.5 size-5 text-primary" strokeWidth={1.6} aria-hidden />
+                <WeatherIcon condition={d.condition} className="mx-auto my-1.5 size-5 text-primary" strokeWidth={1.6} aria-hidden />
                 <span className="sr-only">{t(d.condition)}</span>
                 <span className="block font-semibold">{n(d.tempMaxC)}°</span>
                 <span className="block text-muted-foreground">{n(d.tempMinC)}°</span>

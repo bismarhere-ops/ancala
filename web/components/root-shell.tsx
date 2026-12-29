@@ -70,7 +70,8 @@ export function RootShell({
   setLang(lang);
   const t = tFor(lang);
   return (
-    <html lang={lang} className={`${display.variable} ${sans.variable}`}>
+    // data-scroll-behavior: Next then opens a new page at its top at once, instead of scrolling there smoothly.
+    <html lang={lang} data-scroll-behavior="smooth" className={`${display.variable} ${sans.variable}`}>
       <body className="min-h-screen bg-background font-sans">
         {/* Not in <head>: Netlify adds a comment there, and React then fails to start the page. */}
         {lang === "en" && <script dangerouslySetInnerHTML={{ __html: PICK_LANGUAGE }} />}

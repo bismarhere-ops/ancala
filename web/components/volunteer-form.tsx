@@ -38,11 +38,11 @@ const schema = z.object({
   region: z.string().optional(),
   interests: z.array(z.string()).default([]),
 });
-type FormValues = z.infer<typeof schema>;
+type FormValues = z.output<typeof schema>;
 
 export function VolunteerForm() {
   const t = useT();
-  const { register, handleSubmit, control, reset, formState } = useForm<FormValues>({
+  const { register, handleSubmit, control, reset, formState } = useForm<z.input<typeof schema>, unknown, FormValues>({
     resolver: zodResolver(schema),
     defaultValues: { interests: [] },
   });
@@ -117,7 +117,7 @@ export function VolunteerForm() {
           render={({ field }) => (
             <div className="grid gap-2 sm:grid-cols-2">
               {INTERESTS.map((i) => {
-                const checked = field.value.includes(i.id);
+                const checked = field.value?.includes(i.id) ?? false;
                 return (
                   <label
                     key={i.id}

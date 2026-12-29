@@ -3,7 +3,7 @@
 import * as React from "react";
 
 /** An element's size on screen, so a drawing can keep its words readable at any width. */
-export function useSize(ref: React.RefObject<Element>, initial: [number, number]): [number, number] {
+export function useSize(ref: React.RefObject<Element | null>, initial: [number, number]): [number, number] {
   const [size, setSize] = React.useState(initial);
   React.useEffect(() => {
     if (!ref.current) return;
