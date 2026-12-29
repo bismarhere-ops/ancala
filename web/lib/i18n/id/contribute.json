@@ -132,8 +132,6 @@
   "Turn on alerts": "Aktifkan notifikasi",
   "Turning on…": "Mengaktifkan…",
   "Turn off": "Matikan",
-  "Alerts are on. A test message is on its way to this device.": "Notifikasi aktif. Pesan percobaan sedang dikirim ke perangkat ini.",
-  "Alerts are on, but the test message could not be sent. Turn them off and on again.": "Notifikasi aktif, tapi pesan percobaan tidak terkirim. Matikan lalu aktifkan lagi.",
   "Alerts are off on this device.": "Notifikasi mati di perangkat ini.",
   "This browser could not turn alerts on. Try again, or use another browser.": "Browser ini tidak bisa mengaktifkan notifikasi. Coba lagi, atau pakai browser lain.",
   "Trail reports": "Laporan jalur",
@@ -146,5 +144,11 @@
   "Severity: {level}": "Tingkat: {level}",
   "Open the place on a map": "Buka lokasinya di peta",
   "Photo {n} of this report": "Foto {n} dari laporan ini",
-  "This report is no longer there": "Laporan ini sudah tidak ada"
+  "This report is no longer there": "Laporan ini sudah tidak ada",
+  "The test message is sent. It should appear on this device within a minute.": "Pesan percobaan sudah dikirim. Seharusnya muncul di perangkat ini dalam satu menit.",
+  "Alerts are on, but the test message could not be sent. Try again in a minute.": "Notifikasi aktif, tapi pesan percobaan tidak terkirim. Coba lagi sebentar.",
+  "We could not check whether this device gets alerts. Reload the page, or turn them on again.": "Kami belum bisa memastikan perangkat ini dapat notifikasi. Muat ulang halaman, atau aktifkan lagi.",
+  "Alerts: not sure.": "Notifikasi: belum pasti.",
+  "In all, {n} devices get alerts.": "Total ada {n} perangkat yang dapat notifikasi.",
+  "Send a test message": "Kirim pesan percobaan"
 }

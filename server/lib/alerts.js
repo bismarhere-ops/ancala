@@ -65,7 +65,7 @@ function createAlerts({ store, send, log = console.warn, maxWaitMs = MAX_WAIT_MS
     return keys;
   }
 
-  /** True when the push service took it. Forgets devices that no longer exist. */
+  /** 'sent', 'failed', or 'gone' when the device no longer exists; it is then forgotten. */
   async function toDevice(device, kind, facts) {
     const m = message(kind, facts, device.lang);
     try {
@@ -75,11 +75,12 @@ function createAlerts({ store, send, log = console.warn, maxWaitMs = MAX_WAIT_MS
         // "topic": a phone that was off gets only the newest message with one tag.
         { vapidDetails: { subject: config.site, ...(await getKeys()) }, TTL: KEEP_SECONDS, urgency: 'high', topic: m.tag, timeout: maxWaitMs }
       );
-      return true;
+      return 'sent';
     } catch (err) {
-      if (err.statusCode === 404 || err.statusCode === 410) await store.removeDevice(device.endpoint);
-      else log(`[alerts] not delivered: ${err.statusCode || ''} ${err.message}`);
-      return false;
+      const gone = err.statusCode === 404 || err.statusCode === 410;
+      log(`[alerts] ${gone ? 'device gone' : 'not delivered'}: ${new URL(device.endpoint).hostname} ${err.statusCode || ''} ${err.message}`);
+      if (gone) await store.removeDevice(device.endpoint);
+      return gone ? 'gone' : 'failed';
     }
   }
 

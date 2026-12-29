@@ -73,7 +73,9 @@ test('a device that is gone is forgotten; the others still hear it', async () =>
   const w = setup({ send: async (s) => { if (s.endpoint.endsWith('/a')) throw gone; } });
   await w.alerts.tell('request', { waiting: 1 });
   assert.deepStrictEqual(w.removed, ['https://push.example/a']);
+  assert.match(w.log.join(), /device gone: push\.example 410/, 'and the log says so');
   assert.strictEqual(w.sent.length, 2);
+  assert.deepStrictEqual([await w.alerts.toDevice(DEVICES[0], 'test'), await w.alerts.toDevice(DEVICES[1], 'test')], ['gone', 'sent']);
 });
 
 test('a refused message is logged, and the device kept', async () => {

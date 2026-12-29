@@ -134,7 +134,8 @@ const DEVICE = { endpoint: 'https://fcm.googleapis.com/fcm/send/abc', keys: { p2
 test('the key pair is made once, and only its public half leaves the server', async () => {
   const one = (await at('/alerts')).body.data;
   const two = (await at('/alerts')).body.data;
-  assert.deepStrictEqual(Object.keys(one), ['publicKey']);
+  assert.deepStrictEqual(Object.keys(one), ['publicKey', 'devices']);
+  assert.strictEqual(one.devices, 0);
   assert.strictEqual(one.publicKey, two.publicKey);
   assert.strictEqual(Buffer.from(one.publicKey, 'base64url').length, 65);
   const kept = await store.getPushKeys(() => assert.fail('must not make new keys'));
@@ -142,27 +143,29 @@ test('the key pair is made once, and only its public half leaves the server', as
 });
 
 test('a device is added once, updated, and removed', async () => {
-  assert.deepStrictEqual((await at('/alerts', { method: 'POST', body: DEVICE })).body.data, { sent: null });
+  assert.deepStrictEqual((await at('/alerts', { method: 'POST', body: DEVICE })).body.data, { on: true, test: null, devices: 1 });
   await at('/alerts', { method: 'POST', body: { ...DEVICE, lang: 'en' } });
   assert.deepStrictEqual((await store.listDevices()).map((d) => [d.endpoint, d.lang]), [[DEVICE.endpoint, 'en']]);
   assert.strictEqual((await at('/alerts', { method: 'DELETE', body: { endpoint: DEVICE.endpoint } })).status, 204);
   assert.deepStrictEqual(await store.listDevices(), []);
 });
 
-test('alerts go to real push services only', async () => {
+test('alerts go to public web addresses only', async () => {
   for (const good of [
     'https://fcm.googleapis.com/fcm/send/x',
     'https://updates.push.services.mozilla.com/wpush/v2/x',
     'https://wns2-sg2p.notify.windows.com/w/?token=x',
     'https://web.push.apple.com/x',
+    'https://push.some-other-browser.cn/x',
   ]) assert.ok(isPushAddress(good), good);
   for (const bad of [
     'http://fcm.googleapis.com/x',
     'https://localhost/x',
     'https://169.254.169.254/latest',
-    'https://fcm.googleapis.com.evil.example/x',
-    'https://evilfcm.googleapis.com/x',
-    'https://notify.windows.com/x',
+    'https://2130706433/x',
+    'https://[::1]/x',
+    'https://database/x',
+    'https://metadata.google.internal/x',
     'https://fcm.googleapis.com:8443/x',
     'https://a@fcm.googleapis.com/x',
     'nonsense',

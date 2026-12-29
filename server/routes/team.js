@@ -182,14 +182,19 @@ router.delete('/reports/:id', async (req, res, next) => {
 
 // --- Alerts -----------------------------------------------------------------------
 
-// The push services of Chrome and Edge, Firefox, Windows and Apple. We send to
-// the address we are given, so it must be one of these and nothing else.
-const PUSH_HOST = /^(?:fcm\.googleapis\.com|jmt17\.google\.com|(?:[a-z0-9-]+\.)*push\.services\.mozilla\.com|(?:[a-z0-9-]+\.)+notify\.windows\.com|(?:[a-z0-9-]+\.)*push\.apple\.com)$/;
-
+/**
+ * Whether we may send messages to this address. Browsers use the push service
+ * of their maker, and there are more of those than we could list, so any public
+ * web address will do; never one inside a network. Only the team gets this far.
+ */
 function isPushAddress(address) {
   try {
-    const u = new URL(address);
-    return u.protocol === 'https:' && !u.port && !u.username && PUSH_HOST.test(u.hostname);
+    const { protocol, hostname, port, username } = new URL(address);
+    return (
+      protocol === 'https:' && !port && !username &&
+      /^(?:[a-z0-9-]+\.)+[a-z]{2,}$/.test(hostname) && // a name, so no IP address
+      !/\.(?:local|localhost|internal|lan|home|corp|test|invalid|arpa)$/.test(hostname)
+    );
   } catch {
     return false;
   }
@@ -197,17 +202,18 @@ function isPushAddress(address) {
 
 const key = z.string().max(200).regex(/^[\w-]+=*$/);
 const deviceSchema = z.object({
-  endpoint: z.string().max(1000).refine(isPushAddress, 'Not a push service we know'),
+  endpoint: z.string().max(1000).refine(isPushAddress, 'Not a public web address'),
   keys: z.object({ p256dh: key, auth: key }),
   lang: z.enum(['en', 'id']).default('en'),
   /** Send a first message, so the person sees that it works. */
   test: z.boolean().default(false),
 });
 
-// GET /api/team/alerts — the public key a browser needs to turn alerts on
+// GET /api/team/alerts — the public key a browser needs to turn alerts on, and how many have
 router.get('/alerts', async (_req, res, next) => {
   try {
-    res.json({ data: { publicKey: await alerts.publicKey() } });
+    const [publicKey, devices] = await Promise.all([alerts.publicKey(), store.listDevices()]);
+    res.json({ data: { publicKey, devices: devices.length } });
   } catch (err) {
     next(err);
   }
@@ -216,10 +222,25 @@ router.get('/alerts', async (_req, res, next) => {
 // POST /api/team/alerts — turn alerts on for one device
 router.post('/alerts', async (req, res, next) => {
   try {
-    const body = deviceSchema.parse(req.body);
+    const read = deviceSchema.safeParse(req.body);
+    if (!read.success) {
+      // Nobody sees this happen on their phone, so it must be findable here.
+      let host = 'no address';
+      try {
+        host = new URL(req.body.endpoint).hostname;
+      } catch {
+        /* keep the words above */
+      }
+      console.warn(`[alerts] device refused: ${host}: ${read.error.issues.map((i) => `${i.path.join('.')} ${i.message}`).join('; ')}`);
+      throw read.error;
+    }
+    const body = read.data;
     const device = { endpoint: body.endpoint, ...body.keys, lang: body.lang };
     await store.saveDevice(device);
-    res.json({ data: { sent: body.test ? await alerts.toDevice(device, 'test') : null } });
+    const test = body.test ? await alerts.toDevice(device, 'test') : null;
+    // What is true now, read back: the page says "on" only on this answer.
+    const devices = await store.listDevices();
+    res.json({ data: { on: devices.some((d) => d.endpoint === device.endpoint), test, devices: devices.length } });
   } catch (err) {
     next(err);
   }
