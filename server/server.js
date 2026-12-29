@@ -20,6 +20,8 @@ const reportsRouter    = require('./routes/reports');
 const volunteersRouter = require('./routes/volunteers');
 const impactRouter     = require('./routes/impact');
 const advisoriesRouter = require('./routes/advisories');
+const requestsRouter   = require('./routes/requests');
+const teamRouter       = require('./routes/team');
 
 const app = express();
 
@@ -66,6 +68,8 @@ app.use('/api/reports',    reportsRouter);
 app.use('/api/volunteers', volunteersRouter);
 app.use('/api/impact',     impactRouter);
 app.use('/api/advisories', advisoriesRouter);
+app.use('/api/requests',   requestsRouter);
+app.use('/api/team',       teamRouter);
 
 // --- Uploaded photos (public) --------------------------------------------
 // Only image files the API itself named are served, as inert images.

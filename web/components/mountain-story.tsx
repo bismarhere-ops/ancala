@@ -1,5 +1,6 @@
 import { PhotoCredit } from "@/components/captioned-photo";
 import { Gallery } from "@/components/gallery";
+import Link from "@/components/link";
 import { Ridge } from "@/components/ridge";
 import { getFormat, getT } from "@/lib/i18n/server";
 import type { MountainStory as Story } from "@/lib/types";
@@ -19,7 +20,7 @@ const LINK = "underline decoration-white/40 underline-offset-4 hover:decoration-
  * only when it has content, so a thinly researched mountain shows less rather
  * than padded or invented text.
  */
-export function MountainStory({ story, name, summary }: { story: Story; name: string; summary: string | null }) {
+export function MountainStory({ story, slug, name, summary }: { story: Story; slug: string; name: string; summary: string | null }) {
   const t = getT();
   const f = getFormat();
   const { highlights, stats, gallery } = story;
@@ -115,6 +116,9 @@ export function MountainStory({ story, name, summary }: { story: Story; name: st
                 </ul>
               </details>
             )}
+            <Link href={`/contribute?about=${slug}`} className={`${LINK} mt-2 inline-block py-1`}>
+              {t("Something missing or out of date? Tell us")}
+            </Link>
           </section>
         </div>
       </div>

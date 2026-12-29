@@ -40,6 +40,12 @@ const config = {
     path: path.resolve(ROOT, process.env.STORIES_PATH || './server/data/mountain-stories.json'),
   },
 
+  // Opens the private team page (/team). Unset, or shorter than 12 characters:
+  // the page stays shut.
+  team: {
+    password: process.env.TEAM_PASSWORD || '',
+  },
+
   uploads: {
     dir: path.resolve(ROOT, process.env.UPLOAD_DIR || './server/uploads'),
     maxMb: parseInt(process.env.MAX_UPLOAD_MB, 10) || 8,

@@ -9,7 +9,6 @@
   "15": "Web dev tooling",
   "16": "Web UI libraries",
   "17": "Review findings: low",
-  "19": "Trails API",
   "20": "Daily sync workflow",
   "23": "TypeScript config",
   "24": "Mountain stories",
@@ -25,9 +24,7 @@
   "43": "Review findings: critical",
   "44": "Tailwind setup",
   "45": "Web scripts",
-  "47": "Next.js config",
   "48": "PostCSS config",
   "49": "ESLint config",
-  "50": "Research review notes",
-  "54": "Next.js types"
+  "50": "Research review notes"
 }

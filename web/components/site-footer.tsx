@@ -17,6 +17,7 @@ const COLUMNS = [
     links: [
       { href: "/community#volunteer", label: "Volunteer" },
       { href: "/community#report", label: "Report a trail" },
+      { href: "/contribute", label: "Request a mountain" },
       { href: "/program#impact", label: "Impact report" },
     ],
   },

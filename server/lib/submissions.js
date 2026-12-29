@@ -1,8 +1,9 @@
 'use strict';
 
 /**
- * Where visitor submissions live: trail reports and volunteer sign-ups. Also
- * the last good copy of the closure notices (see live-advisories.js).
+ * Where visitor submissions live: trail reports, volunteer sign-ups and requests
+ * for mountains. Also the last good copy of the closure notices (see
+ * live-advisories.js).
  *
  * - Production: Neon Postgres, when NETLIFY_DATABASE_URL (set by Netlify's
  *   Neon / Netlify DB extension) or DATABASE_URL is present. Unlike the
@@ -47,6 +48,25 @@ const SCHEMA = [
    )`,
   // One sign-up per address, whatever its capitalisation.
   'CREATE UNIQUE INDEX IF NOT EXISTS idx_volunteers_email ON volunteers (lower(email))',
+  // A visitor asks for a mountain that is missing ('new'), or sends what they
+  // know about one that is here ('info'). The id is the tracking code.
+  `CREATE TABLE IF NOT EXISTS mountain_requests (
+     id            TEXT PRIMARY KEY,
+     kind          TEXT NOT NULL CHECK (kind IN ('new','info')),
+     mountain      TEXT NOT NULL,
+     trail_slug    TEXT,
+     province      TEXT,
+     notes         TEXT,
+     source_url    TEXT,
+     contact_name  TEXT,
+     contact_email TEXT,
+     lang          TEXT NOT NULL DEFAULT 'en' CHECK (lang IN ('en','id')),
+     status        TEXT NOT NULL DEFAULT 'new' CHECK (status IN ('new','checking','added','declined')),
+     team_note     TEXT,
+     created_at    TIMESTAMPTZ NOT NULL DEFAULT now(),
+     updated_at    TIMESTAMPTZ NOT NULL DEFAULT now()
+   )`,
+  'CREATE INDEX IF NOT EXISTS idx_requests_status ON mountain_requests (status, created_at DESC)',
   // One row: advisories.json as last read from the repository.
   `CREATE TABLE IF NOT EXISTS advisory_feed (
      id         INTEGER PRIMARY KEY CHECK (id = 1),
@@ -185,6 +205,61 @@ async function countVolunteers(statuses) {
   return rows[0].n;
 }
 
+// --- Requests for mountains -----------------------------------------------------
+
+const rowToRequest = (row) => ({ ...row, created_at: iso(row.created_at), updated_at: iso(row.updated_at) });
+
+async function addRequest(r) {
+  await q(
+    `INSERT INTO mountain_requests (id, kind, mountain, trail_slug, province, notes, source_url, contact_name, contact_email, lang)
+     VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10)`,
+    [r.id, r.kind, r.mountain, r.trailSlug, r.province, r.notes, r.sourceUrl, r.contactName, r.contactEmail, r.lang]
+  );
+}
+
+async function getRequest(id) {
+  const rows = await q('SELECT * FROM mountain_requests WHERE id = $1', [id]);
+  return rows[0] ? rowToRequest(rows[0]) : null;
+}
+
+/** Newest first, optionally only some statuses. */
+async function listRequests({ statuses = null, limit = 500 } = {}) {
+  const rows = await q(
+    `SELECT * FROM mountain_requests WHERE $1::text[] IS NULL OR status = ANY($1::text[])
+     ORDER BY created_at DESC LIMIT $2`,
+    [statuses, limit]
+  );
+  return rows.map(rowToRequest);
+}
+
+/** { new: 3, checking: 1, … } */
+async function countRequests() {
+  const rows = await q('SELECT status, COUNT(*)::int AS n FROM mountain_requests GROUP BY status');
+  return Object.fromEntries(rows.map((r) => [r.status, r.n]));
+}
+
+const REQUEST_COLUMNS = { status: 'status', mountain: 'mountain', province: 'province', trailSlug: 'trail_slug', note: 'team_note' };
+
+/** Changes only the given fields. Returns the row, or null when there is none. */
+async function updateRequest(id, changes) {
+  const params = [id];
+  const set = [];
+  for (const [key, column] of Object.entries(REQUEST_COLUMNS)) {
+    if (changes[key] === undefined) continue;
+    params.push(changes[key]);
+    set.push(`${column} = $${params.length}`);
+  }
+  if (!set.length) return getRequest(id);
+  const rows = await q(`UPDATE mountain_requests SET ${set.join(', ')}, updated_at = now() WHERE id = $1 RETURNING *`, params);
+  return rows[0] ? rowToRequest(rows[0]) : null;
+}
+
+/** Returns false when there was nothing to delete. */
+async function deleteRequest(id) {
+  const rows = await q('DELETE FROM mountain_requests WHERE id = $1 RETURNING id', [id]);
+  return rows.length > 0;
+}
+
 // --- Closure notices ----------------------------------------------------------
 
 /** The stored notices file: { body, fetchedAt (ms) }, or null before the first save. */
@@ -215,6 +290,12 @@ module.exports = {
   countReports,
   addVolunteer,
   countVolunteers,
+  addRequest,
+  getRequest,
+  listRequests,
+  countRequests,
+  updateRequest,
+  deleteRequest,
   getAdvisoryFeed,
   saveAdvisoryFeed,
   backend,

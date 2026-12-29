@@ -24,7 +24,7 @@ const file = (...ids) => JSON.stringify(ids.map((id) => notice(id)));
 
 /** An updater with a fake clock, repository and database. */
 function setup({ repo, saved = null, at = BUILT + BUILD_MARGIN_MS + 1000, shippedCount = 1 }) {
-  const w = { at, repo, saved, showing: ['shipped'], reads: 0, dbDown: false, log: [] };
+  const w = { at, repo, saved, showing: ['shipped'], reads: 0, saves: 0, dbReads: 0, dbDown: false, log: [] };
   w.updater = createUpdater({
     now: () => w.at,
     builtAtMs: BUILT,
@@ -37,11 +37,13 @@ function setup({ repo, saved = null, at = BUILT + BUILD_MARGIN_MS + 1000, shippe
     },
     store: {
       get: async () => {
+        w.dbReads += 1;
         if (w.dbDown) throw new Error('database down');
         return w.saved;
       },
       save: async (copy) => {
         if (w.dbDown) throw new Error('database down');
+        w.saves += 1;
         w.saved = copy;
       },
     },
@@ -58,12 +60,21 @@ test('a new closure in the repository shows without a deploy, and is saved', asy
   assert.strictEqual(w.updater.state().from, 'repository');
 });
 
-test('a fresh saved copy is used without asking the repository', async () => {
-  const at = BUILT + BUILD_MARGIN_MS + 5 * 60_000;
-  const w = setup({ at, repo: file('x'), saved: { body: file('a'), fetchedAt: at - 60_000 } });
+test('the database is left alone while the repository gives the same file', async () => {
+  const w = setup({ repo: file('a') });
   await w.updater.refresh();
-  assert.deepStrictEqual(w.showing, ['a']);
-  assert.strictEqual(w.reads, 0);
+  assert.strictEqual(w.saves, 1);
+  for (let i = 0; i < 3; i += 1) {
+    w.at += FRESH_MS + 1;
+    await w.updater.refresh();
+  }
+  assert.strictEqual(w.reads, 4, 'the repository is asked every time');
+  assert.strictEqual(w.saves, 1, 'saved once');
+  assert.strictEqual(w.dbReads, 0, 'never read');
+  w.repo = file('b');
+  w.at += FRESH_MS + 1;
+  await w.updater.refresh();
+  assert.strictEqual(w.saves, 2, 'a new version is saved');
 });
 
 test('repository down: the last good copy stays, and it tries again sooner', async () => {
@@ -112,6 +123,10 @@ test('just after a build GitHub may still serve the older file: what shipped sta
   await w.updater.refresh();
   assert.deepStrictEqual(w.showing, ['shipped']);
   assert.strictEqual(w.saved, null);
+  w.at = BUILT + BUILD_MARGIN_MS + 2;
+  w.repo = file('new');
+  await w.updater.refresh();
+  assert.deepStrictEqual(w.showing, ['new'], 'and it reads as soon as that time is over');
 });
 
 for (const [what, body] of [

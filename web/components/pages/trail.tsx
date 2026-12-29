@@ -358,7 +358,7 @@ export default async function TrailPage({ lang, slug }: { lang: Lang; slug: stri
         </div>
       </section>
 
-      {story && <MountainStory story={story} name={trail.name} summary={story.tagline ? trail.summary : null} />}
+      {story && <MountainStory story={story} slug={trail.slug} name={trail.name} summary={story.tagline ? trail.summary : null} />}
     </>
   );
 }

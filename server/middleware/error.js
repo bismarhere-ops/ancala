@@ -31,7 +31,8 @@ function errorHandler(err, req, res, next) {
   const status = err.status || 500;
   const body = {
     error: err.code || (status >= 500 ? 'server_error' : 'request_error'),
-    message: err.message || 'Unexpected error',
+    // Its own words can name internals (hosts, settings): those go to the log only.
+    message: status >= 500 && !(err instanceof HttpError) ? 'Something went wrong on our side. Please try again.' : err.message || 'Unexpected error',
   };
   if (err.details) body.details = err.details;
 

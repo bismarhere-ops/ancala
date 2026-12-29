@@ -158,6 +158,8 @@ self.addEventListener('fetch', (event) => {
     event.respondWith(cacheFirst(request));
     return;
   }
+  // The team page shows visitors' names and emails: never keep a copy.
+  if (url.pathname.startsWith('/api/team/')) return;
   if (url.pathname.startsWith('/api/')) {
     event.respondWith(networkFirst(request));
     return;

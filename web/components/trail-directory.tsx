@@ -311,6 +311,13 @@ function Directory({ initialTrails, regionNames, params }: Props & { params: Par
             <div className="border-y py-16 text-center">
               <h3 className="text-2xl font-medium">{t("No trails match these filters.")}</h3>
               <p className="mt-2 text-muted-foreground">{t("Clear a filter or pick another island.")}</p>
+              {q && !sim && (
+                <p className="mt-6">
+                  <Link href={`/contribute?name=${encodeURIComponent(q)}`} className="font-semibold text-primary underline underline-offset-4">
+                    {t("Not on our list? Ask us to add it")}
+                  </Link>
+                </p>
+              )}
             </div>
           ) : (
             <>

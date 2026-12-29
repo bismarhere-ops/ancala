@@ -7,8 +7,9 @@
  *
  * The daily volcano job, the review agent and people all change one file in the
  * public repository. The API re-reads that file every few minutes and keeps the
- * last good copy in Neon, so every instance shares it and a GitHub outage
- * changes nothing. No password for the database ever has to leave the host.
+ * last good copy in Neon, for when GitHub does not answer. Neon is written only
+ * when an instance first sees a version and read only when GitHub fails, so the
+ * database can sleep (the free plan counts the hours it is awake).
  *
  * Rules, because this decides whether people hike into danger:
  * - A file that is broken, or suddenly has far fewer notices, is refused whole.
@@ -65,9 +66,12 @@ function within(ms, promise) {
  * `apply(notices)` puts a validated list in front of hikers.
  */
 function createUpdater({ get, store, apply, shippedCount, builtAtMs, now = Date.now, log = console.warn }) {
-  let nextCheck = 0;
+  // Until this moment what shipped may be newer than what GitHub still serves.
+  const settled = builtAtMs + BUILD_MARGIN_MS;
+  let nextCheck = settled + 1;
   let running = null;
   let shown = null; // the text now in front of hikers
+  let saved = null; // the text this instance last put in the database
   let state = { from: 'build', readAt: null };
 
   function check(body) {
@@ -96,29 +100,28 @@ function createUpdater({ get, store, apply, shippedCount, builtAtMs, now = Date.
   };
 
   async function update() {
-    const saved = await attempt('could not read the saved copy', () => store.get());
-    const usable = saved && saved.fetchedAt > builtAtMs + BUILD_MARGIN_MS;
-    if (usable && now() - saved.fetchedAt < FRESH_MS) {
-      if (await attempt('saved copy refused', () => (show(saved, 'neon'), true))) return true;
-    }
-
     const fetchedAt = now();
     const fresh = await attempt('repository copy refused', async () => {
       const copy = { body: await get(), fetchedAt };
       check(copy.body);
       return copy;
     });
-    if (fresh && fetchedAt > builtAtMs + BUILD_MARGIN_MS) {
+    if (fresh) {
       show(fresh, 'repository');
-      await attempt('could not save the copy', () => store.save(fresh));
+      // Once per instance and per version: the database can sleep in between.
+      if (fresh.body !== saved) {
+        await attempt('could not save the copy', async () => {
+          await store.save(fresh);
+          saved = fresh.body;
+        });
+      }
       return true;
     }
-    // Too soon after the build to know which is newer: what shipped is right.
-    if (fresh) return true;
 
-    // Never step back to something older than what is already showing.
-    if (usable && saved.fetchedAt >= (Date.parse(state.readAt) || 0)) {
-      await attempt('saved copy refused', () => show(saved, 'neon'));
+    const copy = await attempt('could not read the saved copy', () => store.get());
+    // Never use a copy older than this build, or than what is already showing.
+    if (copy && copy.fetchedAt > settled && copy.fetchedAt >= (Date.parse(state.readAt) || 0)) {
+      await attempt('saved copy refused', () => show(copy, 'neon'));
     }
     return false;
   }

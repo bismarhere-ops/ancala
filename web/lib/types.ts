@@ -253,3 +253,43 @@ export interface ReportListResponse {
 export interface AdvisoryListResponse {
   data: Advisory[];
 }
+
+// --- Requests for mountains ---------------------------------------------------------
+export type RequestStatus = "new" | "checking" | "added" | "declined";
+
+/** What the holder of a tracking code sees. */
+export interface TrackedRequest {
+  code: string;
+  kind: "new" | "info";
+  mountain: string;
+  status: RequestStatus;
+  note: string | null;
+  trail: { slug: string; name: string } | null;
+  createdAt: string;
+  updatedAt: string;
+}
+
+/** One line of the public list: a mountain the team has started on. */
+export interface RequestedMountain {
+  mountain: string;
+  province: string | null;
+  status: "checking" | "added";
+  trail: { slug: string; name: string } | null;
+  people: number;
+  updatedAt: string;
+}
+
+export interface RequestListResponse {
+  data: RequestedMountain[];
+  /** How many nobody has looked at yet. Only the number is public. */
+  waiting: number;
+}
+
+/** Team only: with what the visitor wrote and how to reach them. */
+export interface TeamRequest extends TrackedRequest {
+  province: string | null;
+  notes: string | null;
+  sourceUrl: string | null;
+  contact: { name: string | null; email: string | null };
+  lang: "en" | "id";
+}

@@ -157,6 +157,19 @@ export default async function CommunityPage({ lang }: { lang: Lang }) {
         </div>
       </section>
 
+      {/* Missing mountains */}
+      <section className="container flex flex-col items-start gap-5 py-12 md:flex-row md:items-center md:justify-between">
+        <div>
+          <h2 className="text-3xl font-medium">{t("Is your mountain missing?")}</h2>
+          <p className="mt-2 max-w-xl text-muted-foreground">
+            {t("Ask us to add it, or send what you know about one that is here. You can follow your request with a code.")}
+          </p>
+        </div>
+        <Button asChild size="lg">
+          <Link href="/contribute">{t("Request a mountain")}</Link>
+        </Button>
+      </section>
+
       <InstagramFeed posts={instagramPosts()} account={INSTAGRAM_ACCOUNT} />
 
       {/* Volunteer */}

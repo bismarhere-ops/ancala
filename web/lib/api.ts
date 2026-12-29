@@ -3,6 +3,8 @@ import type {
   AdvisoryListResponse,
   ImpactResponse,
   ReportListResponse,
+  RequestListResponse,
+  TrackedRequest,
   Trail,
   TrailListResponse,
   WeatherResponse,
@@ -156,4 +158,42 @@ export async function registerVolunteer(payload: {
   const json = await res.json().catch(() => ({}));
   if (!res.ok) throw new Error(json?.message || `Request failed (${res.status})`);
   return json;
+}
+
+// --- Requests for mountains --------------------------------------------------
+export async function listRequests() {
+  return req<RequestListResponse>(`/api/requests`, { revalidate: 60 });
+}
+
+export interface NewRequest {
+  kind: "new" | "info";
+  mountain?: string;
+  trailSlug?: string;
+  province?: string;
+  notes?: string;
+  sourceUrl?: string;
+  name?: string;
+  email?: string;
+  lang: Lang;
+  website?: string;
+}
+
+/** Sends a request. Resolves to its tracking code. */
+export async function sendRequest(payload: NewRequest): Promise<{ code: string; mountain: string }> {
+  const res = await fetch(`/api/requests`, {
+    method: "POST",
+    headers: { "content-type": "application/json" },
+    body: JSON.stringify(payload),
+  });
+  const json = await res.json().catch(() => ({}));
+  if (!res.ok) throw new Error(res.status === 400 ? "Something in the form is not right. Check it and try again." : json?.message || "Something went wrong.");
+  return json.data;
+}
+
+/** One request by its code. Null when no request has that code. */
+export async function followRequest(code: string): Promise<TrackedRequest | null> {
+  const res = await fetch(`/api/requests/${encodeURIComponent(code)}`);
+  if (res.status === 404) return null;
+  if (!res.ok) throw new Error("Something went wrong.");
+  return (await res.json()).data;
 }
