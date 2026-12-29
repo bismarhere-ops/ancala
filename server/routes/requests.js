@@ -11,11 +11,11 @@
 
 const crypto = require('crypto');
 const express = require('express');
-const rateLimit = require('express-rate-limit');
 const { z } = require('zod');
 const { db } = require('../db');
 const store = require('../lib/submissions');
-const config = require('../config');
+const alerts = require('../lib/alerts');
+const sendLimit = require('../middleware/send-limit');
 const { HttpError } = require('../middleware/error');
 
 const router = express.Router();
@@ -82,19 +82,23 @@ function mapTracked(r) {
   };
 }
 
-/** "Gunung Raya", "gn. raya" and "Mount Raya" are one mountain. */
-const mountainKey = (name) =>
-  name.toLowerCase().replace(/^\s*(?:gunung|gn|gng|mount|mt)\b[.\s]*/, '').replace(/[^\p{L}\p{N}]+/gu, ' ').trim();
+const plain = (s) => (s ?? '').toLowerCase().replace(/[^\p{L}\p{N}]+/gu, ' ').trim();
+/** "Gunung Raya", "gn. raya" and "Mount Raya" are one name. */
+const plainName = (name) => plain(name.replace(/^\s*(?:gunung|gn|gng|mount|mt)\b[.\s]*/i, ''));
 
-/** One line per missing mountain, however many people asked for it. */
+/**
+ * One line per missing mountain, however many people asked for it. Indonesia
+ * has many mountains of the same name, so two provinces make two lines.
+ */
 function board(rows) {
-  const lines = new Map();
+  const lines = [];
   for (const r of rows) {
     if (r.kind !== 'new') continue;
-    const key = mountainKey(r.mountain);
-    const line = lines.get(key);
+    const line = lines.find(
+      (x) => plainName(x.mountain) === plainName(r.mountain) && (!x.province || !r.province || plain(x.province) === plain(r.province))
+    );
     if (!line) {
-      lines.set(key, {
+      lines.push({
         mountain: r.mountain,
         province: r.province,
         status: r.status,
@@ -110,22 +114,13 @@ function board(rows) {
     if (r.status === 'added') line.status = 'added';
     if (r.updated_at > line.updatedAt) line.updatedAt = r.updated_at;
   }
-  return [...lines.values()].sort((a, b) => b.updatedAt.localeCompare(a.updatedAt));
+  return lines.sort((a, b) => b.updatedAt.localeCompare(a.updatedAt));
 }
 
 // --- Routes ---------------------------------------------------------------------
 
-// Enough for a group at one basecamp's Wi-Fi, too few to flood the list.
-const sendLimit = rateLimit({
-  windowMs: 60 * 60_000,
-  max: config.env === 'test' ? 10_000 : 20,
-  standardHeaders: true,
-  legacyHeaders: false,
-  message: { error: 'rate_limited', message: 'Too many requests from this connection. Try again in an hour.' },
-});
-
 // POST /api/requests — ask for a mountain, or send information about one
-router.post('/', sendLimit, async (req, res, next) => {
+router.post('/', sendLimit(20), async (req, res, next) => {
   try {
     const body = createSchema.parse(req.body);
     const trail = body.kind === 'info' ? trailOf(body.trailSlug) : null;
@@ -147,6 +142,7 @@ router.post('/', sendLimit, async (req, res, next) => {
         contactEmail: body.email ?? null,
         lang: body.lang,
       });
+      await alerts.tell('request', async () => ({ waiting: (await store.countRequests()).new ?? 0 }));
     }
     res.status(201).json({ data: { code: id, status: 'new', mountain: trail ? trail.name : body.mountain } });
   } catch (err) {

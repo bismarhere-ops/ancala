@@ -293,3 +293,17 @@ export interface TeamRequest extends TrackedRequest {
   contact: { name: string | null; email: string | null };
   lang: "en" | "id";
 }
+
+export type VolunteerStatus = "pending" | "confirmed" | "active" | "paused";
+
+/** Team only. */
+export interface TeamVolunteer {
+  id: string;
+  name: string;
+  email: string;
+  phone: string | null;
+  region: string | null;
+  interests: string[];
+  status: VolunteerStatus;
+  createdAt: string;
+}

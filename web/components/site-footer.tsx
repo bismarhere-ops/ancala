@@ -74,6 +74,7 @@ export function SiteFooter() {
           <span className="flex flex-wrap gap-x-6">
             <span>© 2026 Forest Guardian</span>
             <span>{t("Hike. Protect. Restore.")}</span>
+            <Link href="/team" className="hover:text-white">{t("Team")}</Link>
           </span>
         </div>
       </div>

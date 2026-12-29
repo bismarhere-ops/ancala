@@ -14,6 +14,7 @@ import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { useLang, useT } from "@/lib/i18n/client";
 import { sendRequest } from "@/lib/api";
+import { sendError } from "@/lib/send-error";
 import { bareName } from "@/lib/skyline";
 import { cn } from "@/lib/utils";
 
@@ -57,13 +58,18 @@ function alreadyHere(trails: KnownTrail[], typed: string) {
 export function RequestForm({ trails, onSent }: { trails: KnownTrail[]; onSent: (code: string) => void }) {
   const t = useT();
   const lang = useLang();
-  const { register, handleSubmit, reset, setValue, watch, formState } = useForm<FormValues>({
+  const { register, handleSubmit, reset, setValue, clearErrors, watch, formState } = useForm<FormValues>({
     resolver: zodResolver(schema),
     defaultValues: EMPTY,
   });
   const { errors, isSubmitting } = formState;
   const [sent, setSent] = React.useState<{ code: string; mountain: string } | null>(null);
   const done = React.useRef<HTMLHeadingElement>(null);
+
+  // Until the page's scripts run, Send would be an ordinary form post: the
+  // request would be lost, with the name and email in the address bar.
+  const [ready, setReady] = React.useState(false);
+  React.useEffect(() => setReady(true), []);
 
   // Links from the trail list and the mountain pages say what this is about.
   React.useEffect(() => {
@@ -81,6 +87,7 @@ export function RequestForm({ trails, onSent }: { trails: KnownTrail[]; onSent: 
   }, [sent]);
 
   const kind = watch("kind");
+  React.useEffect(() => clearErrors(), [kind, clearErrors]);
   const here = kind === "new" ? alreadyHere(trails, watch("mountain")) : undefined;
 
   async function onSubmit(v: FormValues) {
@@ -100,18 +107,14 @@ export function RequestForm({ trails, onSent }: { trails: KnownTrail[]; onSent: 
       setSent(result);
       reset(EMPTY);
     } catch (err) {
-      toast.error(
-        navigator.onLine === false
-          ? t("No signal. Your request is still in the form: send it when you are back in range.")
-          : t(err instanceof Error ? err.message : "Something went wrong.")
-      );
+      toast.error(sendError(err, t, "No signal. Your request is still in the form: send it when you are back in range."));
     }
   }
 
   if (sent)
     return (
       <div className="self-start rounded-2xl border bg-card p-6 md:p-8">
-        <h3 ref={done} tabIndex={-1} className="text-2xl font-medium outline-none">
+        <h3 ref={done} tabIndex={-1} className="text-2xl font-medium outline-none [overflow-wrap:anywhere]">
           {t("Thank you. We have your request for {mountain}.", { mountain: sent.mountain })}
         </h3>
         <p className="mt-4 text-muted-foreground">{t("Your tracking code")}</p>
@@ -159,23 +162,24 @@ export function RequestForm({ trails, onSent }: { trails: KnownTrail[]; onSent: 
     );
 
   return (
-    <form onSubmit={handleSubmit(onSubmit)} noValidate className="space-y-5 self-start rounded-2xl border bg-card p-6 md:p-8">
-      <fieldset>
-        <legend className="mb-2 text-sm font-medium">{t("What do you want to send?")}</legend>
-        <div className="grid gap-2 sm:grid-cols-2">
-          {KINDS.map((k) => (
-            <label
-              key={k.value}
-              className={cn(
-                "flex min-h-12 cursor-pointer items-center gap-3 rounded-lg border px-4 py-3 text-[15px] has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-ring",
-                kind === k.value ? "border-primary bg-primary/5 font-medium" : "bg-background hover:bg-secondary/40"
-              )}
-            >
-              <input type="radio" value={k.value} {...register("kind")} className="size-4 shrink-0 accent-[hsl(var(--primary))]" />
-              {t(k.label)}
-            </label>
-          ))}
-        </div>
+    <form onSubmit={handleSubmit(onSubmit)} noValidate className="self-start rounded-2xl border bg-card p-6 md:p-8">
+      <fieldset disabled={!ready} className="min-w-0 space-y-5">
+        <fieldset>
+          <legend className="mb-2 text-sm font-medium">{t("What do you want to send?")}</legend>
+          <div className="grid gap-2 sm:grid-cols-2">
+            {KINDS.map((k) => (
+              <label
+                key={k.value}
+                className={cn(
+                  "flex min-h-12 cursor-pointer items-center gap-3 rounded-lg border px-4 py-3 text-[15px] has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-ring",
+                  kind === k.value ? "border-primary bg-primary/5 font-medium" : "bg-background hover:bg-secondary/40"
+                )}
+              >
+                <input type="radio" value={k.value} {...register("kind")} className="size-4 shrink-0 accent-[hsl(var(--primary))]" />
+                {t(k.label)}
+              </label>
+            ))}
+          </div>
       </fieldset>
 
       {kind === "new" ? (
@@ -192,7 +196,7 @@ export function RequestForm({ trails, onSent }: { trails: KnownTrail[]; onSent: 
           {here && (
             <p role="status" className="rounded-lg bg-sand/25 px-4 py-3 text-[15px] sm:col-span-2">
               {t("{name} is already on the site.", { name: here.name })}{" "}
-              <Link href={`/trails/${here.slug}`} className="font-semibold text-primary underline underline-offset-4">
+              <Link href={`/trails/${here.slug}`} target="_blank" className="font-semibold text-primary underline underline-offset-4">
                 {t("Open its page")}
               </Link>{" "}
               {t("or")}{" "}
@@ -253,7 +257,7 @@ export function RequestForm({ trails, onSent }: { trails: KnownTrail[]; onSent: 
             {error("email")}
           </div>
         </div>
-        <p className="mt-2 text-sm text-muted-foreground">{t("Only our team sees your name, email and what you write here.")}</p>
+        <p className="mt-2 text-sm text-muted-foreground">{t("We may show the mountain and its province in the public list. Only our team sees your name, email and message.")}</p>
       </div>
 
       {/* For programs that fill in every field; people never reach it. */}
@@ -267,6 +271,7 @@ export function RequestForm({ trails, onSent }: { trails: KnownTrail[]; onSent: 
       <Button type="submit" size="lg" disabled={isSubmitting} className="w-full sm:w-auto">
         {t(isSubmitting ? "Sending…" : "Send request")}
       </Button>
+      </fieldset>
     </form>
   );
 }

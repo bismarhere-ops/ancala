@@ -67,6 +67,20 @@ const SCHEMA = [
      updated_at    TIMESTAMPTZ NOT NULL DEFAULT now()
    )`,
   'CREATE INDEX IF NOT EXISTS idx_requests_status ON mountain_requests (status, created_at DESC)',
+  // Phones and computers where somebody of the team turned alerts on (alerts.js).
+  `CREATE TABLE IF NOT EXISTS push_devices (
+     endpoint   TEXT PRIMARY KEY,
+     p256dh     TEXT NOT NULL,
+     auth       TEXT NOT NULL,
+     lang       TEXT NOT NULL DEFAULT 'en' CHECK (lang IN ('en','id')),
+     created_at TIMESTAMPTZ NOT NULL DEFAULT now()
+   )`,
+  // One row: the key pair that proves a push message is ours. Made once.
+  `CREATE TABLE IF NOT EXISTS push_keys (
+     id          INTEGER PRIMARY KEY CHECK (id = 1),
+     public_key  TEXT NOT NULL,
+     private_key TEXT NOT NULL
+   )`,
   // One row: advisories.json as last read from the repository.
   `CREATE TABLE IF NOT EXISTS advisory_feed (
      id         INTEGER PRIMARY KEY CHECK (id = 1),
@@ -205,6 +219,30 @@ async function countVolunteers(statuses) {
   return rows[0].n;
 }
 
+const rowToVolunteer = (row) => ({ ...row, interests: asArray(row.interests), created_at: iso(row.created_at) });
+
+/** For the team: those still waiting for a reply first, the longest wait on top. */
+async function listVolunteers({ limit = 500 } = {}) {
+  const rows = await q(
+    `SELECT * FROM volunteers
+     ORDER BY (status = 'pending') DESC, CASE WHEN status = 'pending' THEN created_at END ASC, created_at DESC LIMIT $1`,
+    [limit]
+  );
+  return rows.map(rowToVolunteer);
+}
+
+/** Returns the row, or null when there is none. */
+async function setVolunteerStatus(id, status) {
+  const rows = await q('UPDATE volunteers SET status = $2 WHERE id = $1 RETURNING *', [id, status]);
+  return rows[0] ? rowToVolunteer(rows[0]) : null;
+}
+
+/** Returns false when there was nothing to delete. */
+async function deleteVolunteer(id) {
+  const rows = await q('DELETE FROM volunteers WHERE id = $1 RETURNING id', [id]);
+  return rows.length > 0;
+}
+
 // --- Requests for mountains -----------------------------------------------------
 
 const rowToRequest = (row) => ({ ...row, created_at: iso(row.created_at), updated_at: iso(row.updated_at) });
@@ -222,11 +260,11 @@ async function getRequest(id) {
   return rows[0] ? rowToRequest(rows[0]) : null;
 }
 
-/** Newest first, optionally only some statuses. */
+/** Those that still need work first, then newest first. Optionally only some statuses. */
 async function listRequests({ statuses = null, limit = 500 } = {}) {
   const rows = await q(
     `SELECT * FROM mountain_requests WHERE $1::text[] IS NULL OR status = ANY($1::text[])
-     ORDER BY created_at DESC LIMIT $2`,
+     ORDER BY (status IN ('new','checking')) DESC, created_at DESC LIMIT $2`,
     [statuses, limit]
   );
   return rows.map(rowToRequest);
@@ -260,6 +298,36 @@ async function deleteRequest(id) {
   return rows.length > 0;
 }
 
+// --- Alerts for the team ----------------------------------------------------------
+
+async function listDevices() {
+  return q('SELECT endpoint, p256dh, auth, lang FROM push_devices');
+}
+
+async function saveDevice(d) {
+  await q(
+    `INSERT INTO push_devices (endpoint, p256dh, auth, lang) VALUES ($1, $2, $3, $4)
+     ON CONFLICT (endpoint) DO UPDATE SET p256dh = excluded.p256dh, auth = excluded.auth, lang = excluded.lang`,
+    [d.endpoint, d.p256dh, d.auth, d.lang]
+  );
+}
+
+async function removeDevice(endpoint) {
+  await q('DELETE FROM push_devices WHERE endpoint = $1', [endpoint]);
+}
+
+/** The stored key pair. The first caller ever makes it; two at once agree on one. */
+async function getPushKeys(make) {
+  const read = () => q('SELECT public_key, private_key FROM push_keys WHERE id = 1');
+  let rows = await read();
+  if (!rows.length) {
+    const { publicKey, privateKey } = make();
+    await q('INSERT INTO push_keys (id, public_key, private_key) VALUES (1, $1, $2) ON CONFLICT (id) DO NOTHING', [publicKey, privateKey]);
+    rows = await read();
+  }
+  return { publicKey: rows[0].public_key, privateKey: rows[0].private_key };
+}
+
 // --- Closure notices ----------------------------------------------------------
 
 /** The stored notices file: { body, fetchedAt (ms) }, or null before the first save. */
@@ -290,12 +358,19 @@ module.exports = {
   countReports,
   addVolunteer,
   countVolunteers,
+  listVolunteers,
+  setVolunteerStatus,
+  deleteVolunteer,
   addRequest,
   getRequest,
   listRequests,
   countRequests,
   updateRequest,
   deleteRequest,
+  listDevices,
+  saveDevice,
+  removeDevice,
+  getPushKeys,
   getAdvisoryFeed,
   saveAdvisoryFeed,
   backend,

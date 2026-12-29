@@ -1,10 +1,14 @@
 'use strict';
 
-/** The private side of requests for mountains: read them all, move them along. */
+/**
+ * The private side: read sign-ups and requests for mountains, move them along,
+ * and turn alerts on for a phone or computer.
+ */
 
 const express = require('express');
 const { z } = require('zod');
 const store = require('../lib/submissions');
+const alerts = require('../lib/alerts');
 const { teamOnly } = require('../middleware/team');
 const { HttpError } = require('../middleware/error');
 const { readCode, trailOf } = require('./requests');
@@ -50,7 +54,9 @@ function codeOf(req) {
 // GET /api/team/requests
 router.get('/requests', async (_req, res, next) => {
   try {
-    res.json({ data: (await store.listRequests()).map(mapRequest) });
+    const [rows, counts] = await Promise.all([store.listRequests(), store.countRequests()]);
+    // The list stops at a few hundred; the counts say so when it does.
+    res.json({ data: { list: rows.map(mapRequest), counts } });
   } catch (err) {
     next(err);
   }
@@ -80,4 +86,107 @@ router.delete('/requests/:code', async (req, res, next) => {
   }
 });
 
+// --- Volunteer sign-ups -----------------------------------------------------------
+
+const VOLUNTEER_STATUSES = ['pending', 'confirmed', 'active', 'paused'];
+
+const mapVolunteer = (v) => ({
+  id: v.id,
+  name: v.name,
+  email: v.email,
+  phone: v.phone,
+  region: v.region,
+  interests: v.interests,
+  status: v.status,
+  createdAt: v.created_at,
+});
+
+// GET /api/team/volunteers
+router.get('/volunteers', async (_req, res, next) => {
+  try {
+    const [rows, total] = await Promise.all([store.listVolunteers(), store.countVolunteers(VOLUNTEER_STATUSES)]);
+    res.json({ data: { list: rows.map(mapVolunteer), total } });
+  } catch (err) {
+    next(err);
+  }
+});
+
+// PATCH /api/team/volunteers/:id
+router.patch('/volunteers/:id', async (req, res, next) => {
+  try {
+    const { status } = z.object({ status: z.enum(VOLUNTEER_STATUSES) }).strict().parse(req.body);
+    const row = await store.setVolunteerStatus(String(req.params.id), status);
+    if (!row) throw new HttpError(404, 'This sign-up is no longer there');
+    res.json({ data: mapVolunteer(row) });
+  } catch (err) {
+    next(err);
+  }
+});
+
+// DELETE /api/team/volunteers/:id — when somebody asks us to forget them
+router.delete('/volunteers/:id', async (req, res, next) => {
+  try {
+    if (!(await store.deleteVolunteer(String(req.params.id)))) throw new HttpError(404, 'This sign-up is no longer there');
+    res.status(204).end();
+  } catch (err) {
+    next(err);
+  }
+});
+
+// --- Alerts -----------------------------------------------------------------------
+
+// The push services of Chrome and Edge, Firefox, Windows and Apple. We send to
+// the address we are given, so it must be one of these and nothing else.
+const PUSH_HOST = /^(?:fcm\.googleapis\.com|jmt17\.google\.com|(?:[a-z0-9-]+\.)*push\.services\.mozilla\.com|(?:[a-z0-9-]+\.)+notify\.windows\.com|(?:[a-z0-9-]+\.)*push\.apple\.com)$/;
+
+function isPushAddress(address) {
+  try {
+    const u = new URL(address);
+    return u.protocol === 'https:' && !u.port && !u.username && PUSH_HOST.test(u.hostname);
+  } catch {
+    return false;
+  }
+}
+
+const key = z.string().max(200).regex(/^[\w-]+=*$/);
+const deviceSchema = z.object({
+  endpoint: z.string().max(1000).refine(isPushAddress, 'Not a push service we know'),
+  keys: z.object({ p256dh: key, auth: key }),
+  lang: z.enum(['en', 'id']).default('en'),
+  /** Send a first message, so the person sees that it works. */
+  test: z.boolean().default(false),
+});
+
+// GET /api/team/alerts — the public key a browser needs to turn alerts on
+router.get('/alerts', async (_req, res, next) => {
+  try {
+    res.json({ data: { publicKey: await alerts.publicKey() } });
+  } catch (err) {
+    next(err);
+  }
+});
+
+// POST /api/team/alerts — turn alerts on for one device
+router.post('/alerts', async (req, res, next) => {
+  try {
+    const body = deviceSchema.parse(req.body);
+    const device = { endpoint: body.endpoint, ...body.keys, lang: body.lang };
+    await store.saveDevice(device);
+    res.json({ data: { sent: body.test ? await alerts.toDevice(device, 'test') : null } });
+  } catch (err) {
+    next(err);
+  }
+});
+
+// DELETE /api/team/alerts — turn them off
+router.delete('/alerts', async (req, res, next) => {
+  try {
+    await store.removeDevice(z.object({ endpoint: z.string().max(1000) }).parse(req.body).endpoint);
+    res.status(204).end();
+  } catch (err) {
+    next(err);
+  }
+});
+
 module.exports = router;
+module.exports.isPushAddress = isPushAddress;

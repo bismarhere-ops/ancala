@@ -40,10 +40,17 @@ const config = {
     path: path.resolve(ROOT, process.env.STORIES_PATH || './server/data/mountain-stories.json'),
   },
 
+  // Who a push service can turn to about our messages (it must be a web address).
+  site:
+    (process.env.VERCEL_PROJECT_PRODUCTION_URL && `https://${process.env.VERCEL_PROJECT_PRODUCTION_URL}`) ||
+    (process.env.NETLIFY && process.env.URL) ||
+    'https://github.com/bismarhere-ops/ancala',
+
   // Opens the private team page (/team). Unset, or shorter than 12 characters:
   // the page stays shut.
   team: {
-    password: process.env.TEAM_PASSWORD || '',
+    // Trimmed: a space or line break pasted along would lock everybody out.
+    password: (process.env.TEAM_PASSWORD || '').trim(),
   },
 
   uploads: {

@@ -20,9 +20,10 @@ const { readCode, newCode } = require('./requests');
 
 test.after(() => fs.rmSync(tmpDir, { recursive: true, force: true }));
 
+const plain = (p) => p.toLowerCase().trim();
 const send = (body) => request('/api/requests', { method: 'POST', body });
 const team = (p = '', opts = {}, password = 'correct horse battery') =>
-  request(`/api/team/requests${p}`, { ...opts, headers: { authorization: `Bearer ${password}` } });
+  request(`/api/team/requests${p}`, { ...opts, headers: { authorization: `Bearer ${encodeURIComponent(password)}` } });
 
 const SECRET = { name: 'Private Person', email: 'private@example.com', notes: 'my private words' };
 
@@ -75,6 +76,21 @@ test('several people asking for one mountain make one line', async () => {
   assert.strictEqual(lines[0].people, 3);
 });
 
+test('two mountains of one name in two provinces stay two lines', async () => {
+  const add = async (province, changes) => {
+    const { body } = await send({ kind: 'new', mountain: 'Gunung Kembar', province });
+    await team(`/${body.data.code}`, { method: 'PATCH', body: { status: 'checking', ...changes } });
+  };
+  await add('Jawa Barat', { status: 'added', trailSlug: 'prau' });
+  await add('Aceh');
+  await add('aceh ');
+  const lines = (await request('/api/requests')).body.data.filter((x) => x.mountain === 'Gunung Kembar');
+  assert.deepStrictEqual(
+    lines.map((x) => [plain(x.province), x.status, x.people, x.trail?.slug ?? null]).sort(),
+    [['aceh', 'checking', 2, null], ['jawa barat', 'added', 1, 'prau']]
+  );
+});
+
 test('information about a mountain that is here', async () => {
   const ok = await send({ kind: 'info', trailSlug: 'semeru', notes: 'The basecamp moved' });
   assert.strictEqual(ok.status, 201);
@@ -121,7 +137,7 @@ test('the team sees everything, and only the team', async () => {
   const all = await team();
   assert.strictEqual(all.status, 200);
   assert.strictEqual(all.headers['cache-control'], 'no-store');
-  const mine = all.body.data.find((x) => x.mountain === 'Team Sees This');
+  const mine = all.body.data.list.find((x) => x.mountain === 'Team Sees This');
   assert.deepStrictEqual(mine.contact, { name: SECRET.name, email: SECRET.email });
 
   for (const [method, p, body] of [['GET', ''], ['PATCH', `/${mine.code}`, { status: 'added' }], ['DELETE', `/${mine.code}`]]) {

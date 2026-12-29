@@ -5,6 +5,8 @@ const { z } = require('zod');
 const { nanoid } = require('nanoid');
 const { db } = require('../db');
 const store = require('../lib/submissions');
+const alerts = require('../lib/alerts');
+const sendLimit = require('../middleware/send-limit');
 const { upload, photoUrl, hasImageSignature, removeFiles } = require('../middleware/upload');
 const { HttpError } = require('../middleware/error');
 
@@ -54,7 +56,7 @@ function mapReport(r) {
 // --- Routes ---------------------------------------------------------------
 
 // POST /api/reports  (multipart: photos[]) — create a new report
-router.post('/', upload.array('photos', 4), async (req, res, next) => {
+router.post('/', sendLimit(60), upload.array('photos', 4), async (req, res, next) => {
   // Any rejection below must not leave the uploaded files on disk.
   try {
     for (const f of req.files || []) {
@@ -63,7 +65,8 @@ router.post('/', upload.array('photos', 4), async (req, res, next) => {
       }
     }
     const body = createSchema.parse(req.body);
-    if (body.trailSlug && !SELECT_TRAIL.get(body.trailSlug)) {
+    const trail = body.trailSlug ? SELECT_TRAIL.get(body.trailSlug) : null;
+    if (body.trailSlug && !trail) {
       throw new HttpError(400, `Unknown trail: ${body.trailSlug}`);
     }
 
@@ -84,6 +87,7 @@ router.post('/', upload.array('photos', 4), async (req, res, next) => {
       anonymous: anon,
       photos,
     });
+    await alerts.tell('report', { mountain: trail?.name, severity: body.severity || 'medium' });
 
     res.status(201).json({
       data: {

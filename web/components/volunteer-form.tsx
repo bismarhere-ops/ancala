@@ -12,8 +12,9 @@ import { Checkbox } from "@/components/ui/checkbox";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { useT } from "@/lib/i18n/client";
 import { registerVolunteer } from "@/lib/api";
+import { sendError } from "@/lib/send-error";
 
-const INTERESTS = [
+export const INTERESTS = [
   { id: "planting", label: "Planting days" },
   { id: "cleanup", label: "Trail clean-up" },
   { id: "bootcamp", label: "Guardian Bootcamp" },
@@ -60,7 +61,7 @@ export function VolunteerForm() {
       toast.success(t("Welcome, Guardian. Our team will reach out within 48 hours."));
       reset();
     } catch (err) {
-      toast.error(navigator.onLine === false ? t("No signal. Try again when you are back in range.") : t(err instanceof Error ? err.message : "Something went wrong."));
+      toast.error(sendError(err, t));
     } finally {
       setSubmitting(false);
     }

@@ -1,12 +1,14 @@
 "use client";
 
 import * as React from "react";
+import { toast } from "sonner";
 import Link from "@/components/link";
 import { RequestSteps } from "@/components/request-steps";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { useFormat, useT } from "@/lib/i18n/client";
 import { followRequest } from "@/lib/api";
+import { sendError } from "@/lib/send-error";
 import type { TrackedRequest } from "@/lib/types";
 
 type Found = TrackedRequest | "missing" | "failed";
@@ -39,11 +41,17 @@ export function RequestTracker({ codes, onFound, onForget }: { codes: string[]; 
       setFound((now) => ({ ...now, [r.code]: r }));
       onFound(r.code);
       setTyped("");
-    } catch {
-      setMessage(t(navigator.onLine === false ? "No signal. Try again when you are back in range." : "Something went wrong."));
+    } catch (err) {
+      setMessage(sendError(err, t));
     } finally {
       setBusy(false);
     }
+  }
+
+  /** The code may be written down nowhere else, so it is shown once more, with a way back. */
+  function forget(code: string) {
+    onForget(code);
+    toast(t("No longer following {code}.", { code }), { duration: 10_000, action: { label: t("Undo"), onClick: () => onFound(code) } });
   }
 
   return (
@@ -71,7 +79,7 @@ export function RequestTracker({ codes, onFound, onForget }: { codes: string[]; 
       <ul className="mt-2 space-y-5">
         {codes.map((code) => (
           <li key={code} className="rounded-2xl border bg-card p-5 md:p-6">
-            <Followed code={code} request={found[code]} onRetry={() => load(code)} onForget={() => onForget(code)} />
+            <Followed code={code} request={found[code]} onRetry={() => load(code)} onForget={() => forget(code)} />
           </li>
         ))}
       </ul>
@@ -102,7 +110,7 @@ function Followed({ code, request: r, onRetry, onForget }: { code: string; reque
   return (
     <article>
       <div className="flex flex-wrap items-baseline justify-between gap-x-6 gap-y-1">
-        <h3 className="text-xl font-medium">{r.kind === "info" ? t("Info on {name}", { name: r.mountain }) : r.mountain}</h3>
+        <h3 className="min-w-0 text-xl font-medium [overflow-wrap:anywhere]">{r.kind === "info" ? t("Info on {name}", { name: r.mountain }) : r.mountain}</h3>
         <span className="text-[15px] text-muted-foreground">{r.code}</span>
       </div>
       <p className="mb-5 mt-1 text-[15px] text-muted-foreground">
@@ -111,7 +119,7 @@ function Followed({ code, request: r, onRetry, onForget }: { code: string; reque
       </p>
       <RequestSteps status={r.status} t={t} />
       {r.note && (
-        <p className="mt-5 rounded-lg bg-secondary/60 px-4 py-3 text-[15px]">
+        <p className="mt-5 rounded-lg bg-secondary/60 px-4 py-3 text-[15px] [overflow-wrap:anywhere]">
           <span className="font-semibold">{t("From our team:")}</span> {r.note}
         </p>
       )}

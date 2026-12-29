@@ -47,7 +47,7 @@ export function siteMeta(lang: Lang): Metadata {
     },
     twitter: { card: "summary_large_image" },
     manifest: "/manifest.webmanifest",
-    icons: { icon: "/icon.svg", shortcut: "/favicon.svg", apple: "/icon.svg" },
+    icons: { icon: "/icon.svg", shortcut: "/favicon.svg", apple: "/icon-192.png" },
     appleWebApp: { capable: true, statusBarStyle: "default", title: "Forest Guardian" },
   };
 }

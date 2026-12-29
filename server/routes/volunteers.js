@@ -4,6 +4,8 @@ const express = require('express');
 const { z } = require('zod');
 const { nanoid } = require('nanoid');
 const store = require('../lib/submissions');
+const alerts = require('../lib/alerts');
+const sendLimit = require('../middleware/send-limit');
 const { HttpError } = require('../middleware/error');
 
 const router = express.Router();
@@ -20,7 +22,7 @@ const registerSchema = z.object({
 });
 
 // POST /api/volunteers — register as a guardian
-router.post('/', async (req, res, next) => {
+router.post('/', sendLimit(60), async (req, res, next) => {
   try {
     // Accept JSON body, or urlencoded multi-value `interests`.
     const payload = {
@@ -43,6 +45,7 @@ router.post('/', async (req, res, next) => {
       interests: data.interests,
     });
     if (!added) throw new HttpError(409, 'This email is already registered as a guardian.');
+    await alerts.tell('volunteer', async () => ({ waiting: await store.countVolunteers(['pending']) }));
 
     res.status(201).json({
       data: {

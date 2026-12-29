@@ -14,6 +14,7 @@ import { Checkbox } from "@/components/ui/checkbox";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { useT } from "@/lib/i18n/client";
 import { submitReport } from "@/lib/api";
+import { sendError } from "@/lib/send-error";
 import { MAX_PHOTOS_BYTES, shrinkPhoto } from "@/lib/shrink-photo";
 import type { Trail } from "@/lib/types";
 
@@ -95,7 +96,7 @@ export function ReportForm({ trails }: { trails: Trail[] }) {
       setFiles([]);
       setCoords(null);
     } catch (err) {
-      toast.error(navigator.onLine === false ? t("No signal. Your report is still in the form: send it when you are back in range.") : t(err instanceof Error ? err.message : "Something went wrong."));
+      toast.error(sendError(err, t, "No signal. Your report is still in the form: send it when you are back in range."));
     } finally {
       setSubmitting(false);
     }

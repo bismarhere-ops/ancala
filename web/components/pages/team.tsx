@@ -10,14 +10,14 @@ export function pageMeta(lang: Lang): Metadata {
   return { title: t("Team page"), robots: { index: false, follow: false } };
 }
 
-/** The page itself holds nothing private: the requests come only after the password. */
+/** The page itself holds nothing private: sign-ups and requests come only after the password. */
 export default async function TeamPage({ lang }: { lang: Lang }) {
   setLang(lang);
   const t = getT();
   const trails = await listAllTrails({ sort: "name" }, lang).catch(fallback([], "trails"));
   return (
     <section className="container py-10 md:py-14">
-      <h1 className="text-4xl font-medium md:text-5xl">{t("Mountain requests")}</h1>
+      <h1 className="text-4xl font-medium md:text-5xl">{t("Team page")}</h1>
       <TeamBoard trails={trails.map(({ slug, name }) => ({ slug, name }))} />
     </section>
   );

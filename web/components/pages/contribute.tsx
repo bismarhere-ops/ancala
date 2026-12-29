@@ -18,6 +18,8 @@ export function pageMeta(lang: Lang): Metadata {
   };
 }
 
+const BUILDING = process.env.NEXT_PHASE === "phase-production-build";
+
 const STEPS = [
   { title: "You send it", text: "The name is enough. Anything you know about the route helps." },
   { title: "We check it", text: "We look for the park office and other sources we can trust. Hikers rely on this, so nothing goes on the site unchecked." },
@@ -29,7 +31,9 @@ export default async function ContributePage({ lang }: { lang: Lang }) {
   const t = getT();
   const [trails, requests] = await Promise.all([
     listAllTrails({ sort: "name" }, lang).catch(fallback([], "trails")),
-    listRequests().catch(fallback<RequestListResponse>({ data: [], waiting: 0 }, "requests")),
+    // A build has no database to ask. Without an answer the list is left out:
+    // "nothing here yet" would be untrue.
+    BUILDING ? null : listRequests().catch(fallback<RequestListResponse | null>(null, "requests")),
   ]);
 
   return (
@@ -76,39 +80,41 @@ export default async function ContributePage({ lang }: { lang: Lang }) {
         }
       />
 
-      <section id="asked" className="container py-12 md:py-16">
-        <h2 className="text-3xl font-medium">{t("Mountains people asked for")}</h2>
-        {requests.data.length > 0 && (
-          <ul className="mt-6 divide-y border-y">
-            {requests.data.map((r) => (
-              <li key={r.mountain} className="flex flex-wrap items-center justify-between gap-x-8 gap-y-1 py-4">
-                <div>
-                  <h3 className="text-xl font-medium">
-                    {r.status === "added" && r.trail ? (
-                      <Link href={`/trails/${r.trail.slug}`} className="underline underline-offset-4">
-                        {r.mountain}
-                      </Link>
-                    ) : (
-                      r.mountain
-                    )}
-                  </h3>
-                  <p className="text-[15px] text-muted-foreground">
-                    {[r.province, r.people > 1 && t("asked for {n} times", { n: r.people })].filter(Boolean).join(" · ")}
-                  </p>
-                </div>
-                <span className="inline-flex items-center gap-2 text-[15px]">
-                  <span aria-hidden="true" className={cn("size-2.5 rounded-full", r.status === "added" ? "bg-primary" : "bg-sand")} />
-                  {t(REQUEST_STATUS_LABEL[r.status])}
-                </span>
-              </li>
-            ))}
-          </ul>
-        )}
-        <p className="mt-4 max-w-[60ch] text-muted-foreground">
-          {requests.data.length === 0 && t("Nothing here yet. A mountain appears once we start checking it.")}{" "}
-          {requests.waiting > 0 && t("Waiting for a first look: {n}.", { n: requests.waiting })}
-        </p>
-      </section>
+      {requests && (
+        <section id="asked" className="container py-12 md:py-16">
+          <h2 className="text-3xl font-medium">{t("Mountains people asked for")}</h2>
+          {requests.data.length > 0 && (
+            <ul className="mt-6 divide-y border-y">
+              {requests.data.map((r) => (
+                <li key={`${r.mountain}|${r.province ?? ""}`} className="flex flex-wrap items-center justify-between gap-x-8 gap-y-1 py-4">
+                  <div className="min-w-0 [overflow-wrap:anywhere]">
+                    <h3 className="text-xl font-medium">
+                      {r.status === "added" && r.trail ? (
+                        <Link href={`/trails/${r.trail.slug}`} className="underline underline-offset-4">
+                          {r.mountain}
+                        </Link>
+                      ) : (
+                        r.mountain
+                      )}
+                    </h3>
+                    <p className="text-[15px] text-muted-foreground">
+                      {[r.province, r.people > 1 && t("asked for {n} times", { n: r.people })].filter(Boolean).join(" · ")}
+                    </p>
+                  </div>
+                  <span className="inline-flex items-center gap-2 text-[15px]">
+                    <span aria-hidden="true" className={cn("size-2.5 rounded-full", r.status === "added" ? "bg-primary" : "bg-sand")} />
+                    {t(REQUEST_STATUS_LABEL[r.status])}
+                  </span>
+                </li>
+              ))}
+            </ul>
+          )}
+          <p className="mt-4 max-w-[60ch] text-muted-foreground">
+            {requests.data.length === 0 && t("Nothing here yet. A mountain appears once we start checking it.")}{" "}
+            {requests.waiting > 0 && t("Waiting for a first look: {n}.", { n: requests.waiting })}
+          </p>
+        </section>
+      )}
     </>
   );
 }

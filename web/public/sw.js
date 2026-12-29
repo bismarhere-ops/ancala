@@ -166,3 +166,45 @@ self.addEventListener('fetch', (event) => {
   }
   event.respondWith(freshest(request).then((cached) => cached || fetch(request)));
 });
+
+// --- Alerts for the team ------------------------------------------------------
+// Sent by the API (server/lib/alerts.js) to devices where somebody turned them
+// on. The message never holds a visitor's name or words.
+self.addEventListener('push', (event) => {
+  let m = {};
+  try {
+    m = event.data.json();
+  } catch (err) {
+    /* an unreadable message still has to show something: the browser demands it */
+  }
+  event.waitUntil(
+    self.registration.showNotification(m.title || 'Forest Guardian', {
+      body: m.body || '',
+      icon: '/icon-192.png',
+      badge: '/badge-96.png',
+      // A newer message of the same kind replaces the older one, with a new sound.
+      tag: m.tag || 'fg',
+      renotify: true,
+      data: { url: m.url },
+    })
+  );
+});
+
+self.addEventListener('notificationclick', (event) => {
+  event.notification.close();
+  // Only pages of this site.
+  const target = new URL(event.notification.data?.url || '/', self.location.origin);
+  const url = target.origin === self.location.origin ? target.href : self.location.origin;
+  event.waitUntil(
+    (async () => {
+      const windows = await self.clients.matchAll({ type: 'window', includeUncontrolled: true });
+      const open = windows.find((w) => new URL(w.url).pathname === new URL(url).pathname);
+      // An open team page may hold a half-written note: show it, don't reload it.
+      if (open) {
+        open.postMessage({ type: 'fg-alert' });
+        return open.focus();
+      }
+      return self.clients.openWindow(url);
+    })()
+  );
+});
