@@ -153,7 +153,7 @@ router.post('/', sendLimit(20), async (req, res, next) => {
 // GET /api/requests — the public list: only what the team has started on
 router.get('/', async (_req, res, next) => {
   try {
-    const [rows, counts] = await Promise.all([store.listRequests({ statuses: PUBLIC_STATUSES }), store.countRequests()]);
+    const [rows, counts] = await Promise.all([store.listRequests({ statuses: PUBLIC_STATUSES }), store.countRequests('new')]);
     res.json({ data: board(rows), waiting: counts.new ?? 0 });
   } catch (err) {
     next(err);

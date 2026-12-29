@@ -1,17 +1,17 @@
 # Graph Report - ancala  (2026-12-29)
 
 ## Corpus Check
-- 232 files · ~111,961 words
+- 235 files · ~114,019 words
 - Verdict: corpus is large enough that graph structure adds value.
 - Unclassified: 9 file(s) not represented in the graph (top: (none) 3, .woff2 3, .example 2)
 
 ## Summary
-- 1707 nodes · 4224 edges · 87 communities (75 shown, 12 thin omitted)
-- Extraction: 97% EXTRACTED · 3% INFERRED · 0% AMBIGUOUS · INFERRED: 118 edges (avg confidence: 0.84)
+- 1730 nodes · 4313 edges · 87 communities (74 shown, 13 thin omitted)
+- Extraction: 97% EXTRACTED · 3% INFERRED · 0% AMBIGUOUS · INFERRED: 123 edges (avg confidence: 0.84)
 - Token cost: 0 input · 0 output
 
 ## Graph Freshness
-- Built from commit: `a163166c`
+- Built from commit: `9f5dc212`
 - Run `git rev-parse HEAD` and compare to check if the graph is stale.
 - Run `graphify update .` after code changes (no API cost).
 
@@ -37,7 +37,7 @@
 - translate.test.js
 - requests.js
 - Daily sync workflow
-- cn
+- useFormat
 - lib/advisories.js
 - TypeScript config
 - Mountain stories
@@ -45,25 +45,25 @@
 - Render hosting config
 - UI component config
 - Project README
-- telemetry-view.tsx
+- cn
 - root-shell.tsx
 - trails.js
 - trail-directory.tsx
 - advisory-banner.tsx
-- report-form.tsx
-- types.ts
-- Report API tests
+- react
+- utils.ts
+- skyline.tsx
 - Session handoff notes
 - Server scripts
-- inBothLanguages
+- trail.tsx
 - Deploy guide
 - Review findings: high
 - checklists.tsx
 - Review findings: critical
 - Tailwind setup
 - Web scripts
-- config.js
-- tFor
+- volunteers.js
+- requests.test.js
 - PostCSS config
 - ESLint config
 - Research review notes
@@ -75,28 +75,28 @@
 - @radix-ui/react-checkbox
 - gallery.tsx
 - web/package.json
-- trail.tsx
+- client.tsx
 - archipelago-map.tsx
 - CLAUDE.md
 - .claude/CLAUDE.md
 - @radix-ui/react-progress
 - zod@^3.23.8
 - server.ts
+- telemetry.ts
 - trail-card.tsx
 - useT
 - live-advisories.test.js
-- (en)/trails/[slug]/telemetry/page.tsx
-- ProgramPage
-- (en)/telemetry/page.tsx
+- inBothLanguages
+- makeFormat
+- next
 - trail-profile.tsx
 - client.tsx
 - react
-- contribute.tsx
-- dashboard.tsx
+- link.tsx
+- panels.tsx
 - plan-provider.tsx
 - api.js
 - team.test.js
-- (en)/team/page.tsx
 - conditions.ts
 - vercel.json
 - [...path].vercel.js
@@ -104,49 +104,49 @@
 - skip-build.sh
 
 ## God Nodes (most connected - your core abstractions)
-1. `cn()` - 128 edges
-2. `useT()` - 92 edges
-3. `react` - 60 edges
+1. `cn()` - 130 edges
+2. `useT()` - 95 edges
+3. `react` - 61 edges
 4. `next` - 52 edges
-5. `Link` - 45 edges
-6. `Button` - 42 edges
-7. `useFormat()` - 40 edges
+5. `Link` - 47 edges
+6. `Button` - 44 edges
+7. `useFormat()` - 42 edges
 8. `TrailPage()` - 34 edges
 9. `Directory()` - 30 edges
 10. `tFor()` - 29 edges
 
 ## Surprising Connections (you probably didn't know these)
-- `Page()` --calls--> `CommunityPage()`  [EXTRACTED]
-  web/app/(en)/community/page.tsx → web/components/pages/community.tsx
-- `Page()` --calls--> `HomePage()`  [EXTRACTED]
-  web/app/(en)/page.tsx → web/components/pages/home.tsx
-- `Page()` --calls--> `ProgramPage()`  [EXTRACTED]
-  web/app/(en)/program/page.tsx → web/components/pages/program.tsx
-- `Page()` --calls--> `TelemetryIndexPage()`  [EXTRACTED]
-  web/app/(en)/telemetry/page.tsx → web/components/pages/telemetry.tsx
-- `Page()` --calls--> `TrailPage()`  [EXTRACTED]
-  web/app/(en)/trails/[slug]/page.tsx → web/components/pages/trail.tsx
+- `Page()` --calls--> `DashboardPage()`  [EXTRACTED]
+  web/app/(en)/dashboard/page.tsx → web/components/pages/dashboard.tsx
+- `Page()` --calls--> `TrailsPage()`  [EXTRACTED]
+  web/app/(en)/trails/page.tsx → web/components/pages/trails.tsx
+- `Page()` --calls--> `DashboardPage()`  [EXTRACTED]
+  web/app/id/dashboard/page.tsx → web/components/pages/dashboard.tsx
+- `Page()` --calls--> `TrailsPage()`  [EXTRACTED]
+  web/app/id/trails/page.tsx → web/components/pages/trails.tsx
+- `onSubmit()` --indirect_call--> `t()`  [INFERRED]
+  web/components/report-form.tsx → web/lib/skyline.test.mjs
 
 ## Import Cycles
 - 2-file cycle: `server/db.js -> server/import-mountains.js -> server/db.js`
 
-## Communities (87 total, 12 thin omitted)
+## Communities (87 total, 13 thin omitted)
 
 ### Community 0 - "trip-planner.tsx"
-Cohesion: 0.20
-Nodes (22): class-variance-authority, EmergencyPanel(), NATIONAL_EMERGENCY, ImpactStats(), MetricCard(), PILLARS, ProgramPage(), SCHEDULE (+14 more)
+Cohesion: 0.15
+Nodes (24): class-variance-authority, metadata, Page(), revalidate, metadata, Page(), revalidate, EmergencyPanel() (+16 more)
 
 ### Community 1 - "home.tsx"
-Cohesion: 0.09
-Nodes (31): Pin, Climb(), Point, seg(), search(), PanelMountain, Rise(), layout() (+23 more)
+Cohesion: 0.11
+Nodes (24): metadata, Page(), revalidate, metadata, Page(), revalidate, Pin, PanelMountain (+16 more)
 
 ### Community 2 - "offline.ts"
-Cohesion: 0.16
-Nodes (23): OfflinePill(), assetUrls(), clearPacks(), downloadAllPacks(), worker(), fetchJsonCached(), fetchWithRetry(), freshestCached() (+15 more)
+Cohesion: 0.15
+Nodes (22): start(), splitLocale(), assetUrls(), clearPacks(), downloadAllPacks(), worker(), fetchJsonCached(), fetchWithRetry() (+14 more)
 
 ### Community 3 - "ref_path"
-Cohesion: 0.04
-Nodes (45): assert, DEVICES, test, assert, { execFileSync }, test, assert, fs (+37 more)
+Cohesion: 0.05
+Nodes (44): assert, { execFileSync }, test, assert, fs, path, test, advPath (+36 more)
 
 ### Community 4 - "Mountain data import"
 Cohesion: 0.13
@@ -157,8 +157,8 @@ Cohesion: 0.06
 Nodes (34): concurrency, cancel-in-progress, group, jobs, review, name, on, schedule (+26 more)
 
 ### Community 6 - "db.js"
-Cohesion: 0.07
-Nodes (23): express@^4.21.0, express, Database, db, fs, MIGRATIONS, path, ACTIVE_VOLUNTEER_STATUSES (+15 more)
+Cohesion: 0.05
+Nodes (34): express@^4.21.0, express, Database, db, fs, MIGRATIONS, path, ACTIVE_VOLUNTEER_STATUSES (+26 more)
 
 ### Community 7 - "CI pipeline"
 Cohesion: 0.08
@@ -166,7 +166,7 @@ Nodes (28): name, runs-on, steps, concurrency, cancel-in-progress, group, API_BA
 
 ### Community 8 - "Server dependencies"
 Cohesion: 0.08
-Nodes (34): dependencies, better-sqlite3@^12.11.1, cors@^2.8.5, dotenv@^16.4.5, @electric-sql/pglite@0.5.16, express-rate-limit@^7.4.0, helmet@^7.1.0, multer@^1.4.5-lts.1 (+26 more)
+Nodes (33): dependencies, better-sqlite3@^12.11.1, cors@^2.8.5, dotenv@^16.4.5, @electric-sql/pglite@0.5.16, express-rate-limit@^7.4.0, helmet@^7.1.0, multer@^1.4.5-lts.1 (+25 more)
 
 ### Community 9 - "Review findings: medium"
 Cohesion: 0.07
@@ -177,8 +177,8 @@ Cohesion: 0.11
 Nodes (23): ADVISORIES_PATH, fetchLevels(), fs, generate(), jakartaDay(), knownSlugs(), LEVEL_ADVISORY, LEVELS_PATH (+15 more)
 
 ### Community 11 - "Report photo uploads"
-Cohesion: 0.08
-Nodes (32): errorHandler(), HttpError, notFound(), { ZodError }, ALLOWED_EXT, ALLOWED_MIME, fileFilter(), fs (+24 more)
+Cohesion: 0.11
+Nodes (19): nanoid, ALLOWED_EXT, ALLOWED_MIME, fs, hasImageSignature(), MIME_EXT, multer, { nanoid } (+11 more)
 
 ### Community 12 - "fit-check.py"
 Cohesion: 0.13
@@ -209,16 +209,16 @@ Cohesion: 0.12
 Nodes (22): BUILT, dict(), englishRecord(), FILE, fs, inLanguage(), KEEP, loadDictionary() (+14 more)
 
 ### Community 19 - "requests.js"
-Cohesion: 0.09
-Nodes (25): countRequests(), blank(), board(), createSchema, crypto, express, mapTracked(), optional() (+17 more)
+Cohesion: 0.13
+Nodes (18): blank(), board(), createSchema, crypto, express, mapTracked(), optional(), plain() (+10 more)
 
 ### Community 20 - "Daily sync workflow"
 Cohesion: 0.10
 Nodes (19): concurrency, cancel-in-progress, group, jobs, sync, name, on, schedule (+11 more)
 
-### Community 21 - "cn"
-Cohesion: 0.14
-Nodes (21): lucide-react, OfflinePackPanel(), start(), Checkbox, CloseLabel(), DialogContent, DialogDescription, DialogFooter() (+13 more)
+### Community 21 - "useFormat"
+Cohesion: 0.10
+Nodes (32): OfflinePackPanel(), SosButton(), CloseLabel(), DialogContent, DialogDescription, DialogFooter(), DialogHeader(), DialogOverlay (+24 more)
 
 ### Community 22 - "lib/advisories.js"
 Cohesion: 0.12
@@ -233,8 +233,8 @@ Cohesion: 0.15
 Nodes (14): fs, isStr(), LIMITS, mapStory(), ORIGINS, readStories(), SECTIONS, assert (+6 more)
 
 ### Community 25 - "Submissions store (Neon)"
-Cohesion: 0.14
-Nodes (30): addReport(), addRequest(), asArray(), backend(), connect(), countReports(), countVolunteers(), databaseUrl() (+22 more)
+Cohesion: 0.09
+Nodes (43): addReport(), addRequest(), addVolunteer(), asArray(), backend(), connect(), countReports(), countRequests() (+35 more)
 
 ### Community 26 - "Render hosting config"
 Cohesion: 0.12
@@ -248,13 +248,13 @@ Nodes (16): aliases, components, hooks, lib, ui, utils, rsc, $schema (+8 more)
 Cohesion: 0.12
 Nodes (16): API, Design notes, Forest Guardian, Frontend (`web/`), Health, Impact dashboard, Next steps, Project layout (+8 more)
 
-### Community 29 - "telemetry-view.tsx"
-Cohesion: 0.05
-Nodes (70): SosButton(), CheckpointTable(), badge(), Status, ElevationProfile(), climbFraction(), ConditionBanners(), DemoBanner() (+62 more)
+### Community 29 - "cn"
+Cohesion: 0.10
+Nodes (40): Panels(), Link, OfflinePill(), CheckpointTable(), badge(), Status, ElevationProfile(), climbFraction() (+32 more)
 
 ### Community 30 - "root-shell.tsx"
-Cohesion: 0.06
-Nodes (25): Layout(), metadata, Layout(), metadata, BrandLockup(), BrandMark(), ChromeGate(), DevPreviewSwitcher() (+17 more)
+Cohesion: 0.16
+Nodes (14): Layout(), metadata, Layout(), metadata, DevPreviewSwitcher(), display, RootShell(), sans (+6 more)
 
 ### Community 31 - "trails.js"
 Cohesion: 0.12
@@ -262,23 +262,23 @@ Nodes (20): splitList(), coords(), express, highestSeverity(), listQuery, loadTr
 
 ### Community 32 - "trail-directory.tsx"
 Cohesion: 0.12
-Nodes (22): Chip(), Count(), DIFFICULTIES, DifficultyFilter, Directory(), islands(), DirectoryAtAddress(), FilterGroup() (+14 more)
+Nodes (23): Chip(), Count(), DIFFICULTIES, DifficultyFilter, Directory(), islands(), DirectoryAtAddress(), FilterGroup() (+15 more)
 
 ### Community 33 - "advisory-banner.tsx"
+Cohesion: 0.10
+Nodes (27): AdvisoryBanner(), AdvisoryList(), AdvisoryText(), GROUND, SEVERITY, TYPE_LABEL, useToday(), ACCESS_COPY (+19 more)
+
+### Community 34 - "react"
+Cohesion: 0.10
+Nodes (37): @hookform/resolvers, lucide-react, react, react-hook-form, usePlan(), PlanWeather(), FormValues, ReportForm() (+29 more)
+
+### Community 35 - "utils.ts"
 Cohesion: 0.18
-Nodes (14): AdvisoryBanner(), AdvisoryList(), AdvisoryText(), GROUND, SEVERITY, TYPE_LABEL, useToday(), daysBetween() (+6 more)
+Nodes (6): iconFor(), WeatherCard(), WeatherResponse, fmtDuration(), formatMinutes(), twMerge
 
-### Community 34 - "report-form.tsx"
-Cohesion: 0.13
-Nodes (18): @hookform/resolvers, FormValues, ReportForm(), onSubmit(), schema, TYPES, Label, labelVariants (+10 more)
-
-### Community 35 - "types.ts"
-Cohesion: 0.12
-Nodes (17): PlanWeather(), iconFor(), WeatherCard(), AdvisoryListResponse, Checkpoint, Difficulty, ImpactMetric, ImpactResponse (+9 more)
-
-### Community 36 - "Report API tests"
-Cohesion: 0.20
-Nodes (9): assert, fs, JPEG, multipart(), os, path, postMultipart(), test (+1 more)
+### Community 36 - "skyline.tsx"
+Cohesion: 0.17
+Nodes (11): Climb(), Point, seg(), Rise(), layout(), PICK_EVENT, r1(), Skyline() (+3 more)
 
 ### Community 37 - "Session handoff notes"
 Cohesion: 0.20
@@ -288,13 +288,13 @@ Nodes (9): Confirmed findings, not yet fixed (2/2 verifiers each, most severe fi
 Cohesion: 0.20
 Nodes (10): scripts, dev, reset-db, seed, seed:mountains, seed:mountains:dry, start, sync:volcano (+2 more)
 
-### Community 39 - "inBothLanguages"
-Cohesion: 0.09
-Nodes (24): metadata, Page(), revalidate, metadata, Page(), revalidate, generateMetadata(), Page() (+16 more)
+### Community 39 - "trail.tsx"
+Cohesion: 0.19
+Nodes (16): generateMetadata(), Page(), Props, revalidate, generateMetadata(), Page(), Props, revalidate (+8 more)
 
 ### Community 40 - "Deploy guide"
-Cohesion: 0.18
-Nodes (10): Closure notices without a deploy (Vercel and Netlify), Deploy (about 5 minutes), Deploying Forest Guardian to a public URL, Free-tier behaviour to expect, Netlify (about 5 minutes), Other hosts, Render, Updating the live site (+2 more)
+Cohesion: 0.17
+Nodes (11): Closure notices without a deploy (Vercel and Netlify), Deploy (about 5 minutes), Deploying Forest Guardian to a public URL, Free-tier behaviour to expect, Netlify (about 5 minutes), Other hosts, Render, The team page and its alerts (Vercel and Netlify) (+3 more)
 
 ### Community 41 - "Review findings: high"
 Cohesion: 0.22
@@ -302,7 +302,7 @@ Nodes (9): High, R10. Pack download reports 'Packs saved' and OFFLINE READY even
 
 ### Community 42 - "checklists.tsx"
 Cohesion: 0.16
-Nodes (17): Checklists(), Checks(), lists, memory, NONE, read(), storageKey(), subscribe() (+9 more)
+Nodes (16): Checklists(), Checks(), lists, memory, NONE, read(), storageKey(), subscribe() (+8 more)
 
 ### Community 43 - "Review findings: critical"
 Cohesion: 0.29
@@ -316,97 +316,97 @@ Nodes (5): tailwindcss, tailwindcss-animate, tailwindcss-animate@^1.0.7, tailwin
 Cohesion: 0.25
 Nodes (8): scripts, build, build:site, dev, lint, start, test, typecheck
 
-### Community 46 - "config.js"
-Cohesion: 0.18
-Nodes (11): config, path, ROOT, rateLimit, crypto, digest(), guessLimit, passwordIn() (+3 more)
+### Community 46 - "volunteers.js"
+Cohesion: 0.14
+Nodes (16): HttpError, notFound(), { ZodError }, crypto, digest(), guessLimit, passwordIn(), rateLimit (+8 more)
 
-### Community 47 - "tFor"
-Cohesion: 0.29
-Nodes (9): metadata, Page(), revalidate, metadata, Page(), revalidate, pageMeta(), TrailsPage() (+1 more)
+### Community 47 - "requests.test.js"
+Cohesion: 0.12
+Nodes (12): config, path, ROOT, rateLimit, newCode(), assert, fs, os (+4 more)
 
 ### Community 51 - "community.tsx"
-Cohesion: 0.23
-Nodes (10): CaptionedPhoto(), InstagramFeed(), Window, CommunityPage(), PhotoHero(), Separator, cleanPermalink(), INSTAGRAM_ACCOUNT (+2 more)
+Cohesion: 0.16
+Nodes (14): metadata, Page(), revalidate, metadata, Page(), revalidate, InstagramFeed(), Window (+6 more)
 
 ### Community 52 - "volunteers.js"
-Cohesion: 0.13
-Nodes (17): alerts(), createAlerts(), getKeys(), tell(), toDevice(), message(), SEVERITY_ID, TEAM_PAGE (+9 more)
+Cohesion: 0.16
+Nodes (15): alerts(), createAlerts(), getKeys(), tell(), toDevice(), message(), SEVERITY_ID, SHOW (+7 more)
 
 ### Community 53 - "ridge.tsx"
 Cohesion: 0.43
 Nodes (4): RIDGES, Tree, TREELINE, TREES
 
 ### Community 55 - "api.ts"
-Cohesion: 0.24
-Nodes (12): baseUrl(), EMPTY_TRAIL_LIST, getImpact(), listAdvisories(), listReports(), listRequests(), listTrails(), NewRequest (+4 more)
+Cohesion: 0.19
+Nodes (14): baseUrl(), EMPTY_TRAIL_LIST, getImpact(), inLang(), listAdvisories(), listReports(), listRequests(), listTrails() (+6 more)
 
 ### Community 56 - "skyline.test.mjs"
 Cohesion: 0.06
 Nodes (27): typescript, at(), source, trail(), dicts, dir, files, ID (+19 more)
 
 ### Community 58 - "gallery.tsx"
-Cohesion: 0.28
-Nodes (8): PhotoCredit(), Gallery(), GalleryPhoto, LAYOUT, Viewer(), MountainStory(), SECTION_LABEL, Ridge()
+Cohesion: 0.26
+Nodes (9): CaptionedPhoto(), PhotoCredit(), Gallery(), GalleryPhoto, LAYOUT, Viewer(), MountainStory(), SECTION_LABEL (+1 more)
 
 ### Community 59 - "web/package.json"
 Cohesion: 0.14
 Nodes (13): leaflet, @radix-ui/react-label, @radix-ui/react-slot, react-dom, leaflet@1.9, @radix-ui/react-label@^2.1.0, @radix-ui/react-slot@^1.1.0, react-dom@18.3.1 (+5 more)
 
-### Community 60 - "trail.tsx"
-Cohesion: 0.30
-Nodes (12): AccessBanner(), Notice(), Heading(), STATUS, TrailPage(), hasSeasonNotice(), SeasonNotice(), Points() (+4 more)
+### Community 60 - "client.tsx"
+Cohesion: 0.16
+Nodes (7): LangContext, LangProvider(), ID, EnglishProvider(), IndonesianProvider(), makeT(), T
 
 ### Community 61 - "archipelago-map.tsx"
-Cohesion: 0.19
-Nodes (11): ArchipelagoMap(), nearest(), Box, covers(), placeNames(), project(), useAnimatedViewBox(), View (+3 more)
+Cohesion: 0.15
+Nodes (16): ArchipelagoMap(), nearest(), Box, covers(), placeNames(), project(), useAnimatedViewBox(), View (+8 more)
 
 ### Community 66 - "server.ts"
 Cohesion: 0.60
 Nodes (3): NotFound(), NotFound(), NotFoundPage()
 
+### Community 67 - "telemetry.ts"
+Cohesion: 0.22
+Nodes (15): Shared, ascentProfile(), demoReadout(), elevationAt(), etaMinAt(), gradeAt(), kmAtAltitude(), known() (+7 more)
+
 ### Community 68 - "trail-card.tsx"
-Cohesion: 0.18
-Nodes (21): Link, MountainArt(), ridge(), rng(), TelemetryIndexPage(), StatusBadge(), RISK_LABEL, TrailCard() (+13 more)
+Cohesion: 0.25
+Nodes (11): MountainArt(), ridge(), rng(), RISK_LABEL, TrailCard(), TrailRow(), COVER_FOCUS, coverFocus() (+3 more)
 
 ### Community 69 - "useT"
-Cohesion: 0.10
-Nodes (40): sonner, REQUEST_STATUS_LABEL, sameKey(), State, TeamAlerts(), turnOff(), turnOn(), TEXT (+32 more)
+Cohesion: 0.09
+Nodes (45): REQUEST_STATUS_LABEL, asked(), Data, LABEL, remember(), remembered(), Section, SECTIONS (+37 more)
 
 ### Community 70 - "live-advisories.test.js"
 Cohesion: 0.13
 Nodes (16): createUpdater(), check(), refresh(), show(), update(), assert, BUILT, file() (+8 more)
 
-### Community 71 - "(en)/trails/[slug]/telemetry/page.tsx"
-Cohesion: 0.23
-Nodes (13): generateMetadata(), Page(), Props, revalidate, generateMetadata(), Page(), Props, revalidate (+5 more)
+### Community 71 - "inBothLanguages"
+Cohesion: 0.08
+Nodes (30): metadata, Page(), revalidate, metadata, Page(), revalidate, generateMetadata(), Page() (+22 more)
 
-### Community 72 - "ProgramPage"
-Cohesion: 0.22
-Nodes (7): metadata, Page(), revalidate, metadata, Page(), revalidate, pageMeta()
-
-### Community 73 - "(en)/telemetry/page.tsx"
-Cohesion: 0.13
-Nodes (8): next, metadata, Page(), revalidate, metadata, Page(), revalidate, pageMeta()
+### Community 73 - "next"
+Cohesion: 0.09
+Nodes (39): next, metadata, Page(), revalidate, metadata, Page(), revalidate, metadata (+31 more)
 
 ### Community 74 - "trail-profile.tsx"
-Cohesion: 0.14
-Nodes (18): fee(), Section(), TrailProfile(), Format, Maybe, getFormat(), getLang(), store (+10 more)
+Cohesion: 0.15
+Nodes (16): fee(), Points(), Row(), Section(), TrailProfile(), field(), isLowReliability(), Format (+8 more)
 
 ### Community 75 - "client.tsx"
-Cohesion: 0.17
-Nodes (20): Hero(), DOT, LABEL, pagePhoto(), Panels(), open(), ViewTransitions, CHOICES (+12 more)
+Cohesion: 0.19
+Nodes (16): ChromeGate(), Hero(), search(), CHOICES, LanguageSwitch(), choose(), texts(), alreadyHere() (+8 more)
 
 ### Community 76 - "react"
-Cohesion: 0.10
-Nodes (26): react, react-hook-form, KnownTrail, RequestDesk(), alreadyHere(), EMPTY, FormValues, KINDS (+18 more)
+Cohesion: 0.12
+Nodes (24): sonner, KnownTrail, RequestDesk(), RequestForm(), onSubmit(), RequestSteps(), Followed(), Found (+16 more)
 
-### Community 77 - "contribute.tsx"
-Cohesion: 0.23
-Nodes (10): metadata, Page(), revalidate, metadata, Page(), revalidate, ContributePage(), pageMeta() (+2 more)
+### Community 77 - "link.tsx"
+Cohesion: 0.36
+Nodes (5): BrandLockup(), BrandMark(), COLUMNS, LEAVE_NO_TRACE, SiteFooter()
 
-### Community 79 - "dashboard.tsx"
+### Community 78 - "panels.tsx"
 Cohesion: 0.29
-Nodes (8): metadata, Page(), revalidate, metadata, Page(), revalidate, DashboardPage(), pageMeta()
+Nodes (5): DOT, LABEL, pagePhoto(), open(), ViewTransitions
 
 ### Community 81 - "plan-provider.tsx"
 Cohesion: 0.33
@@ -417,16 +417,12 @@ Cohesion: 0.20
 Nodes (7): defaults, app, NEXT_REQ, NEXT_RES, express, outer, serverless
 
 ### Community 84 - "team.test.js"
-Cohesion: 0.14
-Nodes (12): getPushKeys(), listDevices(), isPushAddress(), assert, at(), DEVICE, fs, os (+4 more)
-
-### Community 85 - "(en)/team/page.tsx"
-Cohesion: 0.22
-Nodes (11): metadata, Page(), revalidate, metadata, Page(), revalidate, pageMeta(), TeamPage() (+3 more)
+Cohesion: 0.17
+Nodes (10): isPushAddress(), assert, at(), DEVICE, fs, os, path, team() (+2 more)
 
 ### Community 86 - "conditions.ts"
-Cohesion: 0.28
-Nodes (7): conditionItems(), Conditions, item(), MONTHS, monthsNamed(), RAINY, seasonMonths()
+Cohesion: 0.27
+Nodes (8): conditionItems(), Conditions, conditionsFor(), item(), MONTHS, monthsNamed(), RAINY, seasonMonths()
 
 ### Community 87 - "vercel.json"
 Cohesion: 0.29
@@ -434,23 +430,23 @@ Nodes (6): buildCommand, framework, ignoreCommand, installCommand, regions, $sch
 
 ## Knowledge Gaps
 - **2 isolated node(s):** `RFC-4180`, `next/core-web-vitals`
-  These have ≤1 connection - possible missing edges or undocumented components. (Counts symbols only; 743 node(s) total have ≤1 connection when file, concept and rationale nodes are included.)
-- **12 thin communities (<3 nodes) omitted from report** — run `graphify query` to explore isolated nodes.
+  These have ≤1 connection - possible missing edges or undocumented components. (Counts symbols only; 752 node(s) total have ≤1 connection when file, concept and rationale nodes are included.)
+- **13 thin communities (<3 nodes) omitted from report** — run `graphify query` to explore isolated nodes.
 
 ## Suggested Questions
 _Questions this graph is uniquely positioned to answer:_
 
-- **Why does `react` connect `react` to `trip-planner.tsx`, `home.tsx`, `offline.ts`, `Web UI libraries`, `cn`, `telemetry-view.tsx`, `root-shell.tsx`, `trail-directory.tsx`, `advisory-banner.tsx`, `report-form.tsx`, `types.ts`, `checklists.tsx`, `community.tsx`, `ridge.tsx`, `gallery.tsx`, `web/package.json`, `archipelago-map.tsx`, `useT`, `(en)/trails/[slug]/telemetry/page.tsx`, `trail-profile.tsx`, `client.tsx`, `plan-provider.tsx`?**
-  _High betweenness centrality (0.087) - this node is a cross-community bridge._
+- **Why does `typescript` connect `skyline.test.mjs` to `web/package.json`, `ref_path`?**
+  _High betweenness centrality (0.070) - this node is a cross-community bridge._
 - **What connects `RFC-4180`, `next/core-web-vitals` to the rest of the system?**
   _2 weakly-connected nodes found - possible documentation gaps or missing edges._
+- **Should `trip-planner.tsx` be split into smaller, more focused modules?**
+  _Cohesion score 0.14717741935483872 - nodes in this community are weakly interconnected._
+- **Why does `react` connect `react` to `trip-planner.tsx`, `offline.ts`, `Web UI libraries`, `useFormat`, `cn`, `root-shell.tsx`, `trail-directory.tsx`, `advisory-banner.tsx`, `skyline.tsx`, `checklists.tsx`, `community.tsx`, `ridge.tsx`, `gallery.tsx`, `web/package.json`, `client.tsx`, `archipelago-map.tsx`, `telemetry.ts`, `useT`, `inBothLanguages`, `next`, `client.tsx`, `react`, `link.tsx`, `panels.tsx`, `plan-provider.tsx`?**
+  _High betweenness centrality (0.070) - this node is a cross-community bridge._
 - **Should `home.tsx` be split into smaller, more focused modules?**
-  _Cohesion score 0.09080841638981174 - nodes in this community are weakly interconnected._
-- **Why does `typescript` connect `skyline.test.mjs` to `web/package.json`?**
-  _High betweenness centrality (0.071) - this node is a cross-community bridge._
+  _Cohesion score 0.11330049261083744 - nodes in this community are weakly interconnected._
+- **Why does `next` connect `next` to `trip-planner.tsx`, `home.tsx`, `react`, `trail-directory.tsx`, `trail-card.tsx`, `inBothLanguages`, `trail.tsx`, `client.tsx`, `link.tsx`, `panels.tsx`, `Web UI libraries`, `community.tsx`, `gallery.tsx`, `web/package.json`, `client.tsx`, `cn`, `root-shell.tsx`?**
+  _High betweenness centrality (0.064) - this node is a cross-community bridge._
 - **Should `ref_path` be split into smaller, more focused modules?**
-  _Cohesion score 0.04278846153846154 - nodes in this community are weakly interconnected._
-- **Why does `next` connect `(en)/telemetry/page.tsx` to `trip-planner.tsx`, `home.tsx`, `Web UI libraries`, `telemetry-view.tsx`, `root-shell.tsx`, `trail-directory.tsx`, `inBothLanguages`, `tFor`, `community.tsx`, `gallery.tsx`, `web/package.json`, `trail.tsx`, `trail-card.tsx`, `(en)/trails/[slug]/telemetry/page.tsx`, `ProgramPage`, `client.tsx`, `react`, `contribute.tsx`, `dashboard.tsx`, `(en)/team/page.tsx`?**
-  _High betweenness centrality (0.071) - this node is a cross-community bridge._
-- **Should `Mountain data import` be split into smaller, more focused modules?**
-  _Cohesion score 0.12941176470588237 - nodes in this community are weakly interconnected._
+  _Cohesion score 0.046007403490216814 - nodes in this community are weakly interconnected._

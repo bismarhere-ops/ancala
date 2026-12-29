@@ -5,6 +5,7 @@ import { toast } from "sonner";
 import type { KnownTrail } from "@/components/request-desk";
 import { TeamAlerts } from "@/components/team-alerts";
 import type { Change } from "@/components/team-parts";
+import { TeamReports } from "@/components/team-reports";
 import { TeamRequests } from "@/components/team-requests";
 import { TeamVolunteers } from "@/components/team-volunteers";
 import { Button } from "@/components/ui/button";
@@ -12,7 +13,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { useT } from "@/lib/i18n/client";
 import { sendError } from "@/lib/send-error";
-import { teamCall, WrongPassword, type RequestsAnswer, type VolunteersAnswer } from "@/lib/team-api";
+import { teamCall, WrongPassword, type ReportsAnswer, type RequestsAnswer, type VolunteersAnswer } from "@/lib/team-api";
 import { cn } from "@/lib/utils";
 
 const KEY = "fg-team";
@@ -34,10 +35,16 @@ const remember = (password: string | null) => {
   }
 };
 
-type Section = "sign-ups" | "requests";
+const SECTIONS = ["sign-ups", "reports", "requests"] as const;
+type Section = (typeof SECTIONS)[number];
+const LABEL: Record<Section, string> = { "sign-ups": "Volunteer sign-ups", reports: "Trail reports", requests: "Mountain requests" };
+
+/** The part of this page an address asks for: /team?show=reports */
+const asked = (address: string) => SECTIONS.find((s) => s === new URL(address).searchParams.get("show"));
 
 interface Data {
   volunteers: VolunteersAnswer;
+  reports: ReportsAnswer;
   requests: RequestsAnswer;
 }
 
@@ -51,6 +58,10 @@ export function TeamBoard({ trails }: { trails: KnownTrail[] }) {
   const [busy, setBusy] = React.useState(false);
   // An answer that arrives after signing out, or after a newer question, is dropped.
   const turn = React.useRef(0);
+  // Counts finished changes, so an older list never undoes one on the screen.
+  const changed = React.useRef(0);
+  // Goes up when an alert is clicked: the lists then show what is new.
+  const [alerted, setAlerted] = React.useState(0);
 
   const leave = React.useCallback(() => {
     turn.current += 1;
@@ -67,12 +78,17 @@ export function TeamBoard({ trails }: { trails: KnownTrail[] }) {
       setBusy(true);
       setMessage("");
       try {
-        const [volunteers, requests] = await Promise.all([
-          teamCall<VolunteersAnswer>(given, "/volunteers"),
-          teamCall<RequestsAnswer>(given, "/requests"),
-        ]);
-        if (turn.current !== mine) return;
-        setData({ volunteers, requests });
+        let next: Data;
+        let before: number;
+        do {
+          before = changed.current;
+          // One first: a wrong password then costs one of the ten tries, not three.
+          const volunteers = await teamCall<VolunteersAnswer>(given, "/volunteers");
+          const [reports, requests] = await Promise.all([teamCall<ReportsAnswer>(given, "/reports"), teamCall<RequestsAnswer>(given, "/requests")]);
+          if (turn.current !== mine) return;
+          next = { volunteers, reports, requests };
+        } while (changed.current !== before);
+        setData(next);
         setPassword(given);
         setTyped("");
         remember(given);
@@ -88,15 +104,28 @@ export function TeamBoard({ trails }: { trails: KnownTrail[] }) {
   );
 
   React.useEffect(() => {
-    if (new URLSearchParams(window.location.search).get("show") === "requests") setSection("requests");
+    setSection(asked(window.location.href) ?? "sign-ups");
     const saved = remembered();
     if (saved) load(saved);
   }, [load]);
 
+  // On a phone the open tab may lie outside the row; bring it into view.
+  const tabs = React.useRef<HTMLDivElement>(null);
+  const ready = data !== null;
+  React.useEffect(() => {
+    const open = tabs.current?.querySelector<HTMLElement>("[aria-pressed=true]");
+    if (open) tabs.current?.scrollBy({ left: open.getBoundingClientRect().left - tabs.current.getBoundingClientRect().left - 20 });
+  }, [section, ready]);
+
   // Clicking an alert brings this page forward; then it should show what came in.
   React.useEffect(() => {
-    if (password === null || !("serviceWorker" in navigator)) return;
-    const onAlert = (e: MessageEvent) => e.data?.type === "fg-alert" && load(password);
+    if (!("serviceWorker" in navigator)) return;
+    const onAlert = (e: MessageEvent) => {
+      if (e.data?.type !== "fg-alert") return;
+      setSection((now) => asked(e.data.url) ?? now);
+      setAlerted((n) => n + 1);
+      if (password !== null) load(password);
+    };
     navigator.serviceWorker.addEventListener("message", onAlert);
     return () => navigator.serviceWorker.removeEventListener("message", onAlert);
   }, [password, load]);
@@ -106,6 +135,7 @@ export function TeamBoard({ trails }: { trails: KnownTrail[] }) {
       const mine = turn.current;
       try {
         await run(password ?? "");
+        changed.current += 1;
         return true;
       } catch (err) {
         if (err instanceof WrongPassword && turn.current === mine) leave();
@@ -141,26 +171,23 @@ export function TeamBoard({ trails }: { trails: KnownTrail[] }) {
 
   const waiting: Record<Section, number> = {
     "sign-ups": data.volunteers.list.filter((v) => v.status === "pending").length,
+    reports: data.reports.list.filter((r) => r.status === "new").length,
     requests: data.requests.counts.new ?? 0,
   };
-  const tabs: [Section, string][] = [
-    ["sign-ups", "Volunteer sign-ups"],
-    ["requests", "Mountain requests"],
-  ];
   return (
     <div className="mt-6">
       <TeamAlerts password={password} />
       <div className="mt-8 flex flex-wrap items-center justify-between gap-4 border-b">
-        <div className="flex gap-6" role="group" aria-label={t("Team page")}>
-          {tabs.map(([id, label]) => (
+        <div ref={tabs} className="no-scrollbar -mx-5 flex max-w-[100vw] gap-6 overflow-x-auto px-5 sm:mx-0 sm:px-0" role="group" aria-label={t("Team page")}>
+          {SECTIONS.map((id) => (
             <button
               key={id}
               type="button"
               aria-pressed={section === id}
               onClick={() => setSection(id)}
-              className={cn("-mb-px min-h-12 border-b-2 text-lg font-medium", section === id ? "border-primary" : "border-transparent text-muted-foreground hover:text-foreground")}
+              className={cn("min-h-12 shrink-0 whitespace-nowrap border-b-2 text-lg font-medium", section === id ? "border-primary" : "border-transparent text-muted-foreground hover:text-foreground")}
             >
-              {t(label)}
+              {t(LABEL[id])}
               {waiting[id] > 0 && (
                 <span className="ml-2 inline-flex min-w-6 justify-center rounded-full bg-primary px-2 text-sm leading-6 text-primary-foreground">{waiting[id]}</span>
               )}
@@ -181,17 +208,27 @@ export function TeamBoard({ trails }: { trails: KnownTrail[] }) {
           {message}
         </p>
       )}
-      {/* Both stay on the page, so half-written notes survive a look at the other list. */}
+      {/* All stay on the page, so half-written notes survive a look at another list. */}
       <div hidden={section !== "sign-ups"}>
         <TeamVolunteers
           answer={data.volunteers}
+          alerted={alerted}
           change={change}
           onChange={(volunteers) => setData((now) => now && { ...now, volunteers: volunteers(now.volunteers) })}
+        />
+      </div>
+      <div hidden={section !== "reports"}>
+        <TeamReports
+          answer={data.reports}
+          alerted={alerted}
+          change={change}
+          onChange={(reports) => setData((now) => now && { ...now, reports: reports(now.reports) })}
         />
       </div>
       <div hidden={section !== "requests"}>
         <TeamRequests
           answer={data.requests}
+          alerted={alerted}
           trails={trails}
           change={change}
           onChange={(requests) => setData((now) => now && { ...now, requests: requests(now.requests) })}

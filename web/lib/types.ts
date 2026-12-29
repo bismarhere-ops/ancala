@@ -307,3 +307,8 @@ export interface TeamVolunteer {
   status: VolunteerStatus;
   createdAt: string;
 }
+
+/** Team only: a trail report with who sent it. */
+export interface TeamReport extends Omit<Report, "reporter" | "anonymous"> {
+  contact: { name: string | null; email: string | null };
+}

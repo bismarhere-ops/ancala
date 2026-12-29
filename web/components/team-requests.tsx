@@ -4,7 +4,7 @@ import * as React from "react";
 import { toast } from "sonner";
 import type { KnownTrail } from "@/components/request-desk";
 import { REQUEST_STATUS_LABEL } from "@/components/request-steps";
-import { DeleteButton, StatusTabs, type Change } from "@/components/team-parts";
+import { DeleteButton, StatusTabs, useBusy, useStatus, type Change } from "@/components/team-parts";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -22,9 +22,9 @@ const move = (counts: RequestsAnswer["counts"], from: RequestStatus, to: Request
   return next;
 };
 
-export function TeamRequests({ answer, trails, change, onChange }: { answer: RequestsAnswer; trails: KnownTrail[]; change: Change; onChange: (next: (now: RequestsAnswer) => RequestsAnswer) => void }) {
+export function TeamRequests({ answer, alerted, trails, change, onChange }: { answer: RequestsAnswer; alerted: number; trails: KnownTrail[]; change: Change; onChange: (next: (now: RequestsAnswer) => RequestsAnswer) => void }) {
   const t = useT();
-  const [status, setStatus] = React.useState<RequestStatus>(() => STATUSES.find((s) => (answer.counts[s] ?? 0) > 0) ?? "new");
+  const [status, setStatus] = useStatus<RequestStatus>(STATUSES.find((s) => (answer.counts[s] ?? 0) > 0) ?? "new", "new", alerted);
   const total = Object.values(answer.counts).reduce((a, b) => a + (b ?? 0), 0);
 
   return (
@@ -88,13 +88,13 @@ function RequestCard({ request: r, trails, onSave, onDelete }: { request: TeamRe
     delete changes.trailSlug;
     if (saved.trailSlug) changes.trailSlug = "";
   }
-  const [busy, setBusy] = React.useState(false);
+  const [busy, run] = useBusy();
   const id = (name: string) => `${r.code}-${name}`;
 
-  async function run(action: () => Promise<boolean>, done?: () => void) {
-    setBusy(true);
-    if (await action()) done?.();
-    setBusy(false);
+  async function save() {
+    const sent = draft;
+    // What was typed while this was on its way is not saved yet: keep it.
+    if (await run(() => onSave(changes))) setDraft((d) => Object.fromEntries(Object.entries(d).filter(([k, v]) => v !== sent[k as keyof Fields])));
   }
 
   return (
@@ -134,7 +134,7 @@ function RequestCard({ request: r, trails, onSave, onDelete }: { request: TeamRe
         className="space-y-4"
         onSubmit={(e) => {
           e.preventDefault();
-          run(() => onSave(changes), () => setDraft({}));
+          save();
         }}
       >
         <div className="space-y-1.5">

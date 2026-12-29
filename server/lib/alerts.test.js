@@ -51,6 +51,17 @@ test('every kind has a full message in both languages', () => {
   assert.strictEqual(message('report', { severity: 'low' }, 'id').title, 'Laporan jalur baru');
 });
 
+test('each report keeps its own message; running totals replace each other', async () => {
+  const w = setup({ devices: DEVICES.slice(0, 1) });
+  await w.alerts.tell('report', { id: 'rep_aaaaaaaaaa', mountain: 'Rinjani', severity: 'high' });
+  await w.alerts.tell('report', { id: 'rep_bbbbbbbbbb', mountain: 'Merbabu', severity: 'low' });
+  await w.alerts.tell('request', { waiting: 1 });
+  await w.alerts.tell('request', { waiting: 2 });
+  assert.deepStrictEqual(w.sent.map((s) => s.tag), ['rep_aaaaaaaaaa', 'rep_bbbbbbbbbb', 'fg-request', 'fg-request']);
+  for (const s of w.sent) assert.strictEqual(s.options.topic, s.tag);
+  assert.strictEqual(w.sent[0].url, '/team?show=reports');
+});
+
 test('nobody turned alerts on: nothing is counted or sent', async () => {
   const w = setup({ devices: [] });
   await w.alerts.tell('volunteer', () => assert.fail('must not count'));

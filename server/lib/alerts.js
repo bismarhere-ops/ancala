@@ -20,6 +20,9 @@ const MAX_WAIT_MS = 3_000;
 const KEEP_SECONDS = 3 * 24 * 3600; // how long a push service holds it for a phone that is off
 const TEAM_PAGE = { en: '/team', id: '/id/team' };
 
+/** The part of the team page each kind opens. */
+const SHOW = { volunteer: 'sign-ups', report: 'reports', request: 'requests' };
+
 const count = (n, one, many) => (n === 1 ? one : many.replace('{n}', n));
 const SEVERITY_ID = { low: 'rendah', medium: 'sedang', high: 'tinggi' };
 
@@ -45,9 +48,10 @@ const TEXT = {
 
 function message(kind, facts, lang) {
   const [title, body] = TEXT[kind][lang](facts);
-  const show = kind === 'volunteer' ? 'sign-ups' : kind === 'request' ? 'requests' : null;
-  const url = kind === 'report' ? (lang === 'id' ? '/id/community' : '/community') : TEAM_PAGE[lang] + (show ? `?show=${show}` : '');
-  return { title, body, url, tag: `fg-${kind}` };
+  const url = TEAM_PAGE[lang] + (SHOW[kind] ? `?show=${SHOW[kind]}` : '');
+  // A message with this tag replaces an older one with the same. That loses
+  // nothing where the text is a running total; each report stands for itself.
+  return { title, body, url, tag: kind === 'report' && facts.id ? facts.id : `fg-${kind}` };
 }
 
 /** Everything it touches is passed in, so tests can run it without a network. */
@@ -63,12 +67,13 @@ function createAlerts({ store, send, log = console.warn, maxWaitMs = MAX_WAIT_MS
 
   /** True when the push service took it. Forgets devices that no longer exist. */
   async function toDevice(device, kind, facts) {
+    const m = message(kind, facts, device.lang);
     try {
       await send(
         { endpoint: device.endpoint, keys: { p256dh: device.p256dh, auth: device.auth } },
-        JSON.stringify(message(kind, facts, device.lang)),
-        // "topic": a phone that was off gets only the newest message of a kind.
-        { vapidDetails: { subject: config.site, ...(await getKeys()) }, TTL: KEEP_SECONDS, urgency: 'high', topic: `fg-${kind}`, timeout: maxWaitMs }
+        JSON.stringify(m),
+        // "topic": a phone that was off gets only the newest message with one tag.
+        { vapidDetails: { subject: config.site, ...(await getKeys()) }, TTL: KEEP_SECONDS, urgency: 'high', topic: m.tag, timeout: maxWaitMs }
       );
       return true;
     } catch (err) {

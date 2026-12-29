@@ -198,10 +198,12 @@ self.addEventListener('notificationclick', (event) => {
   event.waitUntil(
     (async () => {
       const windows = await self.clients.matchAll({ type: 'window', includeUncontrolled: true });
-      const open = windows.find((w) => new URL(w.url).pathname === new URL(url).pathname);
-      // An open team page may hold a half-written note: show it, don't reload it.
+      // An open team page, in either language, may hold a half-written note: tell
+      // it what to show instead of loading it again.
+      const isTeam = (address) => /^\/(?:id\/)?team\/?$/.test(new URL(address).pathname);
+      const open = isTeam(url) && windows.find((w) => isTeam(w.url));
       if (open) {
-        open.postMessage({ type: 'fg-alert' });
+        open.postMessage({ type: 'fg-alert', url });
         return open.focus();
       }
       return self.clients.openWindow(url);

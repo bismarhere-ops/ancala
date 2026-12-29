@@ -107,6 +107,26 @@ test('the public never gets the list of sign-ups', async () => {
   }
 });
 
+// --- Trail reports ------------------------------------------------------------------------
+
+test('reports: unhandled first, moved along, deleted, and the contact is for the team only', async () => {
+  const report = async (body) => (await request('/api/reports', { method: 'POST', body })).body.data.id;
+  const a = await report({ trailSlug: 'semeru', type: 'Fire risk', severity: 'high', reporterName: 'Dewi', reporterEmail: 'dewi@example.com' });
+  const b = await report({ type: 'Trail damage' });
+  await at(`/reports/${b}`, { method: 'PATCH', body: { status: 'resolved' } });
+  let { list, total } = (await at('/reports')).body.data;
+  assert.strictEqual(total, 2);
+  assert.deepStrictEqual(list.map((r) => [r.id, r.status, r.trail?.slug ?? null]), [[a, 'new', 'semeru'], [b, 'resolved', null]]);
+  assert.deepStrictEqual(list[0].contact, { name: 'Dewi', email: 'dewi@example.com' });
+  assert.ok(!JSON.stringify((await request('/api/reports')).body).includes('dewi@example.com'));
+
+  assert.strictEqual((await at(`/reports/${a}`, { method: 'PATCH', body: { status: 'gone' } })).status, 400);
+  assert.strictEqual((await at(`/reports/${b}`, { method: 'DELETE' })).status, 204);
+  assert.strictEqual((await at(`/reports/${b}`, { method: 'DELETE' })).status, 404);
+  assert.strictEqual((await request(`/api/reports/${b}`)).status, 404);
+  assert.strictEqual((await at('/reports')).body.data.total, 1);
+});
+
 // --- Alerts --------------------------------------------------------------------------------
 
 const DEVICE = { endpoint: 'https://fcm.googleapis.com/fcm/send/abc', keys: { p256dh: 'BPk_-', auth: 'aa' }, lang: 'id' };

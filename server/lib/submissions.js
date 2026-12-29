@@ -187,6 +187,24 @@ async function listReports({ trailSlug, status, limit = 20, offset = 0 } = {}) {
   return rows.map(rowToReport);
 }
 
+/** For the team: those nobody has handled first, then newest first. */
+async function listReportsForTeam({ limit = 500 } = {}) {
+  const rows = await q(`SELECT * FROM reports ORDER BY (status = 'new') DESC, (status = 'ack') DESC, created_at DESC LIMIT $1`, [limit]);
+  return rows.map(rowToReport);
+}
+
+/** Returns the row, or null when there is none. */
+async function setReportStatus(id, status) {
+  const rows = await q('UPDATE reports SET status = $2 WHERE id = $1 RETURNING *', [id, status]);
+  return rows[0] ? rowToReport(rows[0]) : null;
+}
+
+/** Returns false when there was nothing to delete. */
+async function deleteReport(id) {
+  const rows = await q('DELETE FROM reports WHERE id = $1 RETURNING id', [id]);
+  return rows.length > 0;
+}
+
 async function getReport(id) {
   const rows = await q('SELECT * FROM reports WHERE id = $1', [id]);
   return rows[0] ? rowToReport(rows[0]) : null;
@@ -270,9 +288,12 @@ async function listRequests({ statuses = null, limit = 500 } = {}) {
   return rows.map(rowToRequest);
 }
 
-/** { new: 3, checking: 1, … } */
-async function countRequests() {
-  const rows = await q('SELECT status, COUNT(*)::int AS n FROM mountain_requests GROUP BY status');
+/** { new: 3, checking: 1, … }, of one kind or of both. */
+async function countRequests(kind = null) {
+  const rows = await q(
+    'SELECT status, COUNT(*)::int AS n FROM mountain_requests WHERE $1::text IS NULL OR kind = $1::text GROUP BY status',
+    [kind]
+  );
   return Object.fromEntries(rows.map((r) => [r.status, r.n]));
 }
 
@@ -355,6 +376,9 @@ module.exports = {
   addReport,
   listReports,
   getReport,
+  listReportsForTeam,
+  setReportStatus,
+  deleteReport,
   countReports,
   addVolunteer,
   countVolunteers,

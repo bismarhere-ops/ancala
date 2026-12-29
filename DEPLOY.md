@@ -22,7 +22,7 @@ company's CSR site is allowed on it before moving the public address there.
 4. **Deploy**. Then, under Settings → Git, check that the production branch is
    `claude/forest-guardian-website-XwOXh`.
 5. Check `/api/health`: `notices.from` says `build` for the first 10 minutes,
-   then `repository` or `neon`.
+   then `repository`.
 
 How it works: `web/pages/api/[...path].vercel.js` hands `/api/*` to the Express
 app (`server/vercel.js`). That file counts as a page only when `VERCEL` is set,
@@ -41,9 +41,30 @@ address in the closure reminder.
 
 `server/lib/live-advisories.js` re-reads `server/data/advisories.json` from this
 public repository about every 5 minutes, checks it, and keeps the last good copy
-in Neon (table `advisory_feed`). A merged change shows on the site within about
+in Neon (table `advisory_feed`) for when GitHub does not answer. A merged change shows on the site within about
 15 minutes. If the repository is ever made private this stops working, and the
 notices then change only with a deploy.
+
+## The team page and its alerts (Vercel and Netlify)
+
+`/team` (Indonesian: `/id/team`) lists volunteer sign-ups, with the reply the
+site promises within 48 hours, trail reports, and the mountains visitors asked
+for.
+
+- **Password:** set `TEAM_PASSWORD` (12 characters or more) in the host's
+  environment variables and redeploy. Until then the page stays shut. Changing
+  it signs everybody out. Ten wrong guesses shut the page for 15 minutes.
+- **Alerts:** sign in and press "Turn on alerts" on each phone or computer that
+  should hear about sign-ups, reports and requests. On an iPhone, first add the
+  site to the Home Screen and open it from there. Alerts never hold a visitor's
+  name or words, and keep coming after signing out. The keys are made by
+  themselves and kept in Neon (`push_keys`; devices in `push_devices`).
+- **If a phone is lost:** change `TEAM_PASSWORD`, and delete the rows of
+  `push_devices` to stop alerts everywhere.
+
+`get-intrinsic` is held at 1.3.0 in `package.json`: newer versions need a file
+that the hosts forget to pack, and the whole API then fails to start
+(`server/packing.test.js` guards this).
 
 ## Netlify (about 5 minutes)
 

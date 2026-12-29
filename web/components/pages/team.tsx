@@ -10,7 +10,7 @@ export function pageMeta(lang: Lang): Metadata {
   return { title: t("Team page"), robots: { index: false, follow: false } };
 }
 
-/** The page itself holds nothing private: sign-ups and requests come only after the password. */
+/** The page itself holds nothing private: sign-ups, reports and requests come only after the password. */
 export default async function TeamPage({ lang }: { lang: Lang }) {
   setLang(lang);
   const t = getT();

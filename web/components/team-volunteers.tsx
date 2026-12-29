@@ -2,10 +2,11 @@
 
 import * as React from "react";
 import { toast } from "sonner";
-import { DeleteButton, StatusTabs, type Change } from "@/components/team-parts";
+import { DeleteButton, StatusTabs, useBusy, useStatus, type Change } from "@/components/team-parts";
 import { Button } from "@/components/ui/button";
 import { INTERESTS } from "@/components/volunteer-form";
 import { useFormat, useT } from "@/lib/i18n/client";
+import { whatsappNumber } from "@/lib/phone";
 import { teamCall, type VolunteersAnswer } from "@/lib/team-api";
 import type { TeamVolunteer, VolunteerStatus } from "@/lib/types";
 import { cn } from "@/lib/utils";
@@ -32,15 +33,9 @@ const NEXT: Record<VolunteerStatus, { to: VolunteerStatus; label: string }[]> = 
 const PROMISE_MS = 48 * 3600_000;
 const LINK = "font-medium text-primary underline underline-offset-4";
 
-/** wa.me wants the number with its country and no signs: 0812-345 is 62812345. Null when it is not a phone number. */
-export function whatsappNumber(phone: string) {
-  const digits = phone.replace(/\D/g, "").replace(/^0(?=[1-9])/, "62");
-  return digits.length >= 9 && digits.length <= 15 ? digits : null;
-}
-
-export function TeamVolunteers({ answer, change, onChange }: { answer: VolunteersAnswer; change: Change; onChange: (next: (now: VolunteersAnswer) => VolunteersAnswer) => void }) {
+export function TeamVolunteers({ answer, alerted, change, onChange }: { answer: VolunteersAnswer; alerted: number; change: Change; onChange: (next: (now: VolunteersAnswer) => VolunteersAnswer) => void }) {
   const t = useT();
-  const [status, setStatus] = React.useState<VolunteerStatus>("pending");
+  const [status, setStatus] = useStatus<VolunteerStatus>("pending", "pending", alerted);
   const counts = Object.fromEntries(STATUSES.map((s) => [s, answer.list.filter((v) => v.status === s).length]));
   const shown = answer.list.filter((v) => v.status === status);
 
@@ -81,17 +76,11 @@ export function TeamVolunteers({ answer, change, onChange }: { answer: Volunteer
 function Person({ person: v, onMove, onDelete }: { person: TeamVolunteer; onMove: (to: VolunteerStatus) => Promise<boolean>; onDelete: () => Promise<boolean> }) {
   const t = useT();
   const f = useFormat();
-  const [busy, setBusy] = React.useState(false);
+  const [busy, run] = useBusy();
   const moment = (ms: number) => `${f.date(new Date(ms).toISOString(), { weekday: "short", day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" })} WIB`;
   const due = Date.parse(v.createdAt) + PROMISE_MS;
   const late = due < Date.now();
   const whatsapp = v.phone ? whatsappNumber(v.phone) : null;
-
-  async function run(action: () => Promise<boolean>) {
-    setBusy(true);
-    await action();
-    setBusy(false);
-  }
 
   return (
     <article className="grid gap-5 lg:grid-cols-[minmax(0,1fr)_auto] lg:items-center lg:gap-12">

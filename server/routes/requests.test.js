@@ -100,6 +100,15 @@ test('information about a mountain that is here', async () => {
   assert.strictEqual((await send({ kind: 'info', trailSlug: 'not-here', notes: 'xx' })).status, 400);
 });
 
+test('the number waiting counts missing mountains, not corrections', async () => {
+  const waiting = async () => (await request('/api/requests')).body.waiting;
+  const before = await waiting();
+  await send({ kind: 'info', trailSlug: 'andong', notes: 'New ticket price' });
+  assert.strictEqual(await waiting(), before);
+  await send({ kind: 'new', mountain: 'Gunung Dihitung' });
+  assert.strictEqual(await waiting(), before + 1);
+});
+
 for (const [what, body] of [
   ['no mountain', { kind: 'new' }],
   ['a blank mountain', { kind: 'new', mountain: '   ' }],

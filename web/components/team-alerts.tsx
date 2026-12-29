@@ -51,8 +51,18 @@ export function TeamAlerts({ password }: { password: string }) {
       if (Notification.permission === "denied") return "blocked";
       const sub = await (await navigator.serviceWorker.getRegistration())?.pushManager.getSubscription();
       if (!sub || Notification.permission !== "granted") return "off";
-      // The list on the server may have lost this device; telling it again costs nothing.
-      await register(sub, false);
+      try {
+        const { publicKey } = await teamCall<{ publicKey: string }>(password, "/alerts");
+        // Made for another key, so nothing we send could arrive: turn on anew.
+        if (!sameKey(sub.options.applicationServerKey, toBytes(publicKey))) {
+          await sub.unsubscribe();
+          return "off";
+        }
+        // The list on the server may have lost this device; telling it again costs nothing.
+        await register(sub, false);
+      } catch {
+        /* no answer right now: this device is still turned on */
+      }
       return "on";
     })()
       .catch((): State => "off")
@@ -60,7 +70,7 @@ export function TeamAlerts({ password }: { password: string }) {
     return () => {
       gone = true;
     };
-  }, [register]);
+  }, [register, password]);
 
   async function turnOn() {
     setBusy(true);
@@ -72,6 +82,8 @@ export function TeamAlerts({ password }: { password: string }) {
       }
       const { publicKey } = await teamCall<{ publicKey: string }>(password, "/alerts");
       const key = toBytes(publicKey);
+      // Fails when the file cannot be fetched, where "ready" would wait forever.
+      await navigator.serviceWorker.register("/sw.js");
       const worker = await navigator.serviceWorker.ready;
       let sub = await worker.pushManager.getSubscription();
       if (sub && !sameKey(sub.options.applicationServerKey, key)) {

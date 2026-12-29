@@ -1,4 +1,4 @@
-import type { RequestStatus, TeamRequest, TeamVolunteer } from "./types";
+import type { RequestStatus, TeamReport, TeamRequest, TeamVolunteer } from "./types";
 
 export class WrongPassword extends Error {}
 
@@ -25,6 +25,10 @@ export async function teamCall<T>(password: string, path: string, init: { method
 export interface RequestsAnswer {
   list: TeamRequest[];
   counts: Partial<Record<RequestStatus, number>>;
+}
+export interface ReportsAnswer {
+  list: TeamReport[];
+  total: number;
 }
 export interface VolunteersAnswer {
   list: TeamVolunteer[];

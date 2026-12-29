@@ -12,7 +12,7 @@
     "start": "next start -p 3001",
     "lint": "next lint",
     "typecheck": "tsc --noEmit",
-    "test": "node --test lib/conditions.test.mjs lib/skyline.test.mjs lib/i18n/i18n.test.mjs"
+    "test": "node --test lib/conditions.test.mjs lib/skyline.test.mjs lib/phone.test.mjs lib/i18n/i18n.test.mjs"
   },
   "dependencies": {
     "@hookform/resolvers": "^3.9.0",

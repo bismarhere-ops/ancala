@@ -87,7 +87,7 @@ router.post('/', sendLimit(60), upload.array('photos', 4), async (req, res, next
       anonymous: anon,
       photos,
     });
-    await alerts.tell('report', { mountain: trail?.name, severity: body.severity || 'medium' });
+    await alerts.tell('report', { id, mountain: trail?.name, severity: body.severity || 'medium' });
 
     res.status(201).json({
       data: {

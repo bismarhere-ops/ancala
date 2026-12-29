@@ -8,6 +8,27 @@ import { cn } from "@/lib/utils";
 /** Runs one change with the password. False, after telling why, when it failed. */
 export type Change = (run: (password: string) => Promise<void>) => Promise<boolean>;
 
+/** Which list is open. Clicking an alert opens the one with what is new. */
+export function useStatus<S extends string>(first: S, fresh: S, alerted: number) {
+  const [status, setStatus] = React.useState(first);
+  React.useEffect(() => {
+    if (alerted > 0) setStatus(fresh);
+  }, [alerted, fresh]);
+  return [status, setStatus] as const;
+}
+
+/** Runs one action at a time. */
+export function useBusy() {
+  const [busy, setBusy] = React.useState(false);
+  const run = async (action: () => Promise<boolean>) => {
+    setBusy(true);
+    const ok = await action();
+    setBusy(false);
+    return ok;
+  };
+  return [busy, run] as const;
+}
+
 /** "Delete" asks once more. The second half of a double click never counts as the answer. */
 export function DeleteButton({ busy, onDelete }: { busy: boolean; onDelete: () => void }) {
   const t = useT();

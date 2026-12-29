@@ -135,5 +135,16 @@
   "Alerts are on. A test message is on its way to this device.": "Notifikasi aktif. Pesan percobaan sedang dikirim ke perangkat ini.",
   "Alerts are on, but the test message could not be sent. Turn them off and on again.": "Notifikasi aktif, tapi pesan percobaan tidak terkirim. Matikan lalu aktifkan lagi.",
   "Alerts are off on this device.": "Notifikasi mati di perangkat ini.",
-  "This browser could not turn alerts on. Try again, or use another browser.": "Browser ini tidak bisa mengaktifkan notifikasi. Coba lagi, atau pakai browser lain."
+  "This browser could not turn alerts on. Try again, or use another browser.": "Browser ini tidak bisa mengaktifkan notifikasi. Coba lagi, atau pakai browser lain.",
+  "Trail reports": "Laporan jalur",
+  "New": "Baru",
+  "Being handled": "Sedang ditangani",
+  "Solved": "Selesai",
+  "We are handling it": "Sedang kami tangani",
+  "Open again": "Buka lagi",
+  "No reports here.": "Tidak ada laporan di sini.",
+  "Severity: {level}": "Tingkat: {level}",
+  "Open the place on a map": "Buka lokasinya di peta",
+  "Photo {n} of this report": "Foto {n} dari laporan ini",
+  "This report is no longer there": "Laporan ini sudah tidak ada"
 }

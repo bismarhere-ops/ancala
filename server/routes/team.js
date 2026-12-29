@@ -1,7 +1,7 @@
 'use strict';
 
 /**
- * The private side: read sign-ups and requests for mountains, move them along,
+ * The private side: read sign-ups, reports and requests for mountains, move them along,
  * and turn alerts on for a phone or computer.
  */
 
@@ -127,6 +127,53 @@ router.patch('/volunteers/:id', async (req, res, next) => {
 router.delete('/volunteers/:id', async (req, res, next) => {
   try {
     if (!(await store.deleteVolunteer(String(req.params.id)))) throw new HttpError(404, 'This sign-up is no longer there');
+    res.status(204).end();
+  } catch (err) {
+    next(err);
+  }
+});
+
+// --- Trail reports ------------------------------------------------------------------
+
+const mapReport = (r) => ({
+  id: r.id,
+  trail: trailOf(r.trail_slug),
+  type: r.type,
+  description: r.description,
+  severity: r.severity,
+  status: r.status,
+  location: r.lat != null && r.lng != null ? { lat: r.lat, lng: r.lng } : null,
+  contact: { name: r.reporter_name, email: r.reporter_email },
+  photos: r.photos,
+  createdAt: r.created_at,
+});
+
+// GET /api/team/reports
+router.get('/reports', async (_req, res, next) => {
+  try {
+    const [rows, total] = await Promise.all([store.listReportsForTeam(), store.countReports()]);
+    res.json({ data: { list: rows.map(mapReport), total } });
+  } catch (err) {
+    next(err);
+  }
+});
+
+// PATCH /api/team/reports/:id
+router.patch('/reports/:id', async (req, res, next) => {
+  try {
+    const { status } = z.object({ status: z.enum(['new', 'ack', 'resolved']) }).strict().parse(req.body);
+    const row = await store.setReportStatus(String(req.params.id), status);
+    if (!row) throw new HttpError(404, 'This report is no longer there');
+    res.json({ data: mapReport(row) });
+  } catch (err) {
+    next(err);
+  }
+});
+
+// DELETE /api/team/reports/:id — for spam; it also leaves the Community page
+router.delete('/reports/:id', async (req, res, next) => {
+  try {
+    if (!(await store.deleteReport(String(req.params.id)))) throw new HttpError(404, 'This report is no longer there');
     res.status(204).end();
   } catch (err) {
     next(err);
